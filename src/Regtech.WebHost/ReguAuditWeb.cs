@@ -1,0 +1,68 @@
+using System;
+using System.Configuration;
+using System.Security.Claims;
+using System.Web;
+using Microsoft.AspNet.Identity;
+using Microsoft.Owin.Security;
+using Regtech.Application;
+using Regtech.Application.Common;
+
+namespace Regtech.WebHost
+{
+    /// <summary>Web-tier entry points that keep OWIN and Identity types out of the Web Forms project.</summary>
+    public static class ReguAuditWeb
+    {
+        public const string ConnectionStringName = "ReguAudit";
+        public const string AuthenticationType = DefaultAuthenticationTypes.ApplicationCookie;
+
+        public static string ConnectionString =>
+            ConfigurationManager.ConnectionStrings[ConnectionStringName]?.ConnectionString
+            ?? throw new ConfigurationErrorsException("Connection string '" + ConnectionStringName + "' is missing. See README.md.");
+
+        public static bool RequireSecureCookies => Flag("ReguAudit.RequireSecureCookies");
+
+        public static bool FirstRunSetupEnabled => Flag("ReguAudit.FirstRunSetupEnabled");
+
+        /// <summary>A per-request application instance bound to the signed-in user. Dispose it at the end of the request.</summary>
+        public static ReguAuditApplication CreateApplication(HttpContext context) =>
+            new ReguAuditApplication(ConnectionString, new HttpUserContext(context));
+
+        public static string CurrentUserId(HttpContext context) => new HttpUserContext(context).UserId;
+
+        public static void SignIn(HttpContext context, ClaimsIdentity identity)
+        {
+            if (identity == null) throw new ArgumentNullException(nameof(identity));
+            var authentication = context.GetOwinContext().Authentication;
+            authentication.SignOut(DefaultAuthenticationTypes.ExternalCookie);
+            authentication.SignIn(new AuthenticationProperties { IsPersistent = false }, identity);
+        }
+
+        public static void SignOut(HttpContext context) =>
+            context.GetOwinContext().Authentication.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
+
+        private static bool Flag(string key) =>
+            bool.TryParse(ConfigurationManager.AppSettings[key], out var value) && value;
+    }
+
+    /// <summary>The signed-in user's id from the authentication cookie. Roles are never taken from the cookie.</summary>
+    internal sealed class HttpUserContext : IUserContext
+    {
+        private readonly HttpContext _context;
+
+        public HttpUserContext(HttpContext context)
+        {
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public string UserId
+        {
+            get
+            {
+                var identity = _context.User?.Identity as ClaimsIdentity;
+                if (identity == null || !identity.IsAuthenticated) return null;
+                var id = identity.GetUserId();
+                return string.IsNullOrEmpty(id) ? null : id;
+            }
+        }
+    }
+}

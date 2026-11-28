@@ -236,10 +236,63 @@
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>
     </Compile>
   </ItemGroup>
+  <!-- Phase 2: authentication, organisations, entities and engagements. -->
+  <ItemGroup>
+    <Content Include="Account\Login.aspx" />
+    <Content Include="Account\Logout.aspx" />
+    <Content Include="Account\ChangePassword.aspx" />
+    <Content Include="Setup.aspx" />
+    <Content Include="Admin\Organisations.aspx" />
+    <Content Include="Org\Members.aspx" />
+    <Content Include="Org\Entities.aspx" />
+    <Content Include="Org\Entity.aspx" />
+    <Content Include="Engagements\List.aspx" />
+    <Content Include="Engagements\New.aspx" />
+    <Content Include="Engagements\Detail.aspx" />
+    <Content Include="Engagements\EngagementForm.ascx" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Code\Display.cs" />
+    <Compile Include="Code\NavigationModel.cs" />
+    <Compile Include="Code\ReguAuditPage.cs" />
+    <Compile Include="Account\Login.aspx.cs"><DependentUpon>Login.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Account\Login.aspx.designer.cs"><DependentUpon>Login.aspx</DependentUpon></Compile>
+    <Compile Include="Account\Logout.aspx.cs"><DependentUpon>Logout.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Account\Logout.aspx.designer.cs"><DependentUpon>Logout.aspx</DependentUpon></Compile>
+    <Compile Include="Account\ChangePassword.aspx.cs"><DependentUpon>ChangePassword.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Account\ChangePassword.aspx.designer.cs"><DependentUpon>ChangePassword.aspx</DependentUpon></Compile>
+    <Compile Include="Setup.aspx.cs"><DependentUpon>Setup.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Setup.aspx.designer.cs"><DependentUpon>Setup.aspx</DependentUpon></Compile>
+    <Compile Include="Admin\Organisations.aspx.cs"><DependentUpon>Organisations.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Admin\Organisations.aspx.designer.cs"><DependentUpon>Organisations.aspx</DependentUpon></Compile>
+    <Compile Include="Org\Members.aspx.cs"><DependentUpon>Members.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Org\Members.aspx.designer.cs"><DependentUpon>Members.aspx</DependentUpon></Compile>
+    <Compile Include="Org\Entities.aspx.cs"><DependentUpon>Entities.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Org\Entities.aspx.designer.cs"><DependentUpon>Entities.aspx</DependentUpon></Compile>
+    <Compile Include="Org\Entity.aspx.cs"><DependentUpon>Entity.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Org\Entity.aspx.designer.cs"><DependentUpon>Entity.aspx</DependentUpon></Compile>
+    <Compile Include="Engagements\List.aspx.cs"><DependentUpon>List.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Engagements\List.aspx.designer.cs"><DependentUpon>List.aspx</DependentUpon></Compile>
+    <Compile Include="Engagements\New.aspx.cs"><DependentUpon>New.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Engagements\New.aspx.designer.cs"><DependentUpon>New.aspx</DependentUpon></Compile>
+    <Compile Include="Engagements\Detail.aspx.cs"><DependentUpon>Detail.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Engagements\Detail.aspx.designer.cs"><DependentUpon>Detail.aspx</DependentUpon></Compile>
+    <Compile Include="Engagements\EngagementForm.ascx.cs"><DependentUpon>EngagementForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Engagements\EngagementForm.ascx.designer.cs"><DependentUpon>EngagementForm.ascx</DependentUpon></Compile>
+  </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="src\Regtech.Domain\Regtech.Domain.csproj">
+      <Name>Regtech.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="src\Regtech.Application\Regtech.Application.csproj">
+      <Name>Regtech.Application</Name>
+    </ProjectReference>
+    <ProjectReference Include="src\Regtech.WebHost\Regtech.WebHost.csproj">
+      <Name>Regtech.WebHost</Name>
+    </ProjectReference>
     <ProjectReference Include="src\Regtech.Infrastructure\Regtech.Infrastructure.csproj">
       <Name>Regtech.Infrastructure</Name>
     </ProjectReference>

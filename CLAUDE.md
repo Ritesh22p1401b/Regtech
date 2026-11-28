@@ -8,7 +8,10 @@ Regtech is an ASP.NET **Web Forms** application on **.NET Framework 4.7.2** (not
 
 `Regtech.slnx` (XML solution format) holds:
 - `Regtech.csproj`: the old-style (non-SDK) Web Forms project in the repo root, using `packages.config`. UI only.
-- `src/Regtech.Infrastructure`: SDK-style net472 library. EF6 6.5 `ReguAuditDbContext`, migrations, health checks.
+- `src/Regtech.Domain`: netstandard2.0. Entities, enums, pure rules (`EngagementWorkflow`). No dependencies.
+- `src/Regtech.Application`: net472. Services behind the `ReguAuditApplication` facade; **all authorisation lives here**.
+- `src/Regtech.WebHost`: net472. OWIN cookie-auth `Startup` (selected by the `owin:appStartup` appSetting) and `ReguAuditWeb` sign-in helpers.
+- `src/Regtech.Infrastructure`: SDK-style net472 library. EF6 6.5 `IdentityDbContext`, migrations, Identity 2 user manager, hash-chained `AuditTrail`, Serilog `AppLog`, health checks.
 - `src/Regtech.AI`: SDK-style net472 library. AI layer on `Microsoft.Extensions.AI` (offline `FakeChatClient` so far).
 - `tests/Regtech.Tests`: xUnit, net472.
 
@@ -48,4 +51,7 @@ MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Cur
 - **Binding redirects are manual**: web projects don't auto-generate them. After changing packages in `src/`, rebuild and copy any `MSB3247` suggestions into `Web.config` `<runtime>`. A missing redirect builds fine and then fails at runtime with `FileLoadException`. Dependency DLLs reach `bin\` only once library code actually uses them.
 - **Schema changes** go only through EF6 migrations (automatic migrations are off and the DB initializer is disabled). Build a `DbMigrator` with `ReguAuditMigrator.Create(connectionString)`. EF6 otherwise binds to `name=ReguAudit` and ignores the requested target. Migration `.resx` snapshots must embed as `<Namespace>.<Class>.resources` (configured in the Infrastructure csproj).
 - **Served-path safety**: the site root is the repo root. `Web.config` `hiddenSegments` blocks `src`, `tests`, `docs`, `tools`, `packages`, `.git`, `.vs`. Add any new non-web top-level folder there.
+- **Pages and security**: application pages inherit `Regtech.Code.ReguAuditPage`, which provides the sign-in gate, the anti-XSRF check, `App` (per-request `ReguAuditApplication`), `Execute(...)` for showing validation errors, and `RedirectWithStatus` (post/redirect/get). Pages call only `App.*` services, never `ReguAuditDbContext`. Every service method checks tenant membership and role against the database and throws `AccessDeniedException` (rendered as 404, logged as an `AccessDenied` audit event) for both foreign and missing ids. Hiding controls in a page is advisory only. Every write calls `Audit(...)` inside `InTransaction(...)`. New cross-tenant operations need a case in `TenantIsolationTests`.
+- **Web Forms gotchas**: bind controls that raise commands (`Repeater`, `GridView`) only when `!IsPostBack`, or their events never fire. Encode output: use `<%#: %>`, `Literal Mode="Encode"` and `BoundField`. `AddError` encodes text for `ValidationSummary`. Do not name a page control `Form` or a user-control method `Load`. Anonymous URLs need a `<location>` allow for both the friendly path and the `.aspx` path.
+- **Scripted HTTP checks from Git Bash**: set `MSYS_NO_PATHCONV=1`. Otherwise ViewState values that start with `/` get rewritten as Windows paths.
 - **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

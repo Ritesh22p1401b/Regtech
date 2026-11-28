@@ -364,3 +364,6 @@ FodyWeavers.xsd
 # ReguAudit: local-only configuration and secrets (never commit)
 connectionStrings.config
 secrets.config
+
+# Application logs (Serilog)
+App_Data/logs/

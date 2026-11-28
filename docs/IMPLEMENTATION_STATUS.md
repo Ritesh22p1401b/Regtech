@@ -3,8 +3,20 @@
 | Phase | Status | Date |
 |---|---|---|
 | 0: Inspection & research | **Approved** | 2026-11-28 |
-| 1: Safe Web Forms foundation | **Complete, awaiting approval** | 2026-11-28 |
-| 2: Organisations, engagements, identity | Not started | |
+| 1: Safe Web Forms foundation | **Approved** | 2026-11-28 |
+| 2: Organisations, engagements, identity | **Complete, awaiting approval** | 2026-11-28 |
+
+## Phase 2: Organisations, entity profiles, engagements, identity
+
+Details, schema changes, reversal and verified results: `PHASE2_REPORT.md`. Design and permission matrix: `PHASE2_DESIGN.md`.
+
+Verified (2026-11-28): MSBuild 0 errors / 0 warnings; `dotnet test` **57 passed, 0 failed**; migration `Phase2_TenancyEngagementsIdentity` applied to `ReguAudit` and proven reversible on a temporary database; IIS Express end-to-end flow 24/24 checks; dev audit hash chain intact.
+
+Exit criterion met: cross-tenant access fails closed (18 operations x 3 roles, plus a mutation check), and every write produces an audit event.
+
+Integrations: SQL Server live; ASP.NET Identity 2 + OWIN cookie auth live (local accounts only, no MFA yet); Serilog file logging to `App_Data\logs`; Gemini still not configured.
+
+Next (needs approval): **Phase 3: regulatory library** (manual upload of RBI PDFs, versions, effective and superseded dates, clause segmentation with paragraph references, human review).
 
 ## Phase 1: Safe Web Forms foundation
 
@@ -40,4 +52,4 @@ Known limitations: mobile `<title>` empty (inherited from the template); integra
 
 Still open from Phase 0: read the RBI PDFs (risk-matrix image), repeal circular Id=13663, the SFB/PB/UCB/LAB texts and the ICAI terms; the TeamMate page; add `REGUAUDIT_AI_MASTER_SPEC.md` and `REGUAUDIT_AI_PHASE_PROMPTS.md` to the repo root.
 
-Next (needs approval): **Phase 2: organisations, entity profiles, engagements, authentication (ASP.NET Identity 2 per D3), roles, tenant isolation, append-only audit events, Serilog.**
+Phase 2 was approved on 2026-11-28 and is now complete (above).

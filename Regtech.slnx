@@ -2,7 +2,10 @@
   <Project Path="Regtech.csproj" Id="4d0316e7-324f-45a0-96c7-e1ccd79809a7" />
   <Folder Name="/src/">
     <Project Path="src/Regtech.AI/Regtech.AI.csproj" />
+    <Project Path="src/Regtech.Application/Regtech.Application.csproj" />
+    <Project Path="src/Regtech.Domain/Regtech.Domain.csproj" />
     <Project Path="src/Regtech.Infrastructure/Regtech.Infrastructure.csproj" />
+    <Project Path="src/Regtech.WebHost/Regtech.WebHost.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Regtech.Tests/Regtech.Tests.csproj" />

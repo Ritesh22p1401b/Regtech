@@ -10,7 +10,11 @@ An AI-assisted regulatory intelligence and risk-based audit platform for Indian 
 | Path | What it is |
 |---|---|
 | `Regtech.csproj` + root files | The Web Forms application (.NET Framework 4.7.2, packages.config, IIS Express). UI only; keep code-behind thin. |
-| `src/Regtech.Infrastructure` | EF6 persistence (`ReguAuditDbContext`, migrations), health checks. SDK-style, net472. |
+| `Code/` | Web Forms support code: `ReguAuditPage` base page (sign-in gate, anti-XSRF, 404 on access denied), display helpers, navigation model. |
+| `src/Regtech.Domain` | Entities, enums and pure rules (engagement workflow). netstandard2.0, no dependencies. |
+| `src/Regtech.Application` | Use cases and **all authorisation** (`ReguAuditApplication` facade). The only API pages call. net472. |
+| `src/Regtech.WebHost` | OWIN cookie authentication startup and sign-in helpers, so the web project never touches OWIN or Identity types. net472. |
+| `src/Regtech.Infrastructure` | EF6 persistence (`ReguAuditDbContext`, migrations), ASP.NET Identity 2, hash-chained audit trail, Serilog, health checks. SDK-style, net472. |
 | `src/Regtech.AI` | AI provider layer on `Microsoft.Extensions.AI`. Currently holds only the offline `FakeChatClient` and runtime probe. |
 | `tests/Regtech.Tests` | xUnit tests (net472), including SQL Server integration tests. |
 | `tools/Update-Database.ps1` | Applies EF6 migrations to the dev database. |
@@ -47,6 +51,16 @@ Press F5 in Visual Studio (IIS Express, `https://localhost:44360/`), or from a s
 & "C:\Program Files\IIS Express\iisexpress.exe" /path:"$PWD" /port:8081
 ```
 
+### First sign-in
+
+There is no self-registration. On a database with no users, open `/Setup` **from the server itself**. It works only while `ReguAudit.FirstRunSetupEnabled` is `true` (Debug Web.config; Release turns it off). Use it to create the first platform administrator. Then:
+
+1. As platform administrator: **Platform administration** → create an organisation and its first organisation administrator. Platform administrators cannot see any organisation's engagements.
+2. As organisation administrator: **Members** (add people with roles), then **Entities and units** (the audited entity, its category, branches and offices).
+3. As audit manager or engagement partner: **Engagements** → **New engagement**, then set the business units in scope, add the team (a Reviewer is required), and move it through the workflow.
+
+Anything other than sign-in, setup, the health check and static files requires sign-in. Application logs go to `App_Data\logs` (git-ignored, never served).
+
 Health check: `GET /Health.ashx` returns 200 with JSON when the database is reachable with no pending migrations and the AI runtime loads; otherwise it returns 503. The response never includes connection strings or exception messages.
 
 ## Test
@@ -55,7 +69,7 @@ Health check: `GET /Health.ashx` returns 200 with JSON when the database is reac
 dotnet test tests\Regtech.Tests
 ```
 
-Integration tests create and migrate their own database, `ReguAudit_Test` (never the dev `ReguAudit` database, and never dropped). Point them elsewhere with the `REGUAUDIT_TEST_SQL` environment variable.
+Integration tests create and migrate their own database, `ReguAudit_Test` (never the dev `ReguAudit` database, and never dropped). Point them elsewhere with the `REGUAUDIT_TEST_SQL` environment variable. The migration-reversibility test also creates a throwaway `ReguAudit_Tmp_<random>` database and drops it afterwards; the drop helper refuses any other name.
 
 ## Adding a schema change
 

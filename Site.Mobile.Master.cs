@@ -1,17 +1,17 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.UI;
-using System.Web.UI.WebControls;
+using Regtech.Code;
 
 namespace Regtech
 {
-    public partial class Site_Mobile : System.Web.UI.MasterPage
+    public partial class Site_Mobile : MasterPage
     {
-        protected void Page_Load(object sender, EventArgs e)
-        {
+        private NavigationModel _nav;
 
+        /// <summary>Navigation state for the current user (advisory display only).</summary>
+        protected NavigationModel Nav
+        {
+            get { return _nav ?? (_nav = NavigationModel.For(Page)); }
         }
     }
 }

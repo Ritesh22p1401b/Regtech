@@ -46,14 +46,31 @@
                 </button>
                 <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item"><a class="nav-link" runat="server" href="~/">Home</a></li>
+                        <% if (Nav.SignedIn) { %>
+                        <li class="nav-item"><a class="nav-link" href="/">My organisations</a></li>
+                        <% if (Nav.PlatformAdministrator) { %>
+                        <li class="nav-item"><a class="nav-link" href="/Admin/Organisations">Platform administration</a></li>
+                        <% } %>
+                        <% } %>
                         <li class="nav-item"><a class="nav-link" runat="server" href="~/About">About</a></li>
-                        <li class="nav-item"><a class="nav-link" runat="server" href="~/Contact">Contact</a></li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        <% if (Nav.SignedIn) { %>
+                        <li class="nav-item"><span class="navbar-text me-3"><%: Nav.DisplayName %></span></li>
+                        <li class="nav-item"><a class="nav-link" href="/Account/ChangePassword">Change password</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Account/Logout">Sign out</a></li>
+                        <% } else { %>
+                        <li class="nav-item"><a class="nav-link" href="/Account/Login">Sign in</a></li>
+                        <% } %>
                     </ul>
                 </div>
             </div>
         </nav>
         <div class="container body-content">
+            <% if (Regtech.Code.NavigationModel.Status(Page) != null) { %>
+            <div class="alert alert-success mt-3" role="status"><%: Regtech.Code.NavigationModel.Status(Page) %></div>
+            <% } %>
+            <asp:ValidationSummary runat="server" CssClass="alert alert-danger mt-3" DisplayMode="BulletList" EnableClientScript="false" />
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
             </asp:ContentPlaceHolder>
             <hr />

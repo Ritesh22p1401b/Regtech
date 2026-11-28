@@ -1,15 +1,21 @@
 using System;
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
+using Microsoft.AspNet.Identity.EntityFramework;
+using Regtech.Domain.Auditing;
+using Regtech.Domain.Engagements;
+using Regtech.Domain.Entities;
+using Regtech.Domain.Organisations;
+using Regtech.Infrastructure.Identity;
 
 namespace Regtech.Infrastructure.Persistence
 {
     /// <summary>
-    /// Authoritative relational store for ReguAudit AI. Schema changes are made only through
-    /// explicit, source-controlled migrations: the database initializer is disabled so the
-    /// application never creates or alters the schema on its own.
+    /// Authoritative relational store for ReguAudit AI, including ASP.NET Identity tables.
+    /// Schema changes are made only through explicit, source-controlled migrations: the database
+    /// initializer is disabled so the application never creates or alters the schema on its own.
     /// </summary>
-    public class ReguAuditDbContext : DbContext
+    public class ReguAuditDbContext : IdentityDbContext<ApplicationUser>
     {
         public const string ConnectionStringName = "ReguAudit";
 
@@ -19,22 +25,122 @@ namespace Regtech.Infrastructure.Persistence
         }
 
         public ReguAuditDbContext()
-            : base("name=" + ConnectionStringName)
+            : this("name=" + ConnectionStringName)
         {
         }
 
         public ReguAuditDbContext(string nameOrConnectionString)
-            : base(nameOrConnectionString)
+            : base(nameOrConnectionString, throwIfV1Schema: false)
         {
+            // Explicit loading only: no lazy-loading surprises across tenant boundaries.
+            Configuration.LazyLoadingEnabled = false;
+            Configuration.ProxyCreationEnabled = false;
         }
+
+        public DbSet<Organisation> Organisations { get; set; }
+        public DbSet<OrganisationMember> OrganisationMembers { get; set; }
+        public DbSet<RegulatedEntity> RegulatedEntities { get; set; }
+        public DbSet<BusinessUnit> BusinessUnits { get; set; }
+        public DbSet<Engagement> Engagements { get; set; }
+        public DbSet<EngagementScopeUnit> EngagementScopeUnits { get; set; }
+        public DbSet<EngagementTeamMember> EngagementTeamMembers { get; set; }
+        public DbSet<AuditEvent> AuditEvents { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
-            modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
+            base.OnModelCreating(modelBuilder); // Identity tables
 
-            // UTC timestamps are stored as datetime2; money uses explicit precision.
+            modelBuilder.Conventions.Remove<PluralizingTableNameConvention>();
             modelBuilder.Properties<DateTime>().Configure(p => p.HasColumnType("datetime2"));
             modelBuilder.Properties<decimal>().Configure(p => p.HasPrecision(19, 4));
+
+            modelBuilder.Entity<ApplicationUser>().Property(u => u.DisplayName).HasMaxLength(ApplicationUser.DisplayNameMaxLength).IsRequired();
+
+            MapOrganisations(modelBuilder);
+            MapEntities(modelBuilder);
+            MapEngagements(modelBuilder);
+            MapAudit(modelBuilder);
+        }
+
+        private static void MapOrganisations(DbModelBuilder mb)
+        {
+            var org = mb.Entity<Organisation>().ToTable("Organisations", "org");
+            org.Property(o => o.Name).HasMaxLength(Organisation.NameMaxLength).IsRequired();
+            org.Property(o => o.JurisdictionCode).HasMaxLength(2).IsFixedLength().IsRequired();
+            org.Property(o => o.CreatedByUserId).HasMaxLength(128).IsRequired();
+            org.Property(o => o.RowVersion).IsRowVersion();
+            org.HasIndex(o => o.Name).IsUnique();
+
+            var member = mb.Entity<OrganisationMember>().ToTable("OrganisationMembers", "org");
+            member.Property(m => m.UserId).HasMaxLength(128).IsRequired();
+            member.Property(m => m.AddedByUserId).HasMaxLength(128).IsRequired();
+            member.Property(m => m.RowVersion).IsRowVersion();
+            member.HasIndex(m => new { m.OrganisationId, m.UserId }).IsUnique();
+        }
+
+        private static void MapEntities(DbModelBuilder mb)
+        {
+            var entity = mb.Entity<RegulatedEntity>().ToTable("RegulatedEntities", "org");
+            entity.Property(e => e.LegalName).HasMaxLength(RegulatedEntity.LegalNameMaxLength).IsRequired();
+            entity.Property(e => e.ShortName).HasMaxLength(RegulatedEntity.ShortNameMaxLength);
+            entity.Property(e => e.JurisdictionCode).HasMaxLength(2).IsFixedLength().IsRequired();
+            entity.Property(e => e.RegistrationReference).HasMaxLength(RegulatedEntity.RegistrationReferenceMaxLength);
+            entity.Property(e => e.CreatedByUserId).HasMaxLength(128).IsRequired();
+            entity.Property(e => e.UpdatedByUserId).HasMaxLength(128);
+            entity.Property(e => e.RowVersion).IsRowVersion();
+            entity.HasIndex(e => new { e.OrganisationId, e.LegalName }).IsUnique();
+
+            var unit = mb.Entity<BusinessUnit>().ToTable("BusinessUnits", "org");
+            unit.Property(u => u.Code).HasMaxLength(BusinessUnit.CodeMaxLength).IsRequired();
+            unit.Property(u => u.Name).HasMaxLength(BusinessUnit.NameMaxLength).IsRequired();
+            unit.Property(u => u.Location).HasMaxLength(BusinessUnit.LocationMaxLength);
+            unit.Property(u => u.CreatedByUserId).HasMaxLength(128).IsRequired();
+            unit.Property(u => u.RowVersion).IsRowVersion();
+            unit.HasIndex(u => new { u.RegulatedEntityId, u.Code }).IsUnique();
+            unit.HasIndex(u => u.OrganisationId);
+        }
+
+        private static void MapEngagements(DbModelBuilder mb)
+        {
+            var eng = mb.Entity<Engagement>().ToTable("Engagements", "audit");
+            eng.Property(e => e.Reference).HasMaxLength(Engagement.ReferenceMaxLength).IsRequired();
+            eng.Property(e => e.Title).HasMaxLength(Engagement.TitleMaxLength).IsRequired();
+            eng.Property(e => e.PeriodStart).HasColumnType("date");
+            eng.Property(e => e.PeriodEnd).HasColumnType("date");
+            eng.Property(e => e.Objectives).HasMaxLength(Engagement.TextMaxLength);
+            eng.Property(e => e.Scope).HasMaxLength(Engagement.TextMaxLength);
+            eng.Property(e => e.PriorAuditReference).HasMaxLength(Engagement.PriorAuditReferenceMaxLength);
+            eng.Property(e => e.CancellationReason).HasMaxLength(Engagement.TextMaxLength);
+            eng.Property(e => e.CreatedByUserId).HasMaxLength(128).IsRequired();
+            eng.Property(e => e.UpdatedByUserId).HasMaxLength(128);
+            eng.Property(e => e.RowVersion).IsRowVersion();
+            eng.Ignore(e => e.IsOpenForEditing);
+            eng.HasIndex(e => new { e.OrganisationId, e.Reference }).IsUnique();
+
+            var scope = mb.Entity<EngagementScopeUnit>().ToTable("EngagementScopeUnits", "audit");
+            scope.HasKey(s => new { s.EngagementId, s.BusinessUnitId });
+            scope.Property(s => s.AddedByUserId).HasMaxLength(128).IsRequired();
+
+            var team = mb.Entity<EngagementTeamMember>().ToTable("EngagementTeamMembers", "audit");
+            team.Property(t => t.UserId).HasMaxLength(128).IsRequired();
+            team.Property(t => t.AddedByUserId).HasMaxLength(128).IsRequired();
+            team.HasIndex(t => new { t.EngagementId, t.UserId, t.Role }).IsUnique();
+        }
+
+        private static void MapAudit(DbModelBuilder mb)
+        {
+            var ev = mb.Entity<AuditEvent>().ToTable("AuditEvents", "sec");
+            ev.Property(e => e.Action).HasMaxLength(AuditEvent.ActionMaxLength).IsRequired();
+            ev.Property(e => e.EntityType).HasMaxLength(AuditEvent.EntityTypeMaxLength);
+            ev.Property(e => e.EntityId).HasMaxLength(AuditEvent.EntityIdMaxLength);
+            ev.Property(e => e.ActorUserId).HasMaxLength(128);
+            ev.Property(e => e.Details).HasMaxLength(AuditEvent.DetailsMaxLength);
+            ev.Property(e => e.PreviousHash).HasMaxLength(AuditEvent.HashLength).IsFixedLength();
+            ev.Property(e => e.Hash).HasMaxLength(AuditEvent.HashLength).IsFixedLength().IsRequired();
+            ev.HasIndex(e => new { e.OrganisationId, e.EntityType, e.EntityId });
+            // Deliberately no foreign keys: the audit trail must outlive and never block the rows it describes.
+            // (Foreign keys for the other tables are declared in migrations with AddForeignKey, because the
+            // domain POCOs have no navigation properties.)
         }
     }
 }

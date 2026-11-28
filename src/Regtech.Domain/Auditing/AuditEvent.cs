@@ -1,0 +1,52 @@
+using System;
+
+namespace Regtech.Domain.Auditing
+{
+    /// <summary>
+    /// Append-only, hash-chained record of a security-relevant or business action.
+    /// <see cref="Details"/> holds identifiers and changed field names, never secrets or document content.
+    /// </summary>
+    public class AuditEvent
+    {
+        public const int ActionMaxLength = 100;
+        public const int EntityTypeMaxLength = 100;
+        public const int EntityIdMaxLength = 128;
+        public const int DetailsMaxLength = 4000;
+        public const int HashLength = 64;
+
+        public long Id { get; set; }
+        public DateTime OccurredUtc { get; set; }
+        public Guid? OrganisationId { get; set; }
+        public string ActorUserId { get; set; }
+        public string Action { get; set; }
+        public string EntityType { get; set; }
+        public string EntityId { get; set; }
+        public string Details { get; set; }
+        public string PreviousHash { get; set; }
+        public string Hash { get; set; }
+    }
+
+    public static class AuditActions
+    {
+        public const string OrganisationCreated = "OrganisationCreated";
+        public const string UserCreated = "UserCreated";
+        public const string MemberAdded = "MemberAdded";
+        public const string MemberRolesChanged = "MemberRolesChanged";
+        public const string MemberDeactivated = "MemberDeactivated";
+        public const string RegulatedEntityCreated = "RegulatedEntityCreated";
+        public const string RegulatedEntityUpdated = "RegulatedEntityUpdated";
+        public const string BusinessUnitCreated = "BusinessUnitCreated";
+        public const string EngagementCreated = "EngagementCreated";
+        public const string EngagementUpdated = "EngagementUpdated";
+        public const string EngagementScopeChanged = "EngagementScopeChanged";
+        public const string TeamMemberAdded = "TeamMemberAdded";
+        public const string TeamMemberRemoved = "TeamMemberRemoved";
+        public const string EngagementStatusChanged = "EngagementStatusChanged";
+        public const string AccessDenied = "AccessDenied";
+        public const string SignInSucceeded = "SignInSucceeded";
+        public const string SignInFailed = "SignInFailed";
+        public const string SignedOut = "SignedOut";
+        public const string PasswordChanged = "PasswordChanged";
+        public const string PlatformAdministratorCreated = "PlatformAdministratorCreated";
+    }
+}

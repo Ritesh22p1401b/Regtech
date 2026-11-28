@@ -12,6 +12,20 @@
     <form id="form1" runat="server">
     <div>
         <h1>ReguAudit AI</h1>
+        <nav>
+            <% if (Nav.SignedIn) { %>
+            <a href="/">My organisations</a>
+            <% if (Nav.PlatformAdministrator) { %> | <a href="/Admin/Organisations">Platform administration</a><% } %>
+            | <a href="/Account/ChangePassword">Change password</a>
+            | <a href="/Account/Logout">Sign out</a> (<%: Nav.DisplayName %>)
+            <% } else { %>
+            <a href="/Account/Login">Sign in</a>
+            <% } %>
+        </nav>
+        <% if (Regtech.Code.NavigationModel.Status(Page) != null) { %>
+        <p role="status"><strong><%: Regtech.Code.NavigationModel.Status(Page) %></strong></p>
+        <% } %>
+        <asp:ValidationSummary runat="server" DisplayMode="BulletList" EnableClientScript="false" />
         <asp:ContentPlaceHolder runat="server" ID="FeaturedContent" />
         <section class="content-wrapper main-content clear-fix">
             <asp:ContentPlaceHolder runat="server" ID="MainContent" />
