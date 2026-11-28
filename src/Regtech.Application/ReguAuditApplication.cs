@@ -2,8 +2,10 @@ using System;
 using Regtech.Application.Account;
 using Regtech.Application.Common;
 using Regtech.Application.Engagements;
+using Regtech.Application.Library;
 using Regtech.Application.Organisations;
 using Regtech.Application.Platform;
+using Regtech.Infrastructure.Documents;
 using Regtech.Infrastructure.Identity;
 using Regtech.Infrastructure.Persistence;
 
@@ -19,12 +21,17 @@ namespace Regtech.Application
         private readonly ReguAuditUserManager _users;
 
         public ReguAuditApplication(string connectionString, IUserContext user)
-            : this(connectionString, user, passwordHasher: null)
+            : this(connectionString, user, passwordHasher: null, libraryStorePath: null)
+        {
+        }
+
+        public ReguAuditApplication(string connectionString, IUserContext user, string libraryStorePath)
+            : this(connectionString, user, passwordHasher: null, libraryStorePath: libraryStorePath)
         {
         }
 
         /// <summary>Allows tests to supply a faster password hasher (internal: keeps Identity types off the public API).</summary>
-        internal ReguAuditApplication(string connectionString, IUserContext user, Microsoft.AspNet.Identity.IPasswordHasher passwordHasher)
+        internal ReguAuditApplication(string connectionString, IUserContext user, Microsoft.AspNet.Identity.IPasswordHasher passwordHasher, string libraryStorePath)
         {
             if (string.IsNullOrWhiteSpace(connectionString)) throw new ArgumentException("A connection string is required.", nameof(connectionString));
 
@@ -37,6 +44,7 @@ namespace Regtech.Application
             Engagements = new EngagementService(_db, access);
             Account = new AccountService(_db, _users, user, connectionString);
             Setup = new SetupService(_db, _users);
+            Library = new RegulatoryLibraryService(_db, access, _users, new FileSystemDocumentStore(libraryStorePath ?? DefaultLibraryStorePath));
         }
 
         public PlatformService Platform { get; }
@@ -44,6 +52,10 @@ namespace Regtech.Application
         public EngagementService Engagements { get; }
         public AccountService Account { get; }
         public SetupService Setup { get; }
+        public RegulatoryLibraryService Library { get; }
+
+        /// <summary>Where uploaded library sources are kept when no path is configured (App_Data is never web-served).</summary>
+        public static string DefaultLibraryStorePath => System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App_Data", "library");
 
         public void Dispose()
         {

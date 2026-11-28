@@ -50,6 +50,7 @@ namespace Regtech.Tests.Security
             yield return Op("SetScope", (app, b, e) => app.Engagements.SetScope(e, new[] { b.BranchA }));
             yield return Op("AddTeamMember", (app, b, e) => app.Engagements.AddTeamMember(e, b.Auditor, EngagementRole.Auditor));
             yield return Op("ChangeStatus", (app, b, e) => app.Engagements.ChangeStatus(e, EngagementStatus.Cancelled, null, "hostile"));
+            yield return Op("GetEngagementApplicability", (app, b, e) => app.Library.GetEngagementApplicability(e));
             yield return Op("CreateEngagementInOtherOrg", (app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
             {
                 OrganisationId = b.OrganisationId, RegulatedEntityId = b.EntityId, Reference = "X", Title = "X",

@@ -48,5 +48,26 @@ namespace Regtech.Domain.Auditing
         public const string SignedOut = "SignedOut";
         public const string PasswordChanged = "PasswordChanged";
         public const string PlatformAdministratorCreated = "PlatformAdministratorCreated";
+
+        // Regulatory library (Phase 3)
+        public const string LibraryRoleGranted = "LibraryRoleGranted";
+        public const string LibraryRoleRevoked = "LibraryRoleRevoked";
+        public const string RegulatoryDocumentCreated = "RegulatoryDocumentCreated";
+        public const string RegulatoryDocumentUpdated = "RegulatoryDocumentUpdated";
+        public const string RegulatoryDocumentRepealRecorded = "RegulatoryDocumentRepealRecorded";
+        public const string DocumentVersionCreated = "DocumentVersionCreated";
+        public const string DocumentVersionUpdated = "DocumentVersionUpdated";
+        public const string DocumentVersionScopeChanged = "DocumentVersionScopeChanged";
+        public const string DocumentVersionFileUploaded = "DocumentVersionFileUploaded";
+        public const string DocumentVersionPublished = "DocumentVersionPublished";
+        public const string ClausesSegmented = "ClausesSegmented";
+        public const string ClauseCreated = "ClauseCreated";
+        public const string ClauseUpdated = "ClauseUpdated";
+        public const string ClauseVerified = "ClauseVerified";
+        public const string ObligationProposed = "ObligationProposed";
+        public const string ObligationUpdated = "ObligationUpdated";
+        public const string ObligationApproved = "ObligationApproved";
+        public const string ObligationRejected = "ObligationRejected";
+        public const string StarterCatalogueImported = "StarterCatalogueImported";
     }
 }

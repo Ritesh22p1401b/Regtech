@@ -2,7 +2,7 @@
 
 An AI-assisted regulatory intelligence and risk-based audit platform for Indian banking (RBIA and concurrent audit), built on the existing ASP.NET Web Forms application in this repository.
 
-> Status: **Phase 1 (safe foundation) complete; awaiting approval for Phase 2.** See `docs/IMPLEMENTATION_STATUS.md`.
+> Status: **Phases 0–2 approved; Phase 3 (regulatory library) complete, awaiting approval.** See `docs/IMPLEMENTATION_STATUS.md`.
 > The product never makes final legal, compliance or audit decisions. AI output is always a draft for human review.
 
 ## Repository layout
@@ -11,10 +11,10 @@ An AI-assisted regulatory intelligence and risk-based audit platform for Indian 
 |---|---|
 | `Regtech.csproj` + root files | The Web Forms application (.NET Framework 4.7.2, packages.config, IIS Express). UI only; keep code-behind thin. |
 | `Code/` | Web Forms support code: `ReguAuditPage` base page (sign-in gate, anti-XSRF, 404 on access denied), display helpers, navigation model. |
-| `src/Regtech.Domain` | Entities, enums and pure rules (engagement workflow). netstandard2.0, no dependencies. |
+| `src/Regtech.Domain` | Entities, enums and pure rules (engagement workflow; regulatory dates, scope, clause segmentation). netstandard2.0, no dependencies. |
 | `src/Regtech.Application` | Use cases and **all authorisation** (`ReguAuditApplication` facade). The only API pages call. net472. |
 | `src/Regtech.WebHost` | OWIN cookie authentication startup and sign-in helpers, so the web project never touches OWIN or Identity types. net472. |
-| `src/Regtech.Infrastructure` | EF6 persistence (`ReguAuditDbContext`, migrations), ASP.NET Identity 2, hash-chained audit trail, Serilog, health checks. SDK-style, net472. |
+| `src/Regtech.Infrastructure` | EF6 persistence (`ReguAuditDbContext`, migrations), ASP.NET Identity 2, hash-chained audit trail, Serilog, health checks, PDF text extraction (PdfPig) and the library file store. SDK-style, net472. |
 | `src/Regtech.AI` | AI provider layer on `Microsoft.Extensions.AI`. Currently holds only the offline `FakeChatClient` and runtime probe. |
 | `tests/Regtech.Tests` | xUnit tests (net472), including SQL Server integration tests. |
 | `tools/Update-Database.ps1` | Applies EF6 migrations to the dev database. |
@@ -58,6 +58,16 @@ There is no self-registration. On a database with no users, open `/Setup` **from
 1. As platform administrator: **Platform administration** → create an organisation and its first organisation administrator. Platform administrators cannot see any organisation's engagements.
 2. As organisation administrator: **Members** (add people with roles), then **Entities and units** (the audited entity, its category, branches and offices).
 3. As audit manager or engagement partner: **Engagements** → **New engagement**, then set the business units in scope, add the team (a Reviewer is required), and move it through the workflow.
+
+### Regulatory library (Phase 3)
+
+The library is shared by all organisations. As platform administrator, open **Library roles** and grant an existing user **Regulatory Librarian** (prepares content) or **Regulatory Reviewer** (verifies, publishes, approves; never their own work). Then, in **Regulatory library**:
+
+1. A librarian adds a document (or clicks **Import starter catalogue**, which creates draft metadata only), adds a version with the dates **the source states**, ticks the entity categories the source says it applies to, uploads the official PDF (text layer) or a UTF-8 `.txt`, and creates draft clauses (or transcribes them).
+2. A reviewer compares each clause with the official source, verifies it, and publishes the version once every publication requirement is met.
+3. Librarians propose obligations (or generate verbatim modal-verb suggestions) that cite verified clauses, and a reviewer approves or rejects them.
+
+Only published versions whose scope includes an entity's category and whose dates overlap the engagement period appear under **Regulatory sources** on an engagement. Uploaded files go to `App_Data\library` (git-ignored, never served), or to the folder set in the `ReguAudit.LibraryStorePath` appSetting.
 
 Anything other than sign-in, setup, the health check and static files requires sign-in. Application logs go to `App_Data\logs` (git-ignored, never served).
 

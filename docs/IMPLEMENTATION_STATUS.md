@@ -4,7 +4,22 @@
 |---|---|---|
 | 0: Inspection & research | **Approved** | 2026-11-28 |
 | 1: Safe Web Forms foundation | **Approved** | 2026-11-28 |
-| 2: Organisations, engagements, identity | **Complete, awaiting approval** | 2026-11-28 |
+| 2: Organisations, engagements, identity | **Approved** | 2026-11-28 |
+| 3: Regulatory library | **Complete, awaiting approval** | 2026-11-28 |
+
+## Phase 3: Versioned regulatory library
+
+Details, schema changes, reversal and verified results: `PHASE3_REPORT.md`. Design, decisions R1–R11 and permissions: `PHASE3_DESIGN.md`.
+
+Verified (2026-11-28): MSBuild 0 errors / 0 warnings; `dotnet test` **94 passed, 0 failed**; migration `Phase3_RegulatoryLibrary` applied to `ReguAudit` (rollback previewed, reversibility tested on a temporary database); IIS Express end-to-end 37/37 Phase 3 checks plus the Phase 2 script (22 passed, 1 skipped, 0 failed); dev audit hash chain intact (258 events); two mutation checks caught.
+
+Exit criterion met: each clause traces to document + version + page/para (with file and text SHA-256), and superseded or repealed versions are flagged by date.
+
+Integrations: PdfPig 0.1.16 text extraction live (no OCR); file store under `App_Data\library`; no AI calls (Gemini still not configured).
+
+Needs a decision: **R1**, the library is platform-wide rather than per tenant. No real RBI/ICAI content has been published. The starter catalogue (draft metadata only) can be imported from `/Library/`.
+
+Next (needs approval): **Phase 4: evidence workspace** (PBC checklist, secure upload, SHA-256, duplicates, extraction status, reviewer queue). Decision D5 (evidence storage path outside the webroot) applies there.
 
 ## Phase 2: Organisations, entity profiles, engagements, identity
 
@@ -16,7 +31,7 @@ Exit criterion met: cross-tenant access fails closed (18 operations x 3 roles, p
 
 Integrations: SQL Server live; ASP.NET Identity 2 + OWIN cookie auth live (local accounts only, no MFA yet); Serilog file logging to `App_Data\logs`; Gemini still not configured.
 
-Next (needs approval): **Phase 3: regulatory library** (manual upload of RBI PDFs, versions, effective and superseded dates, clause segmentation with paragraph references, human review).
+Phase 2 was approved on 2026-11-28.
 
 ## Phase 1: Safe Web Forms foundation
 

@@ -25,7 +25,14 @@ namespace Regtech.WebHost
 
         /// <summary>A per-request application instance bound to the signed-in user. Dispose it at the end of the request.</summary>
         public static ReguAuditApplication CreateApplication(HttpContext context) =>
-            new ReguAuditApplication(ConnectionString, new HttpUserContext(context));
+            new ReguAuditApplication(ConnectionString, new HttpUserContext(context), LibraryStorePath(context));
+
+        /// <summary>Folder for uploaded library sources: appSetting ReguAudit.LibraryStorePath, default ~/App_Data/library (never web-served).</summary>
+        public static string LibraryStorePath(HttpContext context)
+        {
+            var configured = ConfigurationManager.AppSettings["ReguAudit.LibraryStorePath"];
+            return string.IsNullOrWhiteSpace(configured) ? context.Server.MapPath("~/App_Data/library") : configured;
+        }
 
         public static string CurrentUserId(HttpContext context) => new HttpUserContext(context).UserId;
 

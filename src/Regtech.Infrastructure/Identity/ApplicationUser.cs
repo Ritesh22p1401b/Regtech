@@ -15,5 +15,13 @@ namespace Regtech.Infrastructure.Identity
     public static class PlatformRoles
     {
         public const string PlatformAdministrator = "PlatformAdministrator";
+
+        /// <summary>Prepares regulatory library content (documents, versions, clauses, obligation proposals).</summary>
+        public const string RegulatoryLibrarian = "RegulatoryLibrarian";
+
+        /// <summary>Verifies clauses, publishes versions and approves obligations (never their own work).</summary>
+        public const string RegulatoryReviewer = "RegulatoryReviewer";
+
+        public static readonly string[] LibraryRoles = { RegulatoryLibrarian, RegulatoryReviewer };
     }
 }

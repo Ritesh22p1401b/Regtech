@@ -61,6 +61,32 @@
     </asp:Panel>
 
     <%-- History --%>
+    <h3>Regulatory sources for this period</h3>
+    <p class="small text-muted">Published library versions whose stated scope includes this entity's category
+       (<asp:Literal runat="server" ID="SourcesCategory" Mode="Encode" />) and whose effective dates overlap the engagement period.</p>
+    <asp:Panel runat="server" ID="SourcesWarningPanel" CssClass="alert alert-warning"><asp:Literal runat="server" ID="SourcesWarning" Mode="Encode" /></asp:Panel>
+    <asp:GridView runat="server" ID="SourcesGrid" AutoGenerateColumns="false" CssClass="table table-sm"
+        ItemType="Regtech.Application.Library.ApplicableSource">
+        <Columns>
+            <asp:TemplateField HeaderText="Source">
+                <ItemTemplate><a href="/Library/Version?id=<%#: Item.VersionId %>"><%#: Item.Title %></a>
+                    <div class="small text-muted"><%#: Item.ReferenceNumber %> &middot; <%#: Item.VersionLabel %></div></ItemTemplate>
+            </asp:TemplateField>
+            <asp:TemplateField HeaderText="Applies">
+                <ItemTemplate><%#: Regtech.Code.Display.Date(Item.AppliesFrom) %> &ndash; <%#: Regtech.Code.Display.Date(Item.AppliesTo) %><%#: Item.CoversWholePeriod ? "" : " (part of period)" %></ItemTemplate>
+            </asp:TemplateField>
+            <asp:BoundField DataField="ApprovedObligationCount" HeaderText="Approved obligations" />
+        </Columns>
+    </asp:GridView>
+    <asp:Panel runat="server" ID="ExcludedPanel">
+        <p class="small mb-1">Published sources <strong>not applied</strong> because their stated scope excludes this category:</p>
+        <asp:Repeater runat="server" ID="ExcludedList" ItemType="Regtech.Application.Library.ExcludedSource">
+            <HeaderTemplate><ul class="small text-muted"></HeaderTemplate>
+            <ItemTemplate><li><%#: Item.Title %> (<%#: Item.VersionLabel %>): <%#: Regtech.Code.Display.List(Item.Categories) %></li></ItemTemplate>
+            <FooterTemplate></ul></FooterTemplate>
+        </asp:Repeater>
+    </asp:Panel>
+
     <h3>History</h3>
     <p class="text-muted">From the append-only audit trail.</p>
     <asp:GridView runat="server" ID="HistoryGrid" AutoGenerateColumns="false" CssClass="table table-sm"

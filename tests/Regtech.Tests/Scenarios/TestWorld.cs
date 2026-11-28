@@ -43,11 +43,14 @@ namespace Regtech.Tests.Scenarios
         }
 
         public static ReguAuditApplication As(string userId) =>
-            new ReguAuditApplication(ConnectionString, new FixedUserContext(userId), FastHasher);
+            new ReguAuditApplication(ConnectionString, new FixedUserContext(userId), FastHasher, LibraryStorePath);
 
         public static string Unique(string prefix) => prefix + "-" + Guid.NewGuid().ToString("N").Substring(0, 10);
 
-        public static string NewUser(string displayName, bool platformAdministrator = false)
+        /// <summary>Library source files written by tests go to a temp folder, never the web App_Data.</summary>
+        public static readonly string LibraryStorePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ReguAuditTests", "library");
+
+        public static string NewUser(string displayName, bool platformAdministrator = false, params string[] platformRoles)
         {
             using (var db = new ReguAuditDbContext(ConnectionString))
             using (var users = new ReguAuditUserManager(db, FastHasher))
@@ -56,6 +59,16 @@ namespace Regtech.Tests.Scenarios
                 var user = new ApplicationUser { UserName = email, Email = email, DisplayName = displayName, CreatedUtc = DateTime.UtcNow };
                 var result = users.Create(user, Password);
                 if (!result.Succeeded) throw new InvalidOperationException(string.Join("; ", result.Errors));
+
+                foreach (var role in platformRoles)
+                {
+                    if (!db.Roles.Any(r => r.Name == role))
+                    {
+                        db.Roles.Add(new IdentityRole(role));
+                        db.SaveChanges();
+                    }
+                    users.AddToRole(user.Id, role);
+                }
 
                 if (platformAdministrator)
                 {
@@ -137,19 +150,19 @@ namespace Regtech.Tests.Scenarios
         }
 
         /// <summary>Creates a Draft engagement led by the tenant's manager.</summary>
-        public static Guid CreateEngagement(Tenant t, string reference = null)
+        public static Guid CreateEngagement(Tenant t, string reference = null, Guid? entityId = null, DateTime? periodStart = null, DateTime? periodEnd = null)
         {
             using (var app = As(t.Manager))
             {
                 return app.Engagements.CreateEngagement(new CreateEngagementRequest
                 {
                     OrganisationId = t.OrganisationId,
-                    RegulatedEntityId = t.EntityId,
+                    RegulatedEntityId = entityId ?? t.EntityId,
                     Reference = reference ?? Unique("ENG"),
                     Title = "Concurrent audit Q3",
                     AuditType = Domain.Engagements.AuditType.ConcurrentAudit,
-                    PeriodStart = new DateTime(2026, 7, 1),
-                    PeriodEnd = new DateTime(2026, 9, 30),
+                    PeriodStart = periodStart ?? new DateTime(2026, 7, 1),
+                    PeriodEnd = periodEnd ?? new DateTime(2026, 9, 30),
                     Objectives = "Examine transactions soon after they occur.",
                     Scope = "Cash, advances and KYC at the listed branches."
                 });

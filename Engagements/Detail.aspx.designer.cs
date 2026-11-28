@@ -28,6 +28,12 @@ namespace Regtech.Engagements
         protected global::System.Web.UI.WebControls.DropDownList Candidate;
         protected global::System.Web.UI.WebControls.DropDownList TeamRole;
         protected global::System.Web.UI.WebControls.Button AddTeamButton;
+        protected global::System.Web.UI.WebControls.Literal SourcesCategory;
+        protected global::System.Web.UI.WebControls.Panel SourcesWarningPanel;
+        protected global::System.Web.UI.WebControls.Literal SourcesWarning;
+        protected global::System.Web.UI.WebControls.GridView SourcesGrid;
+        protected global::System.Web.UI.WebControls.Panel ExcludedPanel;
+        protected global::System.Web.UI.WebControls.Repeater ExcludedList;
         protected global::System.Web.UI.WebControls.GridView HistoryGrid;
     }
 }

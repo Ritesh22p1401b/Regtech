@@ -27,6 +27,17 @@ namespace Regtech.Engagements
             EntityLabel.Text = detail.EntityName + " (" + Display.Name(detail.EntityCategory) + ")";
             BackLink.NavigateUrl = "/Engagements/List?org=" + detail.OrganisationId;
 
+            var sources = App.Library.GetEngagementApplicability(EngagementId);
+            SourcesCategory.Text = Display.Name(sources.EntityCategory);
+            SourcesWarningPanel.Visible = sources.Warning != null;
+            SourcesWarning.Text = sources.Warning;
+            SourcesGrid.Visible = sources.Applicable.Count > 0;
+            SourcesGrid.DataSource = sources.Applicable;
+            SourcesGrid.DataBind();
+            ExcludedPanel.Visible = sources.NotForThisCategory.Count > 0;
+            ExcludedList.DataSource = sources.NotForThisCategory;
+            ExcludedList.DataBind();
+
             TransitionPanel.Visible = detail.AllowedTransitions.Count > 0;
             NoTransitions.Visible = detail.AllowedTransitions.Count == 0;
             TeamGrid.Columns[2].Visible = detail.CanEdit;

@@ -6,6 +6,7 @@ using Regtech.Domain.Auditing;
 using Regtech.Domain.Engagements;
 using Regtech.Domain.Entities;
 using Regtech.Domain.Organisations;
+using Regtech.Domain.Regulatory;
 using Regtech.Infrastructure.Identity;
 
 namespace Regtech.Infrastructure.Persistence
@@ -45,6 +46,13 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<EngagementScopeUnit> EngagementScopeUnits { get; set; }
         public DbSet<EngagementTeamMember> EngagementTeamMembers { get; set; }
         public DbSet<AuditEvent> AuditEvents { get; set; }
+        public DbSet<RegulatoryDocument> RegulatoryDocuments { get; set; }
+        public DbSet<DocumentVersion> DocumentVersions { get; set; }
+        public DbSet<VersionEntityScope> VersionEntityScopes { get; set; }
+        public DbSet<VersionPage> VersionPages { get; set; }
+        public DbSet<Clause> Clauses { get; set; }
+        public DbSet<Obligation> Obligations { get; set; }
+        public DbSet<ObligationCitation> ObligationCitations { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -60,6 +68,7 @@ namespace Regtech.Infrastructure.Persistence
             MapEntities(modelBuilder);
             MapEngagements(modelBuilder);
             MapAudit(modelBuilder);
+            MapRegulatory(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -125,6 +134,75 @@ namespace Regtech.Infrastructure.Persistence
             team.Property(t => t.UserId).HasMaxLength(128).IsRequired();
             team.Property(t => t.AddedByUserId).HasMaxLength(128).IsRequired();
             team.HasIndex(t => new { t.EngagementId, t.UserId, t.Role }).IsUnique();
+        }
+
+        private static void MapRegulatory(DbModelBuilder mb)
+        {
+            var doc = mb.Entity<RegulatoryDocument>().ToTable("RegulatoryDocuments", "reg");
+            doc.Property(d => d.Title).HasMaxLength(RegulatoryDocument.TitleMaxLength).IsRequired();
+            doc.Property(d => d.ReferenceNumber).HasMaxLength(RegulatoryDocument.ReferenceMaxLength);
+            doc.Property(d => d.JurisdictionCode).HasMaxLength(2).IsFixedLength().IsRequired();
+            doc.Property(d => d.IssuedOn).HasColumnType("date");
+            doc.Property(d => d.RepealedOn).HasColumnType("date");
+            doc.Property(d => d.RepealReference).HasMaxLength(RegulatoryDocument.ReferenceMaxLength);
+            doc.Property(d => d.RepealSourceUrl).HasMaxLength(RegulatoryDocument.UrlMaxLength);
+            doc.Property(d => d.Notes).HasMaxLength(RegulatoryDocument.TextMaxLength);
+            doc.Property(d => d.CreatedByUserId).HasMaxLength(128).IsRequired();
+            doc.Property(d => d.UpdatedByUserId).HasMaxLength(128);
+            doc.Property(d => d.RowVersion).IsRowVersion();
+            doc.HasIndex(d => new { d.Issuer, d.Title }).IsUnique();
+
+            var ver = mb.Entity<DocumentVersion>().ToTable("DocumentVersions", "reg");
+            ver.Property(v => v.VersionLabel).HasMaxLength(DocumentVersion.LabelMaxLength).IsRequired();
+            ver.Property(v => v.PublicationDate).HasColumnType("date");
+            ver.Property(v => v.EffectiveFrom).HasColumnType("date");
+            ver.Property(v => v.EffectiveTo).HasColumnType("date");
+            ver.Property(v => v.SourceUrl).HasMaxLength(RegulatoryDocument.UrlMaxLength);
+            ver.Property(v => v.AmendmentReference).HasMaxLength(RegulatoryDocument.ReferenceMaxLength);
+            ver.Property(v => v.VerificationNote).HasMaxLength(RegulatoryDocument.TextMaxLength);
+            ver.Property(v => v.PublishedByUserId).HasMaxLength(128);
+            ver.Property(v => v.OriginalFileName).HasMaxLength(DocumentVersion.FileNameMaxLength);
+            ver.Property(v => v.StoredFileName).HasMaxLength(DocumentVersion.StoredNameMaxLength);
+            ver.Property(v => v.ContentType).HasMaxLength(DocumentVersion.ContentTypeMaxLength);
+            ver.Property(v => v.FileSha256).HasMaxLength(64).IsFixedLength();
+            ver.Property(v => v.CreatedByUserId).HasMaxLength(128).IsRequired();
+            ver.Property(v => v.UpdatedByUserId).HasMaxLength(128);
+            ver.Property(v => v.RowVersion).IsRowVersion();
+            ver.HasIndex(v => new { v.DocumentId, v.VersionLabel }).IsUnique();
+
+            var scope = mb.Entity<VersionEntityScope>().ToTable("VersionEntityScopes", "reg");
+            scope.HasKey(s => new { s.VersionId, s.Category });
+
+            var page = mb.Entity<VersionPage>().ToTable("VersionPages", "reg");
+            page.HasKey(p => new { p.VersionId, p.PageNumber });
+            page.Property(p => p.Text).IsMaxLength().IsRequired();
+
+            var clause = mb.Entity<Clause>().ToTable("Clauses", "reg");
+            clause.Property(c => c.Reference).HasMaxLength(Clause.ReferenceMaxLength).IsRequired();
+            clause.Property(c => c.Heading).HasMaxLength(Clause.HeadingMaxLength);
+            clause.Property(c => c.VerbatimText).IsMaxLength().IsRequired();
+            clause.Property(c => c.TextSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            clause.Property(c => c.VerifiedByUserId).HasMaxLength(128);
+            clause.Property(c => c.CreatedByUserId).HasMaxLength(128).IsRequired();
+            clause.Property(c => c.UpdatedByUserId).HasMaxLength(128);
+            clause.Property(c => c.RowVersion).IsRowVersion();
+            clause.HasIndex(c => new { c.VersionId, c.Sequence }).IsUnique();
+
+            var ob = mb.Entity<Obligation>().ToTable("Obligations", "reg");
+            ob.Property(o => o.Statement).HasMaxLength(RegulatoryDocument.TextMaxLength).IsRequired();
+            ob.Property(o => o.SuggestedBy).HasMaxLength(Obligation.SuggestedByMaxLength);
+            ob.Property(o => o.ApplicabilityConditions).HasMaxLength(RegulatoryDocument.TextMaxLength);
+            ob.Property(o => o.RelatedRisks).HasMaxLength(RegulatoryDocument.TextMaxLength);
+            ob.Property(o => o.RelatedControls).HasMaxLength(RegulatoryDocument.TextMaxLength);
+            ob.Property(o => o.ExpectedEvidence).HasMaxLength(RegulatoryDocument.TextMaxLength);
+            ob.Property(o => o.ReviewComment).HasMaxLength(RegulatoryDocument.TextMaxLength);
+            ob.Property(o => o.ProposedByUserId).HasMaxLength(128).IsRequired();
+            ob.Property(o => o.ReviewedByUserId).HasMaxLength(128);
+            ob.Property(o => o.RowVersion).IsRowVersion();
+            ob.HasIndex(o => new { o.VersionId, o.Status });
+
+            var cite = mb.Entity<ObligationCitation>().ToTable("ObligationCitations", "reg");
+            cite.HasKey(c => new { c.ObligationId, c.ClauseId });
         }
 
         private static void MapAudit(DbModelBuilder mb)

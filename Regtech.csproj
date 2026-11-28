@@ -249,6 +249,17 @@
     <Content Include="Engagements\List.aspx" />
     <Content Include="Engagements\New.aspx" />
     <Content Include="Engagements\Detail.aspx" />
+    <Content Include="Library\Default.aspx" />
+    <Content Include="Library\NewDocument.aspx" />
+    <Content Include="Library\Document.aspx" />
+    <Content Include="Library\Version.aspx" />
+    <Content Include="Library\Clause.aspx" />
+    <Content Include="Library\Obligation.aspx" />
+    <Content Include="Library\Review.aspx" />
+    <Content Include="Library\Source.aspx" />
+    <Content Include="Admin\LibraryRoles.aspx" />
+    <Content Include="Library\DocumentForm.ascx" />
+    <Content Include="Library\VersionForm.ascx" />
     <Content Include="Engagements\EngagementForm.ascx" />
   </ItemGroup>
   <ItemGroup>
@@ -277,6 +288,29 @@
     <Compile Include="Engagements\New.aspx.designer.cs"><DependentUpon>New.aspx</DependentUpon></Compile>
     <Compile Include="Engagements\Detail.aspx.cs"><DependentUpon>Detail.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Engagements\Detail.aspx.designer.cs"><DependentUpon>Detail.aspx</DependentUpon></Compile>
+    <Compile Include="Library\Default.aspx.cs"><DependentUpon>Default.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\Default.aspx.designer.cs"><DependentUpon>Default.aspx</DependentUpon></Compile>
+    <Compile Include="Library\NewDocument.aspx.cs"><DependentUpon>NewDocument.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\NewDocument.aspx.designer.cs"><DependentUpon>NewDocument.aspx</DependentUpon></Compile>
+    <Compile Include="Library\Document.aspx.cs"><DependentUpon>Document.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\Document.aspx.designer.cs"><DependentUpon>Document.aspx</DependentUpon></Compile>
+    <Compile Include="Library\Version.aspx.cs"><DependentUpon>Version.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\Version.aspx.designer.cs"><DependentUpon>Version.aspx</DependentUpon></Compile>
+    <Compile Include="Library\Clause.aspx.cs"><DependentUpon>Clause.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\Clause.aspx.designer.cs"><DependentUpon>Clause.aspx</DependentUpon></Compile>
+    <Compile Include="Library\Obligation.aspx.cs"><DependentUpon>Obligation.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\Obligation.aspx.designer.cs"><DependentUpon>Obligation.aspx</DependentUpon></Compile>
+    <Compile Include="Library\Review.aspx.cs"><DependentUpon>Review.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\Review.aspx.designer.cs"><DependentUpon>Review.aspx</DependentUpon></Compile>
+    <Compile Include="Library\Source.aspx.cs"><DependentUpon>Source.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\Source.aspx.designer.cs"><DependentUpon>Source.aspx</DependentUpon></Compile>
+    <Compile Include="Admin\LibraryRoles.aspx.cs"><DependentUpon>LibraryRoles.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Admin\LibraryRoles.aspx.designer.cs"><DependentUpon>LibraryRoles.aspx</DependentUpon></Compile>
+    <Compile Include="Library\DocumentForm.ascx.cs"><DependentUpon>DocumentForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\DocumentForm.ascx.designer.cs"><DependentUpon>DocumentForm.ascx</DependentUpon></Compile>
+    <Compile Include="Library\VersionForm.ascx.cs"><DependentUpon>VersionForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Library\VersionForm.ascx.designer.cs"><DependentUpon>VersionForm.ascx</DependentUpon></Compile>
+    <Compile Include="Code\FormFields.cs" />
     <Compile Include="Engagements\EngagementForm.ascx.cs"><DependentUpon>EngagementForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Engagements\EngagementForm.ascx.designer.cs"><DependentUpon>EngagementForm.ascx</DependentUpon></Compile>
   </ItemGroup>

@@ -367,3 +367,4 @@ secrets.config
 
 # Application logs (Serilog)
 App_Data/logs/
+App_Data/library/

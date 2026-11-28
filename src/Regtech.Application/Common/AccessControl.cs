@@ -46,6 +46,28 @@ namespace Regtech.Application.Common
             return _db.Roles.Any(r => r.Name == PlatformRoles.PlatformAdministrator && r.Users.Any(u => u.UserId == userId));
         }
 
+        /// <summary>Whether the caller holds the given platform (Identity) role, read from the database.</summary>
+        public bool HasPlatformRole(string roleName)
+        {
+            var userId = _user?.UserId;
+            if (string.IsNullOrEmpty(userId)) return false;
+            return _db.Roles.Any(r => r.Name == roleName && r.Users.Any(u => u.UserId == userId));
+        }
+
+        public void RequirePlatformRole(string roleName, string entityType, object entityId, string operation)
+        {
+            if (!HasPlatformRole(roleName)) throw Deny(null, entityType, entityId, operation + ": requires " + roleName);
+        }
+
+        /// <summary>Whether the caller is an active member of at least one active organisation.</summary>
+        public bool IsActiveMemberOfAnyOrganisation()
+        {
+            var userId = _user?.UserId;
+            if (string.IsNullOrEmpty(userId)) return false;
+            return _db.OrganisationMembers.Any(m => m.UserId == userId && m.IsActive &&
+                _db.Organisations.Any(o => o.Id == m.OrganisationId && o.IsActive));
+        }
+
         public void RequirePlatformAdministrator(string operation)
         {
             if (!IsPlatformAdministrator()) throw Deny(null, "Platform", null, operation + ": not a platform administrator");

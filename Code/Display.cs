@@ -17,6 +17,12 @@ namespace Regtech.Code
             switch (text)
             {
                 case "Nbfc": return "NBFC";
+                case "Icai": return "ICAI";
+                case "ReserveBankOfIndia": return "Reserve Bank of India";
+                case "HumanAuthored": return "Human-authored";
+                case "RuleBasedSuggestion": return "Rule-based suggestion (draft)";
+                case "AiSuggestion": return "AI suggestion (draft)";
+                case "NoTextLayer": return "No text layer (scanned?)";
                 case "RiskBasedInternalAudit": return "Risk-based internal audit (RBIA)";
                 default: return WordBoundary.Replace(text, " ");
             }
@@ -28,6 +34,13 @@ namespace Regtech.Code
             var roles = (OrganisationRole)value;
             return string.Join(", ", ((OrganisationRole[])Enum.GetValues(typeof(OrganisationRole)))
                 .Where(r => r != OrganisationRole.None && (roles & r) != 0).Select(r => Name(r)));
+        }
+
+        /// <summary>Comma-separated display names, or the given text when empty.</summary>
+        public static string List(System.Collections.IEnumerable values, string whenEmpty = "None")
+        {
+            var names = values == null ? new string[0] : values.Cast<object>().Select(Name).ToArray();
+            return names.Length == 0 ? whenEmpty : string.Join(", ", names);
         }
 
         public static string Date(object value)
