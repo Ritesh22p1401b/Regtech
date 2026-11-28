@@ -1,6 +1,6 @@
 # ADR-0002: Host the AI provider layer in-process (net472) behind application interfaces, with a fallback to a separate service
 
-- Status: **Proposed. Depends on a Phase 1 spike.** (2026-11-28)
+- Status: **Accepted** (approved 2026-11-28; spike passed 2026-11-28, see Outcome)
 
 ## Context
 Spec §22.8 assumed modern .NET AI SDKs might not run on .NET Framework. Checked against the nuget.org API on 2026-11-28:
@@ -18,3 +18,10 @@ So it is API-compatible. The open risk is the dependency graph (System.Text.Json
 ## Consequences
 + One deployable, one audit trail, one transaction boundary.
 − Provider credentials live in the web worker process. LLM calls tie up IIS threads unless they run async or in Hangfire jobs (long runs must go to Hangfire).
+
+## Outcome of the Phase 1 spike (2026-11-28)
+- Without binding redirects: `FileLoadException` loading `Microsoft.Bcl.AsyncInterfaces 10.0.0.8` inside IIS Express.
+- With six manual redirects in `Web.config` (M.E.AI.Abstractions, Bcl.AsyncInterfaces, System.Threading.Tasks.Extensions, System.Text.Json, System.Memory, System.Text.Encodings.Web): `Google.GenAI.Client(...).AsIChatClient(model)` constructed and returned metadata `gcp.gen_ai`.
+- Still to prove in Phase 5: a live HTTPS call to Gemini.
+- Rule: Web Forms code references only application-owned types from `Regtech.AI`. The old-style web project cannot compile against packages that only come in through the libraries, which enforces this boundary.
+- Option B (separate service) stays the fallback; it is not needed now.

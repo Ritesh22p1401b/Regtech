@@ -1,6 +1,6 @@
 # ADR-0001: Keep ASP.NET Web Forms on .NET Framework 4.7.2 as the UI and host
 
-- Status: **Proposed** (2026-11-28)
+- Status: **Accepted** (approved 2026-11-28)
 
 ## Context
 The repo is an ASP.NET Web Application (Web Forms), net472, packages.config, IIS Express. The spec (§22.1) requires keeping it and forbids migrating without an ADR.

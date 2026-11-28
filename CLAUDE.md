@@ -4,20 +4,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Regtech is an ASP.NET **Web Forms** application on **.NET Framework 4.7.2** (not .NET Core/.NET 5+). It is currently the unmodified Visual Studio Web Forms template (Default/About/Contact pages), so it has no domain logic, data access or tests yet. The solution file is `Regtech.slnx` (the new XML solution format) and holds a single project, `Regtech.csproj`, an old-style (non-SDK) web application project that uses `packages.config`.
+Regtech is an ASP.NET **Web Forms** application on **.NET Framework 4.7.2** (not .NET Core/.NET 5+). It is being built into **ReguAudit AI**, an Indian banking RBIA and concurrent-audit platform, in approved phases. The phases, ADRs and status are in `docs/` (start with `docs/IMPLEMENTATION_STATUS.md`; architecture decisions are in `docs/ADRs/`). Implement one approved phase at a time and stop for approval at the end of each.
+
+`Regtech.slnx` (XML solution format) holds:
+- `Regtech.csproj`: the old-style (non-SDK) Web Forms project in the repo root, using `packages.config`. UI only.
+- `src/Regtech.Infrastructure`: SDK-style net472 library. EF6 6.5 `ReguAuditDbContext`, migrations, health checks.
+- `src/Regtech.AI`: SDK-style net472 library. AI layer on `Microsoft.Extensions.AI` (offline `FakeChatClient` so far).
+- `tests/Regtech.Tests`: xUnit, net472.
 
 ## Build and run
 
-The `dotnet` CLI cannot build this project. Use Visual Studio's MSBuild, run from a Developer PowerShell or Developer Command Prompt:
+Build the web project with Visual Studio's MSBuild, run from a Developer PowerShell or Developer Command Prompt:
 
 ```powershell
-nuget restore Regtech.slnx          # restores into ./packages (packages.config style)
-msbuild Regtech.csproj /p:Configuration=Debug
+nuget restore Regtech.slnx                                  # packages.config packages into ./packages
+msbuild Regtech.slnx -restore /p:Configuration=Debug       # restore -> PackageReference for src/ and tests/
+dotnet test tests\Regtech.Tests                            # needs local SQL Server; uses DB ReguAudit_Test
+.\tools\Update-Database.ps1                                # apply EF6 migrations to dev DB ReguAudit (-Script to preview)
 ```
+
+MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe` and is not on PATH in plain shells. The `dotnet` CLI can build and test the SDK-style projects in `src/` and `tests/`, but not the web project.
 
 - The build fails early through the `EnsureNuGetPackageBuildImports` target if packages are missing, so restore first.
 - To run it, use IIS Express (F5 in Visual Studio). The project URL is `https://localhost:44360/`.
-- There is no test project and no linter set up.
+- First-time setup: copy `connectionStrings.example.config` to the git-ignored `connectionStrings.config` (loaded through `configSource`; never commit it).
+- `GET /Health.ashx` reports database and AI-runtime health (200/503).
+- No linter is set up.
 
 ## Architecture
 
@@ -32,3 +44,8 @@ msbuild Regtech.csproj /p:Configuration=Debug
   - jQuery is registered as a ScriptManager resource mapping (`"jquery"` → `Scripts/jquery-3.7.0*.js`). If you upgrade jQuery, update the version-specific paths here.
 - **Front end**: Bootstrap 5.2.3 and jQuery 3.7.0 come in as NuGet content packages and are committed under `Content/` and `Scripts/`. Treat those as vendored files. Custom styles go in `Content/Site.css`.
 - **Config**: `Web.config`, with `Web.Debug.config` and `Web.Release.config` transforms applied on publish. C# in pages is compiled at runtime by the Roslyn CodeDom provider (`Microsoft.CodeDom.Providers.DotNetCompilerPlatform`).
+- **Libraries vs the web project**: the web project cannot compile against NuGet packages that only reach it through `src/` libraries (packages.config has no transitive references). Keep Web Forms code to application-owned types, for example `AiRuntimeProbe`, never `Microsoft.Extensions.AI` or vendor SDK types.
+- **Binding redirects are manual**: web projects don't auto-generate them. After changing packages in `src/`, rebuild and copy any `MSB3247` suggestions into `Web.config` `<runtime>`. A missing redirect builds fine and then fails at runtime with `FileLoadException`. Dependency DLLs reach `bin\` only once library code actually uses them.
+- **Schema changes** go only through EF6 migrations (automatic migrations are off and the DB initializer is disabled). Build a `DbMigrator` with `ReguAuditMigrator.Create(connectionString)`. EF6 otherwise binds to `name=ReguAudit` and ignores the requested target. Migration `.resx` snapshots must embed as `<Namespace>.<Class>.resources` (configured in the Infrastructure csproj).
+- **Served-path safety**: the site root is the repo root. `Web.config` `hiddenSegments` blocks `src`, `tests`, `docs`, `tools`, `packages`, `.git`, `.vs`. Add any new non-web top-level folder there.
+- **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

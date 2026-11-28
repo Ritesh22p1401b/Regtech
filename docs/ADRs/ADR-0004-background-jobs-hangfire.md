@@ -1,6 +1,6 @@
 # ADR-0004: Durable background work with Hangfire (SQL Server storage)
 
-- Status: **Proposed** (2026-11-28)
+- Status: **Accepted** (approved 2026-11-28)
 
 ## Context
 OCR, extraction, imports, analytics and agent runs are long-running. In Web Forms, `HostingEnvironment.QueueBackgroundWorkItem` is not durable: work is lost on app-pool recycle.
@@ -10,3 +10,5 @@ Use Hangfire.Core / Hangfire.SqlServer 1.8.25 (net46 / netstandard2.0), hosted i
 
 ## Consequences
 Adds the OWIN startup pipeline, which is also needed for Identity/OIDC (decision D3). Job storage tables live in a `hangfire` schema.
+
+Implementation note: not implemented in Phase 1. It arrives with the first long-running workload (Phase 4 extraction).

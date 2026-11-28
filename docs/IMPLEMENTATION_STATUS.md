@@ -1,24 +1,43 @@
 # Implementation status
 
-## Phase 0: Inspection & research. Status: complete, **awaiting approval**
+| Phase | Status | Date |
+|---|---|---|
+| 0: Inspection & research | **Approved** | 2026-11-28 |
+| 1: Safe Web Forms foundation | **Complete, awaiting approval** | 2026-11-28 |
+| 2: Organisations, engagements, identity | Not started | |
 
-Deliverables (2026-11-28):
-- `EXISTING_PROJECT_ASSESSMENT.md`: project type, framework, dependencies, toolchain, baseline build
-- `RESEARCH/REGULATORY_RESEARCH.md`: RBI 2026 IAF and CA directions, applicability by entity category, 2021 circular status, ICAI GN 2025
-- `RESEARCH/AUDIT_SOFTWARE_BENCHMARK.md`: Diligent, MindBridge (TeamMate blocked)
-- `ARCHITECTURE_OPTIONS.md`: package compatibility, options A/B/C, DB domain map, AI provider design, AI workload reduction, need for a separate service
-- `SECURITY_ASSESSMENT.md`: STRIDE, Web Forms controls, trust boundaries
-- `IMPLEMENTATION_PLAN.md`: phases with exit criteria, decisions D1–D11, external configuration
-- `ADRs/ADR-0001` … `ADR-0004` (Proposed)
+## Phase 1: Safe Web Forms foundation
 
-Verified results:
-- `msbuild Regtech.csproj /p:Configuration=Debug` **fails** with CS1529 in `Default.aspx.cs`, caused by the uncommitted stray text `claude` on line 1. Not fixed, pending approval.
-- SQL Server `MSSQLSERVER` is running. Python and Ollama are not installed.
+Details: `BASELINE_REPORT.md`.
 
-Open items:
-- Read the RBI PDFs (risk-matrix image), repeal circular Id=13663, and the SFB/PB/UCB/LAB direction texts.
-- TeamMate AI page blocked (403). ICAI terms of use not read.
-- `REGUAUDIT_AI_MASTER_SPEC.md` and `REGUAUDIT_AI_PHASE_PROMPTS.md` are not yet in the repo root.
-- No application code, packages, schema or services changed.
+Completed:
+- Baseline build fixed (reverted the stray `claude` text in `Default.aspx.cs`).
+- `src/Regtech.Infrastructure` (EF6 6.5.2, explicit-only migrations, `InitialBaseline`, database health check).
+- `src/Regtech.AI` (Microsoft.Extensions.AI 11.0.1, offline `FakeChatClient`, runtime probe; Gemini SDK referenced).
+- `tests/Regtech.Tests` (xUnit 2.9.3, net472).
+- `GET /Health.ashx` (JSON, 200/503, no detail leakage).
+- Git-ignored `connectionStrings.config`; `hiddenSegments` for non-web folders; binding redirects; https CDN path; branding on both master pages.
+- `tools/Update-Database.ps1`, `README.md`.
+- ADR-0002 spike passed (Gemini SDK loads in the IIS net472 host once binding redirects are added).
 
-Next: you approve the architecture and decisions D1–D11, then submit the Phase 1 prompt.
+Verified results (2026-11-28):
+- `MSBuild Regtech.slnx -restore -p:Configuration=Debug`: success, 0 warnings, 0 errors.
+- `dotnet test tests\Regtech.Tests`: **13 passed, 0 failed**.
+- Dev database `ReguAudit` created by migration `202611281252205_InitialBaseline`.
+- `/Health.ashx` returned 200 Healthy; `/`, `/About`, `/Contact` returned 200; config/source/docs/bin paths returned 404.
+
+Integrations:
+| Integration | State |
+|---|---|
+| SQL Server (local `.`) | **Live**, verified |
+| Microsoft.Extensions.AI runtime | **Live in-process** (offline fake client only) |
+| Gemini | **Not configured.** SDK load verified; no network call made |
+| Custom LLM / Ollama / OpenAI | Not started (Phase 5) |
+
+Deviations: Serilog and the global error page moved to Phase 2; EF provider is System.Data.SqlClient (ADR-0003 amendment); Domain/Application projects deferred until they have content.
+
+Known limitations: mobile `<title>` empty (inherited from the template); integration tests require local SQL Server; `ReguAudit_Test` persists; deployment of `connectionStrings.config` not yet designed.
+
+Still open from Phase 0: read the RBI PDFs (risk-matrix image), repeal circular Id=13663, the SFB/PB/UCB/LAB texts and the ICAI terms; the TeamMate page; add `REGUAUDIT_AI_MASTER_SPEC.md` and `REGUAUDIT_AI_PHASE_PROMPTS.md` to the repo root.
+
+Next (needs approval): **Phase 2: organisations, entity profiles, engagements, authentication (ASP.NET Identity 2 per D3), roles, tenant isolation, append-only audit events, Serilog.**

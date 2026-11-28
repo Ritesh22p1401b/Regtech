@@ -1,3 +1,10 @@
 <Solution>
-  <Project Path="Regtech.csproj" />
+  <Project Path="Regtech.csproj" Id="4d0316e7-324f-45a0-96c7-e1ccd79809a7" />
+  <Folder Name="/src/">
+    <Project Path="src/Regtech.AI/Regtech.AI.csproj" />
+    <Project Path="src/Regtech.Infrastructure/Regtech.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Regtech.Tests/Regtech.Tests.csproj" />
+  </Folder>
 </Solution>
