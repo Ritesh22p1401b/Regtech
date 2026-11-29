@@ -182,12 +182,15 @@ namespace Regtech.AI.Providers
     {
         public AiProviderKind Kind => AiProviderKind.Fake;
 
-        public IChatClient CreateChatClient(AiProviderSettings settings, string modelId) => new FakeChatClient();
+        public IChatClient CreateChatClient(AiProviderSettings settings, string modelId) =>
+            modelId == FakeAgentScript.ModelId
+                ? new FakeChatClient(FakeAgentScript.Respond, responderReturnsJson: true, modelId: FakeAgentScript.ModelId)
+                : new FakeChatClient();
 
         public IEmbeddingGenerator<string, Embedding<float>> CreateEmbeddingGenerator(AiProviderSettings settings, string modelId) => new FakeEmbeddingGenerator();
 
         public Task<ProviderHealth> CheckHealthAsync(AiProviderSettings settings, CancellationToken cancellationToken) =>
-            Task.FromResult(new ProviderHealth(true, "Offline fake provider (no network).", new[] { FakeChatClient.DefaultModelId }));
+            Task.FromResult(new ProviderHealth(true, "Offline fake provider (no network).", new[] { FakeChatClient.DefaultModelId, FakeAgentScript.ModelId }));
     }
 
     /// <summary>Deterministic unit vectors derived from SHA-256 of the text: equal texts give equal vectors. Not semantic.</summary>

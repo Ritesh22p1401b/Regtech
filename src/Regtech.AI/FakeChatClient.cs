@@ -19,11 +19,15 @@ namespace Regtech.AI
         public const string DefaultModelId = "fake-deterministic";
 
         private readonly Func<IReadOnlyList<ChatMessage>, string> _responder;
+        private readonly bool _responderReturnsJson;
+        private readonly string _modelId;
         private readonly ChatClientMetadata _metadata = new ChatClientMetadata(ProviderName, null, DefaultModelId);
 
-        public FakeChatClient(Func<IReadOnlyList<ChatMessage>, string>? responder = null)
+        public FakeChatClient(Func<IReadOnlyList<ChatMessage>, string>? responder = null, bool responderReturnsJson = false, string modelId = DefaultModelId)
         {
             _responder = responder ?? (messages => "FAKE: " + (messages.LastOrDefault()?.Text ?? string.Empty));
+            _responderReturnsJson = responderReturnsJson;
+            _modelId = modelId;
         }
 
         public Task<ChatResponse> GetResponseAsync(
@@ -36,7 +40,7 @@ namespace Regtech.AI
 
             var history = messages.ToList();
             var text = _responder(history);
-            if (options?.ResponseFormat is ChatResponseFormatJson)
+            if (options?.ResponseFormat is ChatResponseFormatJson && !_responderReturnsJson)
             {
                 // Structured-output mode: a fixed JSON shape, so callers can exercise JSON handling offline.
                 text = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["fake"] = true, ["echo"] = text });
@@ -44,7 +48,7 @@ namespace Regtech.AI
             var inputChars = history.Sum(m => (m.Text ?? string.Empty).Length);
             var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, text))
             {
-                ModelId = DefaultModelId,
+                ModelId = _modelId,
                 FinishReason = ChatFinishReason.Stop,
                 Usage = new UsageDetails { InputTokenCount = (inputChars + 2) / 3, OutputTokenCount = (text.Length + 2) / 3 }
             };

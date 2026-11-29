@@ -58,6 +58,13 @@ namespace Regtech.Tests.Security
             yield return Op("ListChecklistTemplates", (app, b, e) => app.Evidence.ListTemplates(b.OrganisationId));
             yield return Op("CreateChecklistTemplate", (app, b, e) => app.Evidence.CreateTemplate(b.OrganisationId, "Intruder", null));
             yield return Op("CreateStarterChecklist", (app, b, e) => app.Evidence.CreateConcurrentAuditStarterTemplate(b.OrganisationId));
+            yield return Op("GetAgentWorkspace", (app, b, e) => app.Agents.GetWorkspace(e));
+            yield return Op("StartAgentRun", (app, b, e) => app.Agents.StartRunAsync(new Regtech.Application.Agents.StartAgentRunInput
+            {
+                EngagementId = e, Agent = Regtech.Domain.Agents.AgentKind.EvidenceReview, Task = "Hostile synthetic task"
+            }).GetAwaiter().GetResult());
+            yield return Op("ListEvidenceFilesForAgent", (app, b, e) => app.Evidence.ListFilesForAgent(e));
+            yield return Op("SearchClausesForAgent", (app, b, e) => app.Library.SearchClausesForAgent(e, "register", 3));
             yield return Op("CreateEngagementInOtherOrg", (app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
             {
                 OrganisationId = b.OrganisationId, RegulatedEntityId = b.EntityId, Reference = "X", Title = "X",

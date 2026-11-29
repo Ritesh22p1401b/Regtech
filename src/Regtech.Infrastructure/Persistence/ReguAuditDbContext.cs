@@ -2,6 +2,7 @@
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
 using Microsoft.AspNet.Identity.EntityFramework;
+using Regtech.Domain.Agents;
 using Regtech.Domain.Ai;
 using Regtech.Domain.Auditing;
 using Regtech.Domain.Engagements;
@@ -62,6 +63,10 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<AiProviderConnection> AiProviderConnections { get; set; }
         public DbSet<AiModelProfile> AiModelProfiles { get; set; }
         public DbSet<AiExecutionLog> AiExecutionLogs { get; set; }
+        public DbSet<AgentRun> AgentRuns { get; set; }
+        public DbSet<AgentStep> AgentSteps { get; set; }
+        public DbSet<AgentApproval> AgentApprovals { get; set; }
+        public DbSet<AgentCitation> AgentCitations { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -80,6 +85,7 @@ namespace Regtech.Infrastructure.Persistence
             MapRegulatory(modelBuilder);
             MapEvidence(modelBuilder);
             MapAi(modelBuilder);
+            MapAgents(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -304,6 +310,43 @@ namespace Regtech.Infrastructure.Persistence
             log.Property(l => l.ErrorMessage).HasMaxLength(AiExecutionLog.ErrorMessageMaxLength);
             log.HasIndex(l => l.StartedUtc);
             log.HasIndex(l => new { l.ConnectionId, l.StartedUtc });
+        }
+
+        private static void MapAgents(DbModelBuilder mb)
+        {
+            var run = mb.Entity<AgentRun>().ToTable("Runs", "agent");
+            run.Property(r => r.Task).HasMaxLength(AgentRun.TaskMaxLength).IsRequired();
+            run.Property(r => r.StatusReason).HasMaxLength(AgentRun.ReasonMaxLength);
+            run.Property(r => r.InitiatedByUserId).HasMaxLength(128).IsRequired();
+            run.Property(r => r.ModelId).HasMaxLength(AgentRun.ModelIdMaxLength);
+            run.Property(r => r.PromptVersion).HasMaxLength(AgentRun.PromptVersionMaxLength).IsRequired();
+            run.Property(r => r.PromptSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            run.Property(r => r.FinalSummary).HasMaxLength(AgentRun.FinalSummaryMaxLength);
+            run.Property(r => r.RowVersion).IsRowVersion();
+            run.HasIndex(r => new { r.EngagementId, r.StartedUtc });
+            run.HasIndex(r => r.ParentRunId);
+
+            var step = mb.Entity<AgentStep>().ToTable("Steps", "agent");
+            step.Property(s => s.ToolName).HasMaxLength(AgentStep.ToolNameMaxLength);
+            step.Property(s => s.ModelOutput).HasMaxLength(AgentStep.ModelOutputMaxLength);
+            step.Property(s => s.ArgumentsJson).HasMaxLength(AgentStep.ArgumentsMaxLength);
+            step.Property(s => s.Reason).HasMaxLength(AgentStep.ReasonMaxLength);
+            step.Property(s => s.ResultText).HasMaxLength(AgentStep.ResultMaxLength);
+            step.Property(s => s.SurfacedReferences).HasMaxLength(AgentStep.SurfacedMaxLength);
+            step.HasIndex(s => new { s.RunId, s.Sequence }).IsUnique();
+
+            var approval = mb.Entity<AgentApproval>().ToTable("Approvals", "agent");
+            approval.Property(a => a.PayloadJson).HasMaxLength(AgentApproval.PayloadMaxLength).IsRequired();
+            approval.Property(a => a.Summary).HasMaxLength(AgentApproval.QuestionMaxLength).IsRequired();
+            approval.Property(a => a.DecidedByUserId).HasMaxLength(128);
+            approval.Property(a => a.DecisionNote).HasMaxLength(AgentApproval.NoteMaxLength);
+            approval.Property(a => a.RowVersion).IsRowVersion();
+            approval.HasIndex(a => new { a.EngagementId, a.Status });
+            approval.HasIndex(a => a.RunId);
+
+            var citation = mb.Entity<AgentCitation>().ToTable("Citations", "agent");
+            citation.HasKey(c => new { c.RunId, c.ClauseId });
+            citation.Property(c => c.CitationText).HasMaxLength(AgentCitation.CitationMaxLength).IsRequired();
         }
 
         private static void MapAudit(DbModelBuilder mb)

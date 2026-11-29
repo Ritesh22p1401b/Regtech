@@ -7,7 +7,33 @@
 | 2: Organisations, engagements, identity | **Approved** | 2026-11-28 |
 | 3: Regulatory library | **Approved** | 2026-11-29 |
 | 4: Evidence workspace | **Approved** | 2026-11-29 |
-| 5: AI provider gateway | **Complete, awaiting approval** | 2026-11-29 |
+| 5: AI provider gateway | **Approved** | 2026-11-29 |
+| 6: Bounded agent workflows | **Complete, awaiting approval** | 2026-11-29 |
+
+## Phase 6: Bounded agent workflow foundation
+
+Details, schema changes and verified results are in `PHASE6_REPORT.md`. The design, decisions A1–A14, the tools and the agents are in `PHASE6_DESIGN.md`. The runtime choice is in ADR-0005 (**Proposed, needs approval**).
+
+**Verified on 2026-11-29:**
+- MSBuild: 0 errors, 0 warnings, no new binding redirects.
+- `dotnet test`: **331 passed, 0 failed** (47 new).
+  - Exit criteria met: tool calls cannot exceed the user's permissions (permission, surfaced-reference and tenant tests), and an injection document plus an obedient model writes nothing (only a flagged, pending proposal).
+- Three mutation checks were caught: surfaced-reference rule, allow-list, approver check.
+- Migration `Phase6_AgentWorkflows` previewed (only `agent` CREATE/ALTER statements), then applied to `ReguAudit`.
+- IIS Express end to end: 34/34 checks, using the offline `fake-agent-script` model.
+- Dev audit hash chain intact (566 events).
+
+**Integrations:** no live model has run an agent. Only mocks (custom contract and Gemini wire format) and the offline script were used.
+
+**For approval:**
+- ADR-0005: in-house bounded loop instead of Microsoft Agent Framework.
+- In process (ADR-0002), not a separate service.
+- Runs execute inside the web request, in 240-second slices.
+- The initiator may approve their own run's proposals if they are the lead or a partner.
+- Limited agents until Phases 7 and 9.
+- New `list_evidence_files` tool and evidence text extraction.
+
+**Next (needs approval):** Phase 7.
 
 ## Phase 5: Provider-neutral AI gateway
 
@@ -28,7 +54,7 @@ Details, schema changes, reversal and verified results are in `PHASE5_REPORT.md`
 - The custom LLM adapter shows **Not configured** until an endpoint and credential are supplied.
 - Secrets are held as DPAPI files under `%LOCALAPPDATA%\ReguAudit\secrets`, or in `REGUAUDIT_SECRET_<REF>` environment variables. The database holds only the reference name.
 
-**Next (needs approval):** Phase 6.
+Phase 5 was approved on 2026-11-29.
 
 ## Phase 4: Audit document and evidence workspace
 

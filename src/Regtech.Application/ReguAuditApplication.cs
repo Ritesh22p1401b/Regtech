@@ -1,6 +1,7 @@
 ﻿using System;
 using Regtech.AI.Providers;
 using Regtech.Application.Account;
+using Regtech.Application.Agents;
 using Regtech.Application.Ai;
 using Regtech.Application.Common;
 using Regtech.Application.Engagements;
@@ -73,9 +74,12 @@ namespace Regtech.Application
             secrets = secrets ?? new EnvironmentOverrideSecretStore(new DpapiFileSecretStore(
                 string.IsNullOrWhiteSpace(ai?.SecretStorePath) ? AiSettings.DefaultSecretStorePath : ai.SecretStorePath));
             Ai = new AiGatewayService(_db, access, secrets, new AiProviderRegistry(aiHandler));
+            Agents = new AgentService(_db, access, Ai, Evidence, Library, Engagements);
         }
 
         public AiGatewayService Ai { get; }
+
+        public AgentService Agents { get; }
 
         public PlatformService Platform { get; }
         public OrganisationService Organisations { get; }

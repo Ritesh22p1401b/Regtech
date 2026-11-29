@@ -23,6 +23,10 @@ namespace Regtech.Application.Common
         /// </summary>
         internal T InTransaction<T>(Func<T> work, string duplicateMessage = "A record with the same identifying value already exists.")
         {
+            // Re-entrant: a service called inside another service's transaction (an approved agent action creating an
+            // evidence request) joins it, so the action, the approval and their audit events commit or roll back together.
+            if (Db.Database.CurrentTransaction != null) return work();
+
             using (var tx = Db.Database.BeginTransaction())
             {
                 try

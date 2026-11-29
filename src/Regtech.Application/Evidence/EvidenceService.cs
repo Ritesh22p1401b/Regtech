@@ -17,7 +17,7 @@ namespace Regtech.Application.Evidence
     /// Evidence requests (PBC checklist), secure upload, processing, review and authorised download.
     /// Every method re-checks engagement access; client contributors reach only requests assigned to them.
     /// </summary>
-    public sealed class EvidenceService : ServiceBase
+    public sealed partial class EvidenceService : ServiceBase
     {
         private const OrganisationRole TemplateManagers =
             OrganisationRole.OrganisationAdministrator | OrganisationRole.EngagementPartner | OrganisationRole.AuditManager;

@@ -262,6 +262,8 @@
     <Content Include="Admin\Ai\Connection.aspx" />
     <Content Include="Admin\Ai\Profile.aspx" />
     <Content Include="Admin\Ai\Logs.aspx" />
+    <Content Include="Agents\Default.aspx" />
+    <Content Include="Agents\Run.aspx" />
     <Content Include="Library\DocumentForm.ascx" />
     <Content Include="Library\VersionForm.ascx" />
     <Content Include="Evidence\Default.aspx" />
@@ -325,6 +327,10 @@
     <Compile Include="Admin\Ai\Profile.aspx.designer.cs"><DependentUpon>Profile.aspx</DependentUpon></Compile>
     <Compile Include="Admin\Ai\Logs.aspx.cs"><DependentUpon>Logs.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Admin\Ai\Logs.aspx.designer.cs"><DependentUpon>Logs.aspx</DependentUpon></Compile>
+    <Compile Include="Agents\Default.aspx.cs"><DependentUpon>Default.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Agents\Default.aspx.designer.cs"><DependentUpon>Default.aspx</DependentUpon></Compile>
+    <Compile Include="Agents\Run.aspx.cs"><DependentUpon>Run.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Agents\Run.aspx.designer.cs"><DependentUpon>Run.aspx</DependentUpon></Compile>
     <Compile Include="Library\DocumentForm.ascx.cs"><DependentUpon>DocumentForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Library\DocumentForm.ascx.designer.cs"><DependentUpon>DocumentForm.ascx</DependentUpon></Compile>
     <Compile Include="Library\VersionForm.ascx.cs"><DependentUpon>VersionForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>

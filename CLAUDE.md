@@ -71,5 +71,11 @@ MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Cur
   - Never report a provider as Healthy, or a call as successful, without a real response.
   - Tests use `TestWorld.AsAi(user, new MockProvider(...), new MemorySecretStore())`. They never contact a real provider.
   - Async pages (`Async="true"`) use `RegisterAsyncTask` and `ExecuteAsync`. `ReguAuditPage.Render` skips rendering after a denial, because async pages otherwise throw on render.
+- **Agents** (`App.Agents`, schema `agent`): a bounded in-house loop (ADR-0005). The model returns one JSON action per turn through `AiGatewayService.CompleteAsync`, and the server validates and executes it.
+  - Tools exist only in `AgentCatalogue` and run only through the application services (for example `EvidenceService.Agents.cs`, `RegulatoryLibraryService.Agents.cs`), with the initiator's permissions. Never add a SQL, shell, file or HTTP tool.
+  - Id arguments must have appeared in earlier tool results in the same run (`ToolArguments.Reference`). Wrap every tool result with `UntrustedContent.Wrap`.
+  - Write tools only create `agent.Approvals` proposals. The action executes when a lead or partner approves. Citations are re-validated against verified, published clauses.
+  - `ServiceBase.InTransaction` is re-entrant: it joins an outer transaction. With no navigation properties, EF6 doesn't order inserts across tables, so save parent rows first.
+  - Tests use `ScriptedModel` and `AgentWorld` (`tests/Regtech.Tests/Agents`). The Fake provider's `fake-agent-script` model is an offline script for UI checks, not an AI.
 - **Shell gotchas**: awk `-v` and sed mangle Windows backslash paths in content (`Regtech.csproj`!), so use the Edit tool for csproj changes. An awk `NR==FNR` guard with an empty first file swallows the whole input.
 - **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

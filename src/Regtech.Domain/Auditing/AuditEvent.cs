@@ -94,5 +94,14 @@ namespace Regtech.Domain.Auditing
         public const string AiProfileCreated = "AiProfileCreated";
         public const string AiProfileUpdated = "AiProfileUpdated";
         public const string AiProfileTested = "AiProfileTested";
+
+        // Agent workflows (Phase 6). Details hold identifiers and statuses, never document text or prompts.
+        public const string AgentRunStarted = "AgentRunStarted";
+        public const string AgentRunCompleted = "AgentRunCompleted";
+        public const string AgentRunFailed = "AgentRunFailed";
+        public const string AgentRunCancelled = "AgentRunCancelled";
+        public const string AgentApprovalRequested = "AgentApprovalRequested";
+        public const string AgentApprovalApproved = "AgentApprovalApproved";
+        public const string AgentApprovalRejected = "AgentApprovalRejected";
     }
 }

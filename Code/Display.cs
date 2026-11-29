@@ -41,6 +41,17 @@ namespace Regtech.Code
                 case "Bearer": return "Bearer token";
                 case "SyntheticTest": return "Synthetic test data";
                 case "HealthCheck": return "Health check";
+                case "AwaitingApproval": return "Awaiting human decision";
+                case "ProposalCreated": return "Proposal for approval";
+                case "InvalidReply": return "Invalid reply";
+                case "ModelFailure": return "Model call failed";
+                case "ToolCall": return "Tool call";
+                case "EvidenceRequest": return "Evidence request";
+                case "AuditProgramme": return "Audit programme";
+                case "ObligationMapping": return "Applicability and obligation mapping";
+                case "LoanFileReview": return "Banking loan file review";
+                case "FindingsReporting": return "Findings and reporting";
+                case "RemediationFollowUp": return "Remediation follow-up";
                 case "NotConfigured": return "Not configured";
                 case "TimedOut": return "Timed out";
                 default: return WordBoundary.Replace(text, " ");
@@ -75,6 +86,30 @@ namespace Regtech.Code
                 case "TimedOut": return "badge text-bg-danger";
                 case "Refused":
                 case "NotConfigured": return "badge text-bg-warning";
+                default: return "badge text-bg-secondary";
+            }
+        }
+
+        /// <summary>Badge classes for agent run, step and approval states.</summary>
+        public static string AgentCss(object value)
+        {
+            switch (value == null ? "" : value.ToString())
+            {
+                case "Completed":
+                case "Executed":
+                case "Approved": return "badge text-bg-success";
+                case "Failed":
+                case "Denied":
+                case "Error":
+                case "Rejected": return "badge text-bg-danger";
+                case "AwaitingApproval":
+                case "Pending":
+                case "Paused":
+                case "ProposalCreated":
+                case "Refused":
+                case "Unavailable": return "badge text-bg-warning";
+                case "Running":
+                case "Ready": return "badge text-bg-primary";
                 default: return "badge text-bg-secondary";
             }
         }

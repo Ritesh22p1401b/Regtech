@@ -114,6 +114,18 @@ AI settings (`Web.config` appSettings):
 |---|---|---|
 | `ReguAudit.SecretStorePath` | empty = `%LOCALAPPDATA%\ReguAudit\secrets` | Folder for DPAPI-protected credential files. Must be outside the site folder (the site refuses to start otherwise). In IIS, the app pool must load its user profile, and a credential set under one Windows account cannot be read by another. |
 
+### AI agents (Phase 6)
+
+Open an engagement and choose **AI agents** (`/Agents/?engagement=`). Team members who are not read-only, and partners, can start a run. Pick an agent, an agent-capable profile and a task. A profile is agent-capable when it is enabled, has **Structured Output**, and allows **Confidential** data.
+
+- Agents use only narrow tools through the normal permission checks, so they can't see anything the person who started the run can't see.
+- Writes (evidence requests, programme and finding drafts) become **proposals**. They take effect only when the engagement lead or a partner approves them on the run page. Approved evidence requests are created as unsent drafts.
+- An agent can ask a human a question. The run then waits until it is answered and continued.
+- Text from uploaded documents is treated as untrusted data. Instruction-like text is flagged on the run and on any proposal.
+- Every step, model call, citation and decision is kept with the run. The output is a draft for human review.
+
+For an offline demonstration, create a Fake connection with a profile using model `fake-agent-script`. It is a fixed script, not an AI. See `docs/PHASE6_REPORT.md`.
+
 Anything other than sign-in, setup, the health check and static files requires sign-in. Application logs go to `App_Data\logs` (git-ignored, never served).
 
 Health check: `GET /Health.ashx` returns 200 with JSON when the database is reachable with no pending migrations and the AI runtime loads; otherwise it returns 503. The response never includes connection strings or exception messages.

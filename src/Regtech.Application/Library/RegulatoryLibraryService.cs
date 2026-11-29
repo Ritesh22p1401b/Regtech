@@ -20,7 +20,7 @@ namespace Regtech.Application.Library
     /// Platform-wide regulatory library: documents, versions, verbatim clauses, candidate obligations,
     /// review and applicability. The service stores and dates what sources say; it never interprets them.
     /// </summary>
-    public sealed class RegulatoryLibraryService : ServiceBase
+    public sealed partial class RegulatoryLibraryService : ServiceBase
     {
         public const long MaxFileBytes = 25L * 1024 * 1024;
         private const string Librarian = PlatformRoles.RegulatoryLibrarian;
