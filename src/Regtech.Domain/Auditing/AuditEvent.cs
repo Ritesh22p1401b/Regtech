@@ -103,5 +103,40 @@ namespace Regtech.Domain.Auditing
         public const string AgentApprovalRequested = "AgentApprovalRequested";
         public const string AgentApprovalApproved = "AgentApprovalApproved";
         public const string AgentApprovalRejected = "AgentApprovalRejected";
+
+        // RBIA risk and planning (Phase 7).
+        public const string UniverseItemCreated = "UniverseItemCreated";
+        public const string UniverseItemUpdated = "UniverseItemUpdated";
+        public const string RiskEntryCreated = "RiskEntryCreated";
+        public const string RiskEntryUpdated = "RiskEntryUpdated";
+        public const string RiskManagementRatingSet = "RiskManagementRatingSet";
+        public const string ControlCreated = "ControlCreated";
+        public const string ControlUpdated = "ControlUpdated";
+        public const string ControlApproved = "ControlApproved";
+        public const string ControlRetired = "ControlRetired";
+        public const string PriorFindingRecorded = "PriorFindingRecorded";
+        public const string CoverageRecorded = "CoverageRecorded";
+        public const string MethodologyCreated = "MethodologyCreated";
+        public const string MethodologyUpdated = "MethodologyUpdated";
+        public const string MethodologySubmitted = "MethodologySubmitted";
+        public const string MethodologyApproved = "MethodologyApproved";
+        public const string MethodologyReturned = "MethodologyReturned";
+        public const string AssessmentCreated = "AssessmentCreated";
+        public const string AssessmentUpdated = "AssessmentUpdated";
+        public const string AssessmentSubmitted = "AssessmentSubmitted";
+        public const string AssessmentApproved = "AssessmentApproved";
+        public const string AssessmentReturned = "AssessmentReturned";
+        public const string RiskOverrideProposed = "RiskOverrideProposed";
+        public const string RiskOverrideApproved = "RiskOverrideApproved";
+        public const string RiskOverrideRejected = "RiskOverrideRejected";
+        public const string AuditPlanCreated = "AuditPlanCreated";
+        public const string AuditPlanGenerated = "AuditPlanGenerated";
+        public const string AuditPlanItemChanged = "AuditPlanItemChanged";
+        public const string AuditPlanSubmitted = "AuditPlanSubmitted";
+        public const string AuditPlanPublished = "AuditPlanPublished";
+        public const string AuditPlanReturned = "AuditPlanReturned";
+        public const string ProgrammeCreated = "ProgrammeCreated";
+        public const string ProgrammeUpdated = "ProgrammeUpdated";
+        public const string ProgrammeApproved = "ProgrammeApproved";
     }
 }

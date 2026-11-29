@@ -78,6 +78,8 @@ namespace Regtech.Application.Agents
                     case AgentTool.ListMissingEvidence: args.Only(); return MissingEvidence(run);
                     case AgentTool.ListEvidenceFiles: args.Only(); return EvidenceFiles(run);
                     case AgentTool.InspectDocumentExtraction: return InspectExtraction(run, args);
+                    case AgentTool.RetrieveRiskRegister: args.Only(); return RiskRegister(run);
+                    case AgentTool.GetApprovedControls: args.Only(); return ApprovedControls(run);
                     case AgentTool.RunApprovedProcedure: return RunProcedure(run, args);
                     case AgentTool.CreateDraftEvidenceRequest: return ProposeEvidenceRequest(args);
                     case AgentTool.CreateDraftAuditProgramme: return ProposeProgramme(args);
@@ -200,6 +202,23 @@ namespace Regtech.Application.Agents
                 Surfaced = shown.Select(f => SurfacedSet.Key(SurfacedSet.File, f.FileId)).ToList(),
                 InjectionSuspected = shown.Any(f => UntrustedContent.LooksLikeInjection(f.FileName) || UntrustedContent.LooksLikeInjection(f.RequestTitle))
             };
+        }
+
+        // Risk data (Phase 7): read only. Text the bank typed (names, descriptions) is untrusted, so it is flagged like documents.
+        private ToolOutcome RiskRegister(AgentRun run)
+        {
+            var lines = _risk.RiskRegisterForAgent(run.EngagementId, MaxListedItems);
+            var body = "Audit universe items in scope (" + lines.Count + "), with the approved internal-audit rating and the register risks:\n" +
+                       (lines.Count == 0 ? "(none recorded)" : string.Join("\n", lines.Select(l => "- " + l.Text))) +
+                       "\nRatings are fixed by the approved methodology and human approval; do not restate them as your own assessment.";
+            return new ToolOutcome { Body = body, InjectionSuspected = UntrustedContent.LooksLikeInjection(body) };
+        }
+
+        private ToolOutcome ApprovedControls(AgentRun run)
+        {
+            var lines = _risk.ApprovedControlsForAgent(run.EngagementId, MaxListedItems);
+            var body = "Approved controls (" + lines.Count + "):\n" + (lines.Count == 0 ? "(none approved)" : string.Join("\n", lines.Select(l => "- " + l)));
+            return new ToolOutcome { Body = body, InjectionSuspected = UntrustedContent.LooksLikeInjection(body) };
         }
 
         private ToolOutcome InspectExtraction(AgentRun run, ToolArguments args)

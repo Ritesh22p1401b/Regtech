@@ -9,6 +9,7 @@ using Regtech.Application.Evidence;
 using Regtech.Application.Library;
 using Regtech.Application.Organisations;
 using Regtech.Application.Platform;
+using Regtech.Application.Risk;
 using Regtech.Infrastructure.Documents;
 using Regtech.Infrastructure.Evidence;
 using Regtech.Infrastructure.Identity;
@@ -74,12 +75,15 @@ namespace Regtech.Application
             secrets = secrets ?? new EnvironmentOverrideSecretStore(new DpapiFileSecretStore(
                 string.IsNullOrWhiteSpace(ai?.SecretStorePath) ? AiSettings.DefaultSecretStorePath : ai.SecretStorePath));
             Ai = new AiGatewayService(_db, access, secrets, new AiProviderRegistry(aiHandler));
-            Agents = new AgentService(_db, access, Ai, Evidence, Library, Engagements);
+            Risk = new RiskService(_db, access, Library);
+            Agents = new AgentService(_db, access, Ai, Evidence, Library, Engagements, Risk);
         }
 
         public AiGatewayService Ai { get; }
 
         public AgentService Agents { get; }
+
+        public RiskService Risk { get; }
 
         public PlatformService Platform { get; }
         public OrganisationService Organisations { get; }

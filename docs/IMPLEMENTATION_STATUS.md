@@ -8,7 +8,30 @@
 | 3: Regulatory library | **Approved** | 2026-11-29 |
 | 4: Evidence workspace | **Approved** | 2026-11-29 |
 | 5: AI provider gateway | **Approved** | 2026-11-29 |
-| 6: Bounded agent workflows | **Complete, awaiting approval** | 2026-11-29 |
+| 6: Bounded agent workflows | **Approved** | 2026-11-29 |
+| 7: RBIA risk assessment and audit planning | **Complete, awaiting approval** | 2026-11-29 |
+
+## Phase 7: RBIA risk assessment and audit planning
+
+Details, schema changes and verified results are in `PHASE7_REPORT.md`. The regulatory basis, decisions R1–R13, permissions and pages are in `PHASE7_DESIGN.md`.
+
+**Verified on 2026-11-29:**
+- MSBuild: 0 errors, 0 warnings, no new binding redirects.
+- `dotnet test`: **384 passed, 0 failed** (53 more than Phase 6). These cover engine reproducibility, formula version, entity applicability, permissions (including tenant isolation) and workflows.
+- Exit criteria met:
+  - The methodology is seeded from the RBI 2026 matrix (para 17, from the official HTML text) for commercial banks only.
+  - Same inputs give the same score, formula hash and inputs hash.
+  - The AAP needs partner publication with a Board / ACB reference.
+- Five mutation checks were caught.
+- Migration `Phase7_RiskPlanning` previewed (only `risk` CREATE/ALTER statements, no DROP/DELETE), then applied to `ReguAudit`.
+- IIS Express end to end: 46/46 checks (one check corrected after the first run; see the report).
+- Dev audit hash chain intact (672 events).
+
+**Regulatory content:** no frequencies, maximum interval or thresholds are taken from RBI, because the directions prescribe none. They must come from the bank's Board-approved policy. The RBI PDF and matrix image have still not been compared.
+
+**For approval:** see section 5 of `PHASE7_REPORT.md` (formula and scale, default thresholds, the cell G surprise-testing reading, applicability, agent programme drafts).
+
+**Next (needs approval):** Phase 8.
 
 ## Phase 6: Bounded agent workflow foundation
 
@@ -33,7 +56,7 @@ Details, schema changes and verified results are in `PHASE6_REPORT.md`. The desi
 - Limited agents until Phases 7 and 9.
 - New `list_evidence_files` tool and evidence text extraction.
 
-**Next (needs approval):** Phase 7.
+Phase 6 was approved on 2026-11-29.
 
 ## Phase 5: Provider-neutral AI gateway
 

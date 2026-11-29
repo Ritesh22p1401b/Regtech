@@ -54,6 +54,11 @@ namespace Regtech.Code
                 case "RemediationFollowUp": return "Remediation follow-up";
                 case "NotConfigured": return "Not configured";
                 case "TimedOut": return "Timed out";
+                case "RbiIafDirections2026": return "RBI (Commercial Banks - Internal Audit Function) Directions, 2026";
+                case "BankPolicy": return "Bank's Board-approved policy";
+                case "VeryHigh": return "Very high";
+                case "ExtremelyHigh": return "Extremely high";
+                case "ItDependentManual": return "IT-dependent manual";
                 default: return WordBoundary.Replace(text, " ");
             }
         }
@@ -87,6 +92,20 @@ namespace Regtech.Code
                 case "Refused":
                 case "NotConfigured": return "badge text-bg-warning";
                 default: return "badge text-bg-secondary";
+            }
+        }
+
+        /// <summary>Background classes for overall RBIA ratings (matrix cells and badges).</summary>
+        public static string RatingCss(object value)
+        {
+            switch (value?.ToString())
+            {
+                case "Low": return "table-success";
+                case "Medium": return "table-info";
+                case "High": return "table-warning";
+                case "VeryHigh": return "table-danger";
+                case "ExtremelyHigh": return "table-danger fw-bold";
+                default: return "";
             }
         }
 

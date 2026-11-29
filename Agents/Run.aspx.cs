@@ -10,11 +10,13 @@ namespace Regtech.Agents
     public partial class AgentRunPage : ReguAuditPage
     {
         private Guid _id;
+        private Guid _engagementId;
 
         protected void Page_Load(object sender, EventArgs e)
         {
             _id = QueryId("id");
             var run = App.Agents.GetRun(_id); // team only; 404 otherwise
+            _engagementId = run.EngagementId;
             BackLink.NavigateUrl = "/Agents/?engagement=" + run.EngagementId;
             if (run.ParentRunId.HasValue)
             {
@@ -64,6 +66,16 @@ namespace Regtech.Agents
                 ApprovalsRepeater.DataSource = run.Approvals;
                 ApprovalsRepeater.DataBind();
             }
+        }
+
+        /// <summary>Link to what an approved proposal created (ids only; nothing user-typed is emitted).</summary>
+        protected string CreatedLink(object item)
+        {
+            var a = (AgentApprovalView)item;
+            if (a.CreatedEntityId == null) return "";
+            return a.Kind == AgentApprovalKind.AuditProgramme
+                ? "<div class=\"small\"><a href=\"/Engagements/Programme?engagement=" + _engagementId + "\">Draft audit programme created (approve it on the programme page)</a></div>"
+                : "<div class=\"small\"><a href=\"/Evidence/Request?id=" + a.CreatedEntityId + "\">Draft evidence request created (Not requested; send it from the evidence workspace)</a></div>";
         }
 
         protected static string DecisionText(object item)

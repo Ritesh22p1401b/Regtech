@@ -54,7 +54,7 @@
                 <pre class="small border rounded p-2 bg-light mt-2 mb-1" style="white-space:pre-wrap"><%#: Eval("PayloadJson") %></pre>
                 <div class="small text-muted"><%#: DecisionText(Container.DataItem) %></div>
                 <%# Eval("RetainedNote") == null ? "" : "<div class=\"small text-warning\">" + Server.HtmlEncode((string)Eval("RetainedNote")) + "</div>" %>
-                <%# Eval("CreatedEntityId") == null ? "" : "<div class=\"small\"><a href=\"/Evidence/Request?id=" + Eval("CreatedEntityId") + "\">Draft evidence request created (Not requested; send it from the evidence workspace)</a></div>" %>
+                <%# CreatedLink(Container.DataItem) %>
                 <asp:Panel runat="server" Visible='<%# (bool)Eval("CanDecide") %>' CssClass="mt-2">
                     <asp:HiddenField runat="server" ID="ApprovalRowVersion" Value='<%# Convert.ToBase64String((byte[])Eval("RowVersion")) %>' />
                     <asp:TextBox runat="server" ID="NoteBox" CssClass="form-control form-control-sm mb-2" MaxLength="1000" placeholder="Note (required to reject)" />

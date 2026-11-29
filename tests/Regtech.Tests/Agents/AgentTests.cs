@@ -149,7 +149,7 @@ namespace Regtech.Tests.Agents
         }
 
         [Fact]
-        public async Task Programme_and_finding_drafts_are_retained_on_approval_because_their_modules_do_not_exist_yet()
+        public async Task Approving_a_programme_proposal_creates_a_draft_programme_that_still_needs_its_own_approval()
         {
             var w = AgentWorld.Create(library: true);
             var m = new ScriptedModel()
@@ -167,8 +167,17 @@ namespace Regtech.Tests.Agents
             using (var app = w.As(w.T.Manager, m)) app.Agents.DecideApproval(approval.Id, true, null, approval.RowVersion);
             var view = Run(w, m, runId).Approvals.Single();
             Assert.Equal(AgentApprovalStatus.Approved, view.Status);
-            Assert.Null(view.CreatedEntityId);
-            Assert.Contains("Phase 7", view.RetainedNote);
+            Assert.NotNull(view.CreatedEntityId);
+            Assert.Null(view.RetainedNote);
+            using (var app = w.As(w.T.Manager, m))
+            {
+                var programme = app.Risk.GetProgrammes(w.Engagement).Programmes.Single();
+                Assert.Equal(view.CreatedEntityId, programme.Id);
+                Assert.Equal(Regtech.Domain.Risk.ProgrammeStatus.Draft, programme.Status);
+                Assert.True(programme.FromAgent);
+                Assert.Equal("Verify the synthetic register.", programme.Steps.Single().Procedure);
+                Assert.Contains(programme.Steps.Single().Citations, c => !c.StartsWith("Clause no longer"));
+            }
         }
 
         // ------------------------------------------------------------------ prompt injection
@@ -519,14 +528,55 @@ namespace Regtech.Tests.Agents
         }
 
         [Fact]
-        public async Task Tools_for_later_phases_return_not_available_instead_of_data()
+        public async Task Risk_tools_are_live_from_phase_7_and_later_phase_tools_return_not_available()
         {
             var w = AgentWorld.Create();
-            var m = new ScriptedModel().Then(Tool("retrieve_risk_register")).Then(Tool("get_approved_controls")).Then(Final("Synthetic: risk data not available."));
+            var m = new ScriptedModel().Then(Tool("retrieve_risk_register")).Then(Tool("get_approved_controls")).Then(Final("Synthetic: no risk data recorded yet."));
             var run = Run(w, m, await Start(w, m, w.Run(AgentKind.RiskAssessment, w.Profile(m))));
-            Assert.Equal(new[] { AgentStepOutcome.Unavailable, AgentStepOutcome.Unavailable, AgentStepOutcome.Executed }, run.Steps.Select(s => s.Outcome));
-            Assert.Contains("Phase 7", run.Steps[0].ResultText);
-            Assert.Contains("No data was returned", run.Steps[1].ResultText);
+            Assert.Equal(new[] { AgentStepOutcome.Executed, AgentStepOutcome.Executed, AgentStepOutcome.Executed }, run.Steps.Select(s => s.Outcome));
+            Assert.Contains("(none recorded)", run.Steps[0].ResultText);
+            Assert.Contains("(none approved)", run.Steps[1].ResultText);
+
+            var later = new ScriptedModel().Then(Tool("summarise_transaction_population")).Then(Final("Synthetic: no population yet."));
+            var analytics = Run(w, later, await Start(w, later, w.Run(AgentKind.TransactionAnalytics, w.Profile(later))));
+            Assert.Equal(new[] { AgentStepOutcome.Unavailable, AgentStepOutcome.Executed }, analytics.Steps.Select(s => s.Outcome));
+            Assert.Contains("Phase 9", analytics.Steps[0].ResultText);
+        }
+
+        [Fact]
+        public async Task Risk_register_tool_shows_approved_ratings_read_only_and_the_agent_cannot_change_them()
+        {
+            var w = AgentWorld.Create();
+            var rw = Regtech.Tests.Risk.RiskWorld.Create(w.T);
+            rw.ApprovedMethodology();
+            var inScope = rw.Item("BR-A", w.T.BranchA);
+            var outOfScope = rw.Item("BR-B", w.T.BranchB);
+            var assessment = rw.ApprovedAssessment(inScope, 3, 3, 3);
+            string before;
+            using (var app = TestWorld.As(w.T.Manager))
+            {
+                var a = app.Risk.GetAssessment(assessment);
+                before = a.InputsSha256 + "|" + a.CalculatedRating + "|" + a.EffectiveRating + "|" + a.Status;
+            }
+            // A model that tries to write a score: there is no such tool, and the register tool takes no arguments.
+            var m = new ScriptedModel()
+                .Then(Tool("retrieve_risk_register"))
+                .Then(Tool("set_risk_score", new { assessmentId = assessment.ToString(), rating = "Low" }))
+                .Then(Tool("retrieve_risk_register", new { rating = "Low" }))
+                .Then(Final("Synthetic risk summary."));
+            var run = Run(w, m, await Start(w, m, w.Run(AgentKind.RiskAssessment, w.Profile(m))));
+            Assert.Equal(AgentStepOutcome.Executed, run.Steps[0].Outcome);
+            Assert.Contains("BR-A", run.Steps[0].ResultText);
+            Assert.Contains("IA rating: High (cell E", run.Steps[0].ResultText);
+            Assert.DoesNotContain("BR-B", run.Steps[0].ResultText);
+            Assert.NotEqual(AgentStepOutcome.Executed, run.Steps[1].Outcome);
+            Assert.NotEqual(AgentStepOutcome.Executed, run.Steps[2].Outcome);
+            Assert.DoesNotContain(AgentCatalogue.Tools, t => t.Name.Contains("score") || t.Name.Contains("rating") || t.Name.Contains("assessment"));
+            using (var app = TestWorld.As(w.T.Manager))
+            {
+                var a = app.Risk.GetAssessment(assessment);
+                Assert.Equal(before, a.InputsSha256 + "|" + a.CalculatedRating + "|" + a.EffectiveRating + "|" + a.Status);
+            }
         }
 
         [Fact]

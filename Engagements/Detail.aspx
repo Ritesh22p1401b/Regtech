@@ -8,6 +8,7 @@
         <span class="badge bg-secondary"><asp:Literal runat="server" ID="StatusLabel" Mode="Encode" /></span>
         <asp:Literal runat="server" ID="EntityLabel" Mode="Encode" />
         <asp:HyperLink runat="server" ID="EvidenceLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="Evidence workspace" />
+        <asp:HyperLink runat="server" ID="ProgrammeLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="Audit programme" />
         <asp:HyperLink runat="server" ID="AgentsLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="AI agents" />
     </p>
     <asp:HiddenField runat="server" ID="RowVersionField" />

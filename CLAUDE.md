@@ -77,5 +77,12 @@ MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Cur
   - Write tools only create `agent.Approvals` proposals. The action executes when a lead or partner approves. Citations are re-validated against verified, published clauses.
   - `ServiceBase.InTransaction` is re-entrant: it joins an outer transaction. With no navigation properties, EF6 doesn't order inserts across tables, so save parent rows first.
   - Tests use `ScriptedModel` and `AgentWorld` (`tests/Regtech.Tests/Agents`). The Fake provider's `fake-agent-script` model is an offline script for UI checks, not an AI.
+- **Risk and planning** (`App.Risk`, schema `risk`): tenant data, kept per regulated entity. Engagement programmes live here too.
+  - All scoring goes through `RbiaEngine` (pure, `rbia-matrix-1`). Results store the formula hash (canonical methodology) and the inputs hash; approval re-runs the engine and refuses a mismatch. If you change the formula, bump `RbiaEngine.Version`.
+  - The RBI basis (`RbiaTemplates`, paras 17 and 21) applies to commercial banks only. RBI prescribes no frequencies, maximum interval or thresholds: never seed them as RBI values.
+  - Four-eyes everywhere: methodology and plan approval need a partner other than the submitter, with a Board / ACB reference. Assessment, override and control approval need someone other than the preparer, proposer or author. Database CHECK constraints enforce the same rules.
+  - The Risk Management rating (`RiskManager` role only) is display-only. It never feeds the IA score.
+  - Agent tools are read-only (`RiskService.Programmes.cs` helpers). No agent tool may write scores, ratings, overrides or plans.
+  - Tests use `RiskWorld` (`tests/Regtech.Tests/Risk`). Its frequencies are test values.
 - **Shell gotchas**: awk `-v` and sed mangle Windows backslash paths in content (`Regtech.csproj`!), so use the Edit tool for csproj changes. An awk `NR==FNR` guard with an empty first file swallows the whole input.
 - **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

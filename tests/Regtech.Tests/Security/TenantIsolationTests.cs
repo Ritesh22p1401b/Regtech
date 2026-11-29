@@ -65,7 +65,27 @@ namespace Regtech.Tests.Security
             }).GetAwaiter().GetResult());
             yield return Op("ListEvidenceFilesForAgent", (app, b, e) => app.Evidence.ListFilesForAgent(e));
             yield return Op("SearchClausesForAgent", (app, b, e) => app.Library.SearchClausesForAgent(e, "register", 3));
-            yield return Op("CreateEngagementInOtherOrg", (app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
+            // Phase 7: risk and planning (entity-scoped) and programmes (engagement-scoped).
+            yield return Op("GetRiskDashboard", (app, b, e) => app.Risk.GetDashboard(b.EntityId));
+            yield return Op("GetUniverse", (app, b, e) => app.Risk.GetUniverse(b.EntityId));
+            yield return Op("CreateUniverseItem", (app, b, e) => app.Risk.CreateUniverseItem(b.EntityId, new Regtech.Application.Risk.UniverseItemInput
+            {
+                Kind = Regtech.Domain.Risk.UniverseItemKind.Process, Code = "HOSTILE", Name = "Hostile"
+            }));
+            yield return Op("AddUnitsToUniverse", (app, b, e) => app.Risk.AddUnitsToUniverse(b.EntityId));
+            yield return Op("GetControls", (app, b, e) => app.Risk.GetControls(b.EntityId));
+            yield return Op("CreateControl", (app, b, e) => app.Risk.CreateControl(b.EntityId, new Regtech.Application.Risk.ControlInput
+            {
+                Code = "HOSTILE", Title = "Hostile", ControlType = Regtech.Domain.Risk.ControlType.Preventive, Nature = Regtech.Domain.Risk.ControlNature.Manual
+            }));
+            yield return Op("CreateMethodology", (app, b, e) => app.Risk.CreateMethodology(b.EntityId, Regtech.Domain.Risk.MethodologyBasis.RbiIafDirections2026, "Hostile"));
+            yield return Op("CreatePlan", (app, b, e) => app.Risk.CreatePlan(b.EntityId, new Regtech.Application.Risk.PlanInput
+            {
+                Title = "Hostile", PeriodStart = new DateTime(2027, 4, 1), PeriodEnd = new DateTime(2028, 3, 31)
+            }));
+            yield return Op("GetProgrammes", (app, b, e) => app.Risk.GetProgrammes(e));
+            yield return Op("CreateProgramme", (app, b, e) => app.Risk.CreateProgramme(e, "Hostile", null));
+            yield return Op("CreateEngagementInOtherOrg",(app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
             {
                 OrganisationId = b.OrganisationId, RegulatedEntityId = b.EntityId, Reference = "X", Title = "X",
                 AuditType = AuditType.Other, PeriodStart = new DateTime(2026, 1, 1), PeriodEnd = new DateTime(2026, 1, 2)
@@ -90,6 +110,59 @@ namespace Regtech.Tests.Security
                 }
                 Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > deniedBefore,
                     name + ": denial by " + actor + " was not recorded");
+            }
+        }
+
+        [Fact]
+        public void Cross_tenant_risk_object_ids_are_denied_and_recorded()
+        {
+            var (a, b, engagementB) = World.Value;
+            var rb = Regtech.Tests.Risk.RiskWorld.Create(b);
+            var methodology = rb.ApprovedMethodology();
+            var item = rb.Item(TestWorld.Unique("ISO"));
+            var assessment = rb.SubmittedAssessment(item, 3, 3, 3);
+            Guid control, risk, plan, programme;
+            using (var app = TestWorld.As(b.Manager))
+            {
+                control = app.Risk.CreateControl(b.EntityId, new Regtech.Application.Risk.ControlInput
+                {
+                    Code = TestWorld.Unique("CTL"), Title = "Synthetic B control", ControlType = Regtech.Domain.Risk.ControlType.Preventive, Nature = Regtech.Domain.Risk.ControlNature.Manual
+                });
+                risk = app.Risk.AddRisk(item, new Regtech.Application.Risk.RiskEntryInput { Title = "Synthetic B risk" });
+                plan = app.Risk.CreatePlan(b.EntityId, new Regtech.Application.Risk.PlanInput { Title = "Synthetic B plan", PeriodStart = new DateTime(2027, 4, 1), PeriodEnd = new DateTime(2028, 3, 31) });
+                programme = app.Risk.CreateProgramme(engagementB, "Synthetic B programme", null);
+            }
+
+            var operations = new Action<ReguAuditApplication>[]
+            {
+                app => app.Risk.GetMethodology(methodology),
+                app => app.Risk.CreateMethodology(a.EntityId, Regtech.Domain.Risk.MethodologyBasis.RbiIafDirections2026, "Hostile copy", copyFrom: methodology),
+                app => app.Risk.DecideMethodology(methodology, false, null, null, "hostile", null),
+                app => app.Risk.GetUniverseItem(item),
+                app => app.Risk.StartAssessment(item),
+                app => app.Risk.RecordCoverage(item, new Regtech.Application.Risk.CoverageInput { PeriodFrom = new DateTime(2025, 1, 1), PeriodTo = new DateTime(2025, 2, 1), CompletedOn = new DateTime(2025, 3, 1) }),
+                app => app.Risk.GetAssessment(assessment),
+                app => app.Risk.DecideAssessment(assessment, true, null, null),
+                app => app.Risk.ProposeOverride(assessment, Regtech.Domain.Risk.OverallRating.Low, "hostile", null),
+                app => app.Risk.ApproveControl(control, null),
+                app => app.Risk.SetRiskManagementRating(risk, Regtech.Domain.Risk.RiskLevel.Low, "hostile", null),
+                app => app.Risk.GetPlan(plan),
+                app => app.Risk.GeneratePlan(plan, null),
+                app => app.Risk.ApproveProgramme(programme, null),
+                app => app.Risk.AddProgrammeStep(programme, new Regtech.Application.Risk.ProgrammeStepInput { Area = "X", Procedure = "X" })
+            };
+            foreach (var actor in new[] { a.OrgAdmin, a.Partner, a.Manager, a.Client })
+            {
+                foreach (var operation in operations)
+                {
+                    var before = TestWorld.CountEvents(AuditActions.AccessDenied, actor);
+                    using (var app = TestWorld.As(actor))
+                    {
+                        var ex = Assert.Throws<AccessDeniedException>(() => operation(app));
+                        Assert.Equal(AccessDeniedException.GenericMessage, ex.Message);
+                    }
+                    Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > before);
+                }
             }
         }
 

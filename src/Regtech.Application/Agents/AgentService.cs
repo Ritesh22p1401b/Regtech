@@ -31,11 +31,13 @@ namespace Regtech.Application.Agents
         private readonly EvidenceService _evidence;
         private readonly RegulatoryLibraryService _library;
         private readonly EngagementService _engagements;
+        private readonly Regtech.Application.Risk.RiskService _risk;
 
         internal AgentService(ReguAuditDbContext db, AccessControl access, AiGatewayService ai, EvidenceService evidence,
-            RegulatoryLibraryService library, EngagementService engagements)
+            RegulatoryLibraryService library, EngagementService engagements, Regtech.Application.Risk.RiskService risk)
             : base(db, access)
         {
+            _risk = risk;
             _ai = ai;
             _evidence = evidence;
             _library = library;
@@ -228,11 +230,9 @@ namespace Regtech.Application.Agents
                 DecidedUtc = a.DecidedUtc,
                 DecisionNote = a.DecisionNote,
                 CreatedEntityId = a.CreatedEntityId,
-                RetainedNote = a.Status == AgentApprovalStatus.Approved && a.Kind == AgentApprovalKind.AuditProgramme
-                    ? "Approved draft retained here; the audit programme module arrives in Phase 7."
-                    : a.Status == AgentApprovalStatus.Approved && a.Kind == AgentApprovalKind.Finding
-                        ? "Approved draft retained here; the findings module arrives in Phase 10."
-                        : null,
+                RetainedNote = a.Status == AgentApprovalStatus.Approved && a.Kind == AgentApprovalKind.Finding
+                    ? "Approved draft retained here; the findings module arrives in Phase 10."
+                    : null,
                 CanDecide = a.Status == AgentApprovalStatus.Pending && MayDecide(access, a.Kind),
                 RowVersion = a.RowVersion
             }).ToList();
@@ -716,6 +716,13 @@ namespace Regtech.Application.Agents
                 {
                     approval.CreatedEntityId = _evidence.CreateRequest(approval.EngagementId, EvidenceInputFrom(approval.PayloadJson));
                 }
+                if (approve && approval.Kind == AgentApprovalKind.AuditProgramme)
+                {
+                    // A draft programme prepared by the run's initiator; it still needs its own approval by someone else.
+                    var initiator = Db.AgentRuns.AsNoTracking().Where(r => r.Id == approval.RunId).Select(r => r.InitiatedByUserId).Single();
+                    var p = ProgrammeFrom(approval.PayloadJson);
+                    approval.CreatedEntityId = _risk.CreateProgrammeFromAgent(approval.EngagementId, p.Title, p.Objectives, p.Steps, approval.Id, initiator);
+                }
                 approval.Status = approve ? AgentApprovalStatus.Approved : AgentApprovalStatus.Rejected;
                 approval.DecidedByUserId = Access.CurrentUserId;
                 approval.DecidedUtc = DateTime.UtcNow;
@@ -726,8 +733,8 @@ namespace Regtech.Application.Agents
 
                 Audit(approve ? AuditActions.AgentApprovalApproved : AuditActions.AgentApprovalRejected, approval.OrganisationId, "AgentApproval", approval.Id,
                     "Run=" + approval.RunId + "; Kind=" + approval.Kind + "; InjectionSuspected=" + approval.InjectionSuspected +
-                    (approval.CreatedEntityId.HasValue ? "; Created=EvidenceRequest " + approval.CreatedEntityId : "") +
-                    (approve && (approval.Kind == AgentApprovalKind.AuditProgramme || approval.Kind == AgentApprovalKind.Finding) ? "; Retained=ApprovedDraft" : ""));
+                    (approval.CreatedEntityId.HasValue ? "; Created=" + (approval.Kind == AgentApprovalKind.AuditProgramme ? "Programme " : "EvidenceRequest ") + approval.CreatedEntityId : "") +
+                    (approve && approval.Kind == AgentApprovalKind.Finding ? "; Retained=ApprovedDraft" : ""));
             }, "This proposal was decided by someone else. Reload and try again.");
         }
 
@@ -754,6 +761,28 @@ namespace Regtech.Application.Agents
             run.Status = AgentRunStatus.Ready;
             run.StatusReason = "Human answered; continue the run to resume.";
             Db.SaveChanges();
+        }
+
+        private static (string Title, string Objectives, List<Regtech.Application.Risk.ProgrammeStepInput> Steps) ProgrammeFrom(string payload)
+        {
+            using (var doc = JsonDocument.Parse(payload))
+            {
+                var root = doc.RootElement;
+                string S(JsonElement e, string n) => e.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                var steps = new List<Regtech.Application.Risk.ProgrammeStepInput>();
+                if (root.TryGetProperty("steps", out var arr) && arr.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var s in arr.EnumerateArray())
+                    {
+                        var clauses = new List<Guid>();
+                        if (s.TryGetProperty("clauseIds", out var c) && c.ValueKind == JsonValueKind.Array)
+                            foreach (var id in c.EnumerateArray())
+                                if (id.ValueKind == JsonValueKind.String && Guid.TryParse(id.GetString(), out var g)) clauses.Add(g);
+                        steps.Add(new Regtech.Application.Risk.ProgrammeStepInput { Area = S(s, "area"), Procedure = S(s, "procedure"), ClauseIds = clauses });
+                    }
+                }
+                return (S(root, "title"), S(root, "objectives"), steps);
+            }
         }
 
         private static EvidenceRequestInput EvidenceInputFrom(string payload)

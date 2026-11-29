@@ -126,6 +126,33 @@ Open an engagement and choose **AI agents** (`/Agents/?engagement=`). Team membe
 
 For an offline demonstration, create a Fake connection with a profile using model `fake-agent-script`. It is a fixed script, not an AI. See `docs/PHASE6_REPORT.md`.
 
+### Risk-based internal audit and audit planning (Phase 7)
+
+Choose **Risk and audit plan** (`/Risk/`), then a regulated entity.
+
+1. **Methodology.** Create a draft:
+   - The RBI (Commercial Banks – Internal Audit Function) Directions, 2026 basis is offered for commercial banks only. It seeds the para 21 factors and the para 17 matrix.
+   - Other categories use the bank-policy basis.
+   - Enter the thresholds, the audit frequency for each rating and the maximum interval from the bank's Board-approved policy. RBI prescribes no numbers and none are seeded.
+   - Submit. An engagement partner other than the submitter records the Board / ACB approval.
+2. **Universe and register.** Add branches (one click), products, processes and functions. Then add register risks, prior findings and audit coverage.
+   - Only members with the Risk Manager role set the Risk Management rating. It is shown alongside, but the internal audit score never uses it.
+3. **Assessment.** Score each factor and the control design and operating effectiveness (1–5).
+   - The deterministic engine shows the cell, the rating, every calculation step and the formula and input hashes.
+   - A manager or partner other than the preparer approves.
+   - An override needs a reason and another approver's acceptance; the calculated rating is kept.
+4. **Control library.** Controls become usable once someone other than the author approves them.
+5. **Annual Audit Plan.**
+   - Generate it from the approved assessments; the same data always gives the same plan.
+   - Adjust quarters with a reason, then submit.
+   - A partner other than the submitter publishes it with the Board / ACB reference. Published plans are frozen.
+6. **Audit programme.** From an engagement, choose **Audit programme**.
+   - Steps may cite only verified, published library clauses.
+   - The engagement lead or a partner other than the preparer approves.
+   - An approved agent programme proposal arrives here as a draft.
+
+AI agents can read the register and the approved controls but cannot change any score, rating, override or plan. See `docs/PHASE7_REPORT.md`.
+
 Anything other than sign-in, setup, the health check and static files requires sign-in. Application logs go to `App_Data\logs` (git-ignored, never served).
 
 Health check: `GET /Health.ashx` returns 200 with JSON when the database is reachable with no pending migrations and the AI runtime loads; otherwise it returns 503. The response never includes connection strings or exception messages.

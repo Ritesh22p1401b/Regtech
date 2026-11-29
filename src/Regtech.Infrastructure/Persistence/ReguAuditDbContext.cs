@@ -10,6 +10,7 @@ using Regtech.Domain.Entities;
 using Regtech.Domain.Organisations;
 using Regtech.Domain.Regulatory;
 using Regtech.Domain.Evidence;
+using Regtech.Domain.Risk;
 using Regtech.Infrastructure.Identity;
 
 namespace Regtech.Infrastructure.Persistence
@@ -68,6 +69,22 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<AgentApproval> AgentApprovals { get; set; }
         public DbSet<AgentCitation> AgentCitations { get; set; }
 
+        public DbSet<RiskMethodology> RiskMethodologies { get; set; }
+        public DbSet<MethodologyFactor> MethodologyFactors { get; set; }
+        public DbSet<MatrixCell> MatrixCells { get; set; }
+        public DbSet<AuditUniverseItem> UniverseItems { get; set; }
+        public DbSet<RiskRegisterEntry> RiskEntries { get; set; }
+        public DbSet<ControlDefinition> Controls { get; set; }
+        public DbSet<RiskControlLink> RiskControls { get; set; }
+        public DbSet<PriorFinding> PriorFindings { get; set; }
+        public DbSet<AuditCoverage> Coverage { get; set; }
+        public DbSet<RiskAssessment> RiskAssessments { get; set; }
+        public DbSet<AssessmentScore> AssessmentScores { get; set; }
+        public DbSet<AuditPlan> AuditPlans { get; set; }
+        public DbSet<AuditPlanItem> AuditPlanItems { get; set; }
+        public DbSet<AuditProgramme> Programmes { get; set; }
+        public DbSet<AuditProgrammeStep> ProgrammeSteps { get; set; }
+
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder); // Identity tables
@@ -86,6 +103,7 @@ namespace Regtech.Infrastructure.Persistence
             MapEvidence(modelBuilder);
             MapAi(modelBuilder);
             MapAgents(modelBuilder);
+            MapRisk(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -347,6 +365,140 @@ namespace Regtech.Infrastructure.Persistence
             var citation = mb.Entity<AgentCitation>().ToTable("Citations", "agent");
             citation.HasKey(c => new { c.RunId, c.ClauseId });
             citation.Property(c => c.CitationText).HasMaxLength(AgentCitation.CitationMaxLength).IsRequired();
+        }
+
+        private static void MapRisk(DbModelBuilder mb)
+        {
+            var m = mb.Entity<RiskMethodology>().ToTable("Methodologies", "risk");
+            m.Property(x => x.Name).HasMaxLength(RiskMethodology.NameMaxLength).IsRequired();
+            m.Property(x => x.SourceReference).HasMaxLength(RiskMethodology.SourceMaxLength);
+            m.Property(x => x.InherentLowMax).HasPrecision(5, 2);
+            m.Property(x => x.InherentMediumMax).HasPrecision(5, 2);
+            m.Property(x => x.ControlLowMax).HasPrecision(5, 2);
+            m.Property(x => x.ControlMediumMax).HasPrecision(5, 2);
+            m.Property(x => x.MethodologySha256).HasMaxLength(64).IsFixedLength();
+            m.Property(x => x.BoardApprovalReference).HasMaxLength(RiskMethodology.ReferenceMaxLength);
+            m.Property(x => x.DecisionNote).HasMaxLength(RiskMethodology.NoteMaxLength);
+            m.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            m.Property(x => x.SubmittedByUserId).HasMaxLength(128);
+            m.Property(x => x.ApprovedByUserId).HasMaxLength(128);
+            m.Property(x => x.RowVersion).IsRowVersion();
+            m.HasIndex(x => new { x.RegulatedEntityId, x.VersionNumber }).IsUnique();
+
+            var f = mb.Entity<MethodologyFactor>().ToTable("MethodologyFactors", "risk");
+            f.Property(x => x.Name).HasMaxLength(MethodologyFactor.NameMaxLength).IsRequired();
+            f.Property(x => x.Guidance).HasMaxLength(MethodologyFactor.GuidanceMaxLength);
+            f.Property(x => x.SourceReference).HasMaxLength(MethodologyFactor.SourceMaxLength);
+            f.HasIndex(x => new { x.MethodologyId, x.Sequence }).IsUnique();
+
+            var cell = mb.Entity<MatrixCell>().ToTable("MatrixCells", "risk");
+            cell.HasKey(x => new { x.MethodologyId, x.Inherent, x.Control });
+            cell.Property(x => x.Label).HasMaxLength(MatrixCell.LabelMaxLength).IsRequired();
+            cell.Property(x => x.Explanation).HasMaxLength(MatrixCell.ExplanationMaxLength);
+
+            var u = mb.Entity<AuditUniverseItem>().ToTable("UniverseItems", "risk");
+            u.Property(x => x.Code).HasMaxLength(AuditUniverseItem.CodeMaxLength).IsRequired();
+            u.Property(x => x.Name).HasMaxLength(AuditUniverseItem.NameMaxLength).IsRequired();
+            u.Property(x => x.Description).HasMaxLength(AuditUniverseItem.DescriptionMaxLength);
+            u.Property(x => x.RiskOwner).HasMaxLength(AuditUniverseItem.OwnerMaxLength);
+            u.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            u.Property(x => x.UpdatedByUserId).HasMaxLength(128);
+            u.Property(x => x.RowVersion).IsRowVersion();
+            u.HasIndex(x => new { x.RegulatedEntityId, x.Code }).IsUnique();
+
+            var r = mb.Entity<RiskRegisterEntry>().ToTable("RiskEntries", "risk");
+            r.Property(x => x.Title).HasMaxLength(RiskRegisterEntry.TitleMaxLength).IsRequired();
+            r.Property(x => x.Description).HasMaxLength(RiskRegisterEntry.TextMaxLength);
+            r.Property(x => x.Category).HasMaxLength(RiskRegisterEntry.CategoryMaxLength);
+            r.Property(x => x.RiskOwner).HasMaxLength(RiskRegisterEntry.OwnerMaxLength);
+            r.Property(x => x.RmNote).HasMaxLength(RiskRegisterEntry.TextMaxLength);
+            r.Property(x => x.RmRatedByUserId).HasMaxLength(128);
+            r.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            r.Property(x => x.RowVersion).IsRowVersion();
+            r.HasIndex(x => x.UniverseItemId);
+
+            var c = mb.Entity<ControlDefinition>().ToTable("Controls", "risk");
+            c.Property(x => x.Code).HasMaxLength(ControlDefinition.CodeMaxLength).IsRequired();
+            c.Property(x => x.Title).HasMaxLength(ControlDefinition.TitleMaxLength).IsRequired();
+            c.Property(x => x.Description).HasMaxLength(ControlDefinition.TextMaxLength);
+            c.Property(x => x.Frequency).HasMaxLength(ControlDefinition.ShortMaxLength);
+            c.Property(x => x.Owner).HasMaxLength(ControlDefinition.ShortMaxLength);
+            c.Property(x => x.SourceReference).HasMaxLength(ControlDefinition.ShortMaxLength);
+            c.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            c.Property(x => x.ApprovedByUserId).HasMaxLength(128);
+            c.Property(x => x.RowVersion).IsRowVersion();
+            c.HasIndex(x => new { x.RegulatedEntityId, x.Code }).IsUnique();
+
+            mb.Entity<RiskControlLink>().ToTable("RiskControls", "risk").HasKey(x => new { x.RiskEntryId, x.ControlId });
+
+            var pf = mb.Entity<PriorFinding>().ToTable("PriorFindings", "risk");
+            pf.Property(x => x.Reference).HasMaxLength(PriorFinding.ReferenceMaxLength).IsRequired();
+            pf.Property(x => x.Title).HasMaxLength(PriorFinding.TitleMaxLength).IsRequired();
+            pf.Property(x => x.Source).HasMaxLength(PriorFinding.SourceMaxLength);
+            pf.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            pf.HasIndex(x => x.UniverseItemId);
+
+            var cov = mb.Entity<AuditCoverage>().ToTable("Coverage", "risk");
+            cov.Property(x => x.Note).HasMaxLength(AuditCoverage.NoteMaxLength);
+            cov.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            cov.HasIndex(x => new { x.UniverseItemId, x.CompletedOn });
+
+            var a = mb.Entity<RiskAssessment>().ToTable("Assessments", "risk");
+            a.Ignore(x => x.EffectiveRating);
+            a.Property(x => x.Rationale).HasMaxLength(RiskAssessment.TextMaxLength);
+            a.Property(x => x.EngineVersion).HasMaxLength(40);
+            a.Property(x => x.MethodologySha256).HasMaxLength(64).IsFixedLength();
+            a.Property(x => x.InputsSha256).HasMaxLength(64).IsFixedLength();
+            a.Property(x => x.InherentScore).HasPrecision(5, 2);
+            a.Property(x => x.ControlScore).HasPrecision(5, 2);
+            a.Property(x => x.CellLabel).HasMaxLength(MatrixCell.LabelMaxLength);
+            a.Property(x => x.Explanation).HasMaxLength(RiskAssessment.ExplanationMaxLength);
+            a.Property(x => x.OverrideReason).HasMaxLength(RiskAssessment.ReasonMaxLength);
+            a.Property(x => x.OverrideProposedByUserId).HasMaxLength(128);
+            a.Property(x => x.OverrideDecidedByUserId).HasMaxLength(128);
+            a.Property(x => x.OverrideDecisionNote).HasMaxLength(RiskAssessment.ReasonMaxLength);
+            a.Property(x => x.ReturnNote).HasMaxLength(RiskAssessment.ReasonMaxLength);
+            a.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            a.Property(x => x.SubmittedByUserId).HasMaxLength(128);
+            a.Property(x => x.ApprovedByUserId).HasMaxLength(128);
+            a.Property(x => x.RowVersion).IsRowVersion();
+            a.HasIndex(x => new { x.UniverseItemId, x.Status });
+            a.HasIndex(x => new { x.RegulatedEntityId, x.Status });
+
+            var s = mb.Entity<AssessmentScore>().ToTable("AssessmentScores", "risk");
+            s.HasKey(x => new { x.AssessmentId, x.FactorId });
+            s.Property(x => x.Note).HasMaxLength(AssessmentScore.NoteMaxLength);
+
+            var p = mb.Entity<AuditPlan>().ToTable("Plans", "risk");
+            p.Property(x => x.Title).HasMaxLength(AuditPlan.TitleMaxLength).IsRequired();
+            p.Property(x => x.BoardApprovalReference).HasMaxLength(AuditPlan.ReferenceMaxLength);
+            p.Property(x => x.DecisionNote).HasMaxLength(AuditPlan.NoteMaxLength);
+            p.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            p.Property(x => x.SubmittedByUserId).HasMaxLength(128);
+            p.Property(x => x.PublishedByUserId).HasMaxLength(128);
+            p.Property(x => x.RowVersion).IsRowVersion();
+            p.HasIndex(x => new { x.RegulatedEntityId, x.PeriodStart });
+
+            var pi = mb.Entity<AuditPlanItem>().ToTable("PlanItems", "risk");
+            pi.Property(x => x.CellLabel).HasMaxLength(MatrixCell.LabelMaxLength);
+            pi.Property(x => x.Rationale).HasMaxLength(AuditPlanItem.RationaleMaxLength).IsRequired();
+            pi.Property(x => x.ChangeNote).HasMaxLength(AuditPlanItem.NoteMaxLength);
+            pi.HasIndex(x => new { x.PlanId, x.UniverseItemId }).IsUnique();
+
+            var g = mb.Entity<AuditProgramme>().ToTable("Programmes", "risk");
+            g.Property(x => x.Title).HasMaxLength(AuditProgramme.TitleMaxLength).IsRequired();
+            g.Property(x => x.Objectives).HasMaxLength(AuditProgramme.TextMaxLength);
+            g.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            g.Property(x => x.ApprovedByUserId).HasMaxLength(128);
+            g.Property(x => x.RowVersion).IsRowVersion();
+            g.HasIndex(x => x.EngagementId);
+
+            var gs = mb.Entity<AuditProgrammeStep>().ToTable("ProgrammeSteps", "risk");
+            gs.Property(x => x.Area).HasMaxLength(AuditProgrammeStep.AreaMaxLength).IsRequired();
+            gs.Property(x => x.Procedure).HasMaxLength(AuditProgrammeStep.ProcedureMaxLength).IsRequired();
+            gs.Property(x => x.ExpectedEvidence).HasMaxLength(AuditProgrammeStep.EvidenceMaxLength);
+            gs.Property(x => x.ClauseIds).HasMaxLength(AuditProgrammeStep.ClauseIdsMaxLength);
+            gs.HasIndex(x => new { x.ProgrammeId, x.Sequence }).IsUnique();
         }
 
         private static void MapAudit(DbModelBuilder mb)
