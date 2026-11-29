@@ -21,4 +21,8 @@
     <ProjectReference Include="..\..\src\Regtech.Application\Regtech.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+
 </Project>

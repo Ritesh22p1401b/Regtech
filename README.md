@@ -2,7 +2,7 @@
 
 An AI-assisted regulatory intelligence and risk-based audit platform for Indian banking (RBIA and concurrent audit), built on the existing ASP.NET Web Forms application in this repository.
 
-> Status: **Phases 0–2 approved; Phase 3 (regulatory library) complete, awaiting approval.** See `docs/IMPLEMENTATION_STATUS.md`.
+> Status: **Phases 0–3 approved; Phase 4 (evidence workspace) complete, awaiting approval.** See `docs/IMPLEMENTATION_STATUS.md`.
 > The product never makes final legal, compliance or audit decisions. AI output is always a draft for human review.
 
 ## Repository layout
@@ -11,10 +11,10 @@ An AI-assisted regulatory intelligence and risk-based audit platform for Indian 
 |---|---|
 | `Regtech.csproj` + root files | The Web Forms application (.NET Framework 4.7.2, packages.config, IIS Express). UI only; keep code-behind thin. |
 | `Code/` | Web Forms support code: `ReguAuditPage` base page (sign-in gate, anti-XSRF, 404 on access denied), display helpers, navigation model. |
-| `src/Regtech.Domain` | Entities, enums and pure rules (engagement workflow; regulatory dates, scope, clause segmentation). netstandard2.0, no dependencies. |
+| `src/Regtech.Domain` | Entities, enums and pure rules (engagement workflow; regulatory dates, scope, clause segmentation; evidence statuses). netstandard2.0, no dependencies. |
 | `src/Regtech.Application` | Use cases and **all authorisation** (`ReguAuditApplication` facade). The only API pages call. net472. |
 | `src/Regtech.WebHost` | OWIN cookie authentication startup and sign-in helpers, so the web project never touches OWIN or Identity types. net472. |
-| `src/Regtech.Infrastructure` | EF6 persistence (`ReguAuditDbContext`, migrations), ASP.NET Identity 2, hash-chained audit trail, Serilog, health checks, PDF text extraction (PdfPig) and the library file store. SDK-style, net472. |
+| `src/Regtech.Infrastructure` | EF6 persistence (`ReguAuditDbContext`, migrations), ASP.NET Identity 2, hash-chained audit trail, Serilog, health checks, PDF text extraction (PdfPig), the library file store, and the evidence store, file inspection and malware-scanner integration. SDK-style, net472. |
 | `src/Regtech.AI` | AI provider layer on `Microsoft.Extensions.AI`. Currently holds only the offline `FakeChatClient` and runtime probe. |
 | `tests/Regtech.Tests` | xUnit tests (net472), including SQL Server integration tests. |
 | `tools/Update-Database.ps1` | Applies EF6 migrations to the dev database. |
@@ -68,6 +68,34 @@ The library is shared by all organisations. As platform administrator, open **Li
 3. Librarians propose obligations (or generate verbatim modal-verb suggestions) that cite verified clauses, and a reviewer approves or rejects them.
 
 Only published versions whose scope includes an entity's category and whose dates overlap the engagement period appear under **Regulatory sources** on an engagement. Uploaded files go to `App_Data\library` (git-ignored, never served), or to the folder set in the `ReguAudit.LibraryStorePath` appSetting.
+
+### Evidence workspace (Phase 4)
+
+Open an engagement and choose **Evidence workspace**. The Lead (or a partner) works through these steps:
+
+1. Add requests, or apply a checklist (create checklists under **Manage checklists**; the optional starter checklist has one placeholder per concurrent-audit area).
+2. Edit each request to name what is needed, and assign a client contributor if the bank will upload.
+3. **Send** the requests.
+
+Client contributors see their sent requests under **My evidence requests** and upload files there; team members upload on the request page.
+
+Every upload goes through these steps:
+- Checked by extension, leading bytes and package structure.
+- Hashed (SHA-256).
+- Scanned for malware.
+- Checked for readability.
+
+The workspace lists missing, overdue, unreadable and quarantined evidence. A Lead, Reviewer or partner (never the uploader) accepts or rejects files, then accepts the request, marks it partially received, or rejects it. Downloads are always attachments, are re-checked against the stored hash, and are audited.
+
+Evidence settings (`Web.config` appSettings):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `ReguAudit.EvidenceStorePath` | empty = `%LOCALAPPDATA%\ReguAudit\evidence` | Folder for originals. Must be outside the site folder (the site refuses to start otherwise). In IIS, give only the app-pool identity access. |
+| `ReguAudit.EvidenceMaxUploadMB` | 25 | Per-file limit (the `<location>` request limits for `Evidence/Request` allow 27 MB) |
+| `ReguAudit.MalwareScanner` | `Defender` | `Defender` (Microsoft Defender `MpCmdRun`) or `None` |
+| `ReguAudit.DefenderPath` | empty = `C:\Program Files\Windows Defender\MpCmdRun.exe` | Scanner executable |
+| `ReguAudit.RequireMalwareScan` | `false` (Release: `true`) | Refuse uploads when no scanner is configured. **A malware scanning service is a required production dependency.** |
 
 Anything other than sign-in, setup, the health check and static files requires sign-in. Application logs go to `App_Data\logs` (git-ignored, never served).
 

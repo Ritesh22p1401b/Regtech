@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
 using Microsoft.AspNet.Identity.EntityFramework;
@@ -7,6 +7,7 @@ using Regtech.Domain.Engagements;
 using Regtech.Domain.Entities;
 using Regtech.Domain.Organisations;
 using Regtech.Domain.Regulatory;
+using Regtech.Domain.Evidence;
 using Regtech.Infrastructure.Identity;
 
 namespace Regtech.Infrastructure.Persistence
@@ -53,6 +54,10 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<Clause> Clauses { get; set; }
         public DbSet<Obligation> Obligations { get; set; }
         public DbSet<ObligationCitation> ObligationCitations { get; set; }
+        public DbSet<ChecklistTemplate> ChecklistTemplates { get; set; }
+        public DbSet<ChecklistTemplateItem> ChecklistTemplateItems { get; set; }
+        public DbSet<EvidenceRequest> EvidenceRequests { get; set; }
+        public DbSet<EvidenceFile> EvidenceFiles { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -69,6 +74,7 @@ namespace Regtech.Infrastructure.Persistence
             MapEngagements(modelBuilder);
             MapAudit(modelBuilder);
             MapRegulatory(modelBuilder);
+            MapEvidence(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -203,6 +209,57 @@ namespace Regtech.Infrastructure.Persistence
 
             var cite = mb.Entity<ObligationCitation>().ToTable("ObligationCitations", "reg");
             cite.HasKey(c => new { c.ObligationId, c.ClauseId });
+        }
+
+        private static void MapEvidence(DbModelBuilder mb)
+        {
+            var tpl = mb.Entity<ChecklistTemplate>().ToTable("ChecklistTemplates", "evid");
+            tpl.Property(t => t.Name).HasMaxLength(ChecklistTemplate.NameMaxLength).IsRequired();
+            tpl.Property(t => t.Description).HasMaxLength(ChecklistTemplate.TextMaxLength);
+            tpl.Property(t => t.CreatedByUserId).HasMaxLength(128).IsRequired();
+            tpl.Property(t => t.RowVersion).IsRowVersion();
+            tpl.HasIndex(t => new { t.OrganisationId, t.Name }).IsUnique();
+
+            var item = mb.Entity<ChecklistTemplateItem>().ToTable("ChecklistTemplateItems", "evid");
+            item.Property(i => i.Category).HasMaxLength(ChecklistTemplateItem.CategoryMaxLength).IsRequired();
+            item.Property(i => i.Title).HasMaxLength(ChecklistTemplateItem.TitleMaxLength).IsRequired();
+            item.Property(i => i.Description).HasMaxLength(ChecklistTemplate.TextMaxLength);
+            item.HasIndex(i => new { i.TemplateId, i.Sequence }).IsUnique();
+
+            var req = mb.Entity<EvidenceRequest>().ToTable("EvidenceRequests", "evid");
+            req.Ignore(r => r.Reference);
+            req.Property(r => r.Category).HasMaxLength(ChecklistTemplateItem.CategoryMaxLength).IsRequired();
+            req.Property(r => r.Title).HasMaxLength(ChecklistTemplateItem.TitleMaxLength).IsRequired();
+            req.Property(r => r.Description).HasMaxLength(ChecklistTemplate.TextMaxLength);
+            req.Property(r => r.PeriodFrom).HasColumnType("date");
+            req.Property(r => r.PeriodTo).HasColumnType("date");
+            req.Property(r => r.DueDate).HasColumnType("date");
+            req.Property(r => r.AssignedClientUserId).HasMaxLength(128);
+            req.Property(r => r.StatusReason).HasMaxLength(EvidenceRequest.ReasonMaxLength);
+            req.Property(r => r.RequestedByUserId).HasMaxLength(128);
+            req.Property(r => r.ReviewedByUserId).HasMaxLength(128);
+            req.Property(r => r.CreatedByUserId).HasMaxLength(128).IsRequired();
+            req.Property(r => r.UpdatedByUserId).HasMaxLength(128);
+            req.Property(r => r.RowVersion).IsRowVersion();
+            req.HasIndex(r => new { r.EngagementId, r.Number }).IsUnique();
+            req.HasIndex(r => r.OrganisationId);
+
+            var file = mb.Entity<EvidenceFile>().ToTable("EvidenceFiles", "evid");
+            file.Property(f => f.OriginalFileName).HasMaxLength(EvidenceFile.FileNameMaxLength).IsRequired();
+            file.Property(f => f.DeclaredContentType).HasMaxLength(200);
+            file.Property(f => f.StorageKey).HasMaxLength(EvidenceFile.StorageKeyMaxLength).IsRequired();
+            file.Property(f => f.Sha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            file.Property(f => f.Note).HasMaxLength(EvidenceFile.MessageMaxLength);
+            file.Property(f => f.UploadedByUserId).HasMaxLength(128).IsRequired();
+            file.Property(f => f.ProcessingMessage).HasMaxLength(EvidenceFile.MessageMaxLength);
+            file.Property(f => f.ScanEngine).HasMaxLength(100);
+            file.Property(f => f.ReviewComment).HasMaxLength(EvidenceFile.MessageMaxLength);
+            file.Property(f => f.ReviewedByUserId).HasMaxLength(128);
+            file.Property(f => f.RowVersion).IsRowVersion();
+            file.HasIndex(f => f.StorageKey).IsUnique();
+            file.HasIndex(f => new { f.DocumentKey, f.Version }).IsUnique();
+            file.HasIndex(f => new { f.EngagementId, f.Sha256 });
+            file.HasIndex(f => f.RequestId);
         }
 
         private static void MapAudit(DbModelBuilder mb)

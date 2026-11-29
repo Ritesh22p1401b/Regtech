@@ -9,6 +9,7 @@ namespace Regtech.Engagements
     public partial class Detail
     {
         protected global::System.Web.UI.WebControls.HyperLink BackLink;
+        protected global::System.Web.UI.WebControls.HyperLink EvidenceLink;
         protected global::System.Web.UI.WebControls.Literal Heading;
         protected global::System.Web.UI.WebControls.Literal StatusLabel;
         protected global::System.Web.UI.WebControls.Literal EntityLabel;

@@ -69,5 +69,20 @@ namespace Regtech.Domain.Auditing
         public const string ObligationApproved = "ObligationApproved";
         public const string ObligationRejected = "ObligationRejected";
         public const string StarterCatalogueImported = "StarterCatalogueImported";
+
+        // Evidence workspace (Phase 4)
+        public const string ChecklistTemplateCreated = "ChecklistTemplateCreated";
+        public const string ChecklistTemplateUpdated = "ChecklistTemplateUpdated";
+        public const string ChecklistTemplateApplied = "ChecklistTemplateApplied";
+        public const string EvidenceRequestCreated = "EvidenceRequestCreated";
+        public const string EvidenceRequestUpdated = "EvidenceRequestUpdated";
+        public const string EvidenceRequestStatusChanged = "EvidenceRequestStatusChanged";
+        public const string EvidenceFileUploaded = "EvidenceFileUploaded";
+        public const string EvidenceUploadRejected = "EvidenceUploadRejected";
+        public const string EvidenceFileProcessed = "EvidenceFileProcessed";
+        public const string EvidenceFileQuarantined = "EvidenceFileQuarantined";
+        public const string EvidenceFileReviewed = "EvidenceFileReviewed";
+        public const string EvidenceFileDownloaded = "EvidenceFileDownloaded";
+        public const string EvidenceIntegrityFailure = "EvidenceIntegrityFailure";
     }
 }

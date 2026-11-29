@@ -1,11 +1,13 @@
-using System;
+﻿using System;
 using Regtech.Application.Account;
 using Regtech.Application.Common;
 using Regtech.Application.Engagements;
+using Regtech.Application.Evidence;
 using Regtech.Application.Library;
 using Regtech.Application.Organisations;
 using Regtech.Application.Platform;
 using Regtech.Infrastructure.Documents;
+using Regtech.Infrastructure.Evidence;
 using Regtech.Infrastructure.Identity;
 using Regtech.Infrastructure.Persistence;
 
@@ -30,8 +32,17 @@ namespace Regtech.Application
         {
         }
 
-        /// <summary>Allows tests to supply a faster password hasher (internal: keeps Identity types off the public API).</summary>
-        internal ReguAuditApplication(string connectionString, IUserContext user, Microsoft.AspNet.Identity.IPasswordHasher passwordHasher, string libraryStorePath)
+        public ReguAuditApplication(string connectionString, IUserContext user, string libraryStorePath, EvidenceSettings evidence)
+            : this(connectionString, user, passwordHasher: null, libraryStorePath: libraryStorePath, evidence: evidence)
+        {
+        }
+
+        /// <summary>
+        /// Allows tests to supply a faster password hasher and a substitute malware scanner
+        /// (internal: keeps Identity and Infrastructure types off the public API).
+        /// </summary>
+        internal ReguAuditApplication(string connectionString, IUserContext user, Microsoft.AspNet.Identity.IPasswordHasher passwordHasher,
+            string libraryStorePath, EvidenceSettings evidence = null, IMalwareScanner scanner = null)
         {
             if (string.IsNullOrWhiteSpace(connectionString)) throw new ArgumentException("A connection string is required.", nameof(connectionString));
 
@@ -45,6 +56,10 @@ namespace Regtech.Application
             Account = new AccountService(_db, _users, user, connectionString);
             Setup = new SetupService(_db, _users);
             Library = new RegulatoryLibraryService(_db, access, _users, new FileSystemDocumentStore(libraryStorePath ?? DefaultLibraryStorePath));
+
+            evidence = evidence ?? new EvidenceSettings();
+            var evidenceStore = new LocalFileEvidenceStore(string.IsNullOrWhiteSpace(evidence.StorePath) ? EvidenceSettings.DefaultStorePath : evidence.StorePath);
+            Evidence = new EvidenceService(_db, access, evidenceStore, scanner ?? CreateScanner(evidence), evidence);
         }
 
         public PlatformService Platform { get; }
@@ -53,6 +68,15 @@ namespace Regtech.Application
         public AccountService Account { get; }
         public SetupService Setup { get; }
         public RegulatoryLibraryService Library { get; }
+        public EvidenceService Evidence { get; }
+
+        private static IMalwareScanner CreateScanner(EvidenceSettings settings)
+        {
+            var name = (settings.MalwareScanner ?? "").Trim();
+            if (name.Equals("Defender", StringComparison.OrdinalIgnoreCase)) return new MicrosoftDefenderScanner(settings.DefenderPath);
+            if (name.Length == 0 || name.Equals("None", StringComparison.OrdinalIgnoreCase)) return new NoMalwareScanner();
+            throw new InvalidOperationException("Unknown malware scanner '" + name + "'. Use Defender or None.");
+        }
 
         /// <summary>Where uploaded library sources are kept when no path is configured (App_Data is never web-served).</summary>
         public static string DefaultLibraryStorePath => System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App_Data", "library");

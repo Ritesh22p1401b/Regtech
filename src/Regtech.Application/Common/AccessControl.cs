@@ -99,9 +99,21 @@ namespace Regtech.Application.Common
 
         public EngagementAccess LoadEngagement(Guid engagementId, string operation, bool tracking = false)
         {
+            var access = EngagementAccessFor(engagementId, tracking);
+            if (access == null) throw Deny(null, "Engagement", engagementId, operation + ": not found");
+            if (!access.CanView) throw Deny(access.Engagement.OrganisationId, "Engagement", engagementId, operation + ": not on team");
+            return access;
+        }
+
+        /// <summary>
+        /// The current user's standing on an engagement, or null if it does not exist. Does not deny or log:
+        /// callers that allow other routes in (an assigned client contributor) decide and deny themselves.
+        /// </summary>
+        public EngagementAccess EngagementAccessFor(Guid engagementId, bool tracking = false)
+        {
             var query = tracking ? _db.Engagements : _db.Engagements.AsNoTracking();
             var engagement = query.SingleOrDefault(e => e.Id == engagementId);
-            if (engagement == null) throw Deny(null, "Engagement", engagementId, operation + ": not found");
+            if (engagement == null) return null;
 
             var member = Membership(engagement.OrganisationId);
             var userId = _user?.UserId;
@@ -110,10 +122,7 @@ namespace Regtech.Application.Common
                 : _db.EngagementTeamMembers.AsNoTracking()
                     .Where(t => t.EngagementId == engagementId && t.UserId == userId)
                     .Select(t => t.Role).ToList();
-
-            var access = new EngagementAccess(engagement, member, teamRoles);
-            if (!access.CanView) throw Deny(engagement.OrganisationId, "Engagement", engagementId, operation + ": not on team");
-            return access;
+            return new EngagementAccess(engagement, member, teamRoles);
         }
 
         /// <summary>Records an access denial and returns the exception for the caller to throw.</summary>
@@ -154,6 +163,14 @@ namespace Regtech.Application.Common
             Member != null && (Member.Roles & ~OrganisationRole.ClientContributor) != 0 && (IsPartner || TeamRoles.Count > 0);
 
         public bool CanEdit => Engagement.IsOpenForEditing && (IsPartner || IsLead);
+
+        /// <summary>Evidence can still be added and reviewed: not Closed or Cancelled.</summary>
+        public bool IsActive => Engagement.Status != EngagementStatus.Closed && Engagement.Status != EngagementStatus.Cancelled;
+
+        /// <summary>Team members who may upload evidence (not read-only members).</summary>
+        public bool CanUploadAsTeam => CanView && IsActive && (IsPartner || TeamRoles.Any(r => r != EngagementRole.ReadOnly));
+
+        public bool CanReviewEvidence => CanView && IsActive && (IsPartner || IsLead || IsReviewer);
 
         public bool MayMoveTo(EngagementStatus target)
         {

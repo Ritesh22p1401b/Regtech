@@ -8,7 +8,7 @@ Regtech is an ASP.NET **Web Forms** application on **.NET Framework 4.7.2** (not
 
 `Regtech.slnx` (XML solution format) holds:
 - `Regtech.csproj`: the old-style (non-SDK) Web Forms project in the repo root, using `packages.config`. UI only.
-- `src/Regtech.Domain`: netstandard2.0. Entities, enums, pure rules (`EngagementWorkflow`). No dependencies.
+- `src/Regtech.Domain`: netstandard2.0. Entities, enums, pure rules (`EngagementWorkflow`, `RegulatoryRules`, `EvidenceRules`). No dependencies.
 - `src/Regtech.Application`: net472. Services behind the `ReguAuditApplication` facade; **all authorisation lives here**.
 - `src/Regtech.WebHost`: net472. OWIN cookie-auth `Startup` (selected by the `owin:appStartup` appSetting) and `ReguAuditWeb` sign-in helpers.
 - `src/Regtech.Infrastructure`: SDK-style net472 library. EF6 6.5 `IdentityDbContext`, migrations, Identity 2 user manager, hash-chained `AuditTrail`, Serilog `AppLog`, health checks.
@@ -55,4 +55,12 @@ MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Cur
 - **Web Forms gotchas**: bind controls that raise commands (`Repeater`, `GridView`) only when `!IsPostBack`, or their events never fire. Encode output: use `<%#: %>`, `Literal Mode="Encode"` and `BoundField`. `AddError` encodes text for `ValidationSummary`. Do not name a page control `Form`, `Controls` or `StatusText` (they hide base members) or a user-control method `Load`. Inside LINQ-to-Entities queries use local variables, not method calls. Link folder default pages with a trailing slash (`/Library/`): `/Library` 301-redirects. Anonymous URLs need a `<location>` allow for both the friendly path and the `.aspx` path.
 - **Scripted HTTP checks from Git Bash**: set `MSYS_NO_PATHCONV=1`. Otherwise ViewState values that start with `/` get rewritten as Windows paths. With it set, give curl relative or `C:/...` output paths (it cannot write to `/c/...`).
 - **Regulatory library** (`App.Library`, schema `reg`): platform-wide, not tenant data. Curators hold the Identity roles `RegulatoryLibrarian` / `RegulatoryReviewer` (granted at `/Admin/LibraryRoles`); org members read published content only. A version applies only to categories in its explicit scope, only once published, and only within its effective dates. Reviewers never verify, publish or approve their own work. Every obligation cites verified clauses of the same version.
+- **Evidence workspace** (`App.Evidence`, schema `evid`): this is tenant data, owned by an engagement.
+  - Client contributors reach only requests that have been sent and assigned to them (`/Evidence/Mine`). Team access follows the Phase 2 engagement rules.
+  - Originals go through `IEvidenceStore` (`LocalFileEvidenceStore`, default `%LOCALAPPDATA%\ReguAudit\evidence`). The store must stay outside the site folder, and `ReguAuditWeb` refuses to start otherwise. Never write evidence under the repo or `App_Data`.
+  - Upload order: allow-listed extension, then stream and hash, then signature and package check, then malware scan (`IMalwareScanner`), then readability check.
+  - Downloads go only through `/Evidence/Download`, which re-verifies the SHA-256.
+  - `Overdue` is derived, never stored. Nobody reviews a file they uploaded.
+  - Tests use `TestWorld.As(user, new FakeScanner())`. Don't run EICAR against the real Defender scanner.
+  - Don't name a page class after a `Page` member (for example `Request`); the request page class is `EvidenceRequestPage`.
 - **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

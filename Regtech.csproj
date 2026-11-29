@@ -260,6 +260,13 @@
     <Content Include="Admin\LibraryRoles.aspx" />
     <Content Include="Library\DocumentForm.ascx" />
     <Content Include="Library\VersionForm.ascx" />
+    <Content Include="Evidence\Default.aspx" />
+    <Content Include="Evidence\Request.aspx" />
+    <Content Include="Evidence\Download.aspx" />
+    <Content Include="Evidence\Mine.aspx" />
+    <Content Include="Evidence\Templates.aspx" />
+    <Content Include="Evidence\Template.aspx" />
+    <Content Include="Evidence\RequestForm.ascx" />
     <Content Include="Engagements\EngagementForm.ascx" />
   </ItemGroup>
   <ItemGroup>
@@ -313,6 +320,20 @@
     <Compile Include="Code\FormFields.cs" />
     <Compile Include="Engagements\EngagementForm.ascx.cs"><DependentUpon>EngagementForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Engagements\EngagementForm.ascx.designer.cs"><DependentUpon>EngagementForm.ascx</DependentUpon></Compile>
+    <Compile Include="Evidence\Default.aspx.cs"><DependentUpon>Default.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Evidence\Default.aspx.designer.cs"><DependentUpon>Default.aspx</DependentUpon></Compile>
+    <Compile Include="Evidence\Request.aspx.cs"><DependentUpon>Request.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Evidence\Request.aspx.designer.cs"><DependentUpon>Request.aspx</DependentUpon></Compile>
+    <Compile Include="Evidence\Download.aspx.cs"><DependentUpon>Download.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Evidence\Download.aspx.designer.cs"><DependentUpon>Download.aspx</DependentUpon></Compile>
+    <Compile Include="Evidence\Mine.aspx.cs"><DependentUpon>Mine.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Evidence\Mine.aspx.designer.cs"><DependentUpon>Mine.aspx</DependentUpon></Compile>
+    <Compile Include="Evidence\Templates.aspx.cs"><DependentUpon>Templates.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Evidence\Templates.aspx.designer.cs"><DependentUpon>Templates.aspx</DependentUpon></Compile>
+    <Compile Include="Evidence\Template.aspx.cs"><DependentUpon>Template.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Evidence\Template.aspx.designer.cs"><DependentUpon>Template.aspx</DependentUpon></Compile>
+    <Compile Include="Evidence\RequestForm.ascx.cs"><DependentUpon>RequestForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Evidence\RequestForm.ascx.designer.cs"><DependentUpon>RequestForm.ascx</DependentUpon></Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

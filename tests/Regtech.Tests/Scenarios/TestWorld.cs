@@ -42,8 +42,15 @@ namespace Regtech.Tests.Scenarios
             }
         }
 
-        public static ReguAuditApplication As(string userId) =>
-            new ReguAuditApplication(ConnectionString, new FixedUserContext(userId), FastHasher, LibraryStorePath);
+        public static ReguAuditApplication As(string userId) => As(userId, null);
+
+        /// <summary>An application whose evidence uses the test store and, optionally, a substitute malware scanner or settings.</summary>
+        public static ReguAuditApplication As(string userId, Regtech.Infrastructure.Evidence.IMalwareScanner scanner, Regtech.Application.Evidence.EvidenceSettings evidence = null) =>
+            new ReguAuditApplication(ConnectionString, new FixedUserContext(userId), FastHasher, LibraryStorePath,
+                evidence ?? new Regtech.Application.Evidence.EvidenceSettings { StorePath = EvidenceStorePath }, scanner);
+
+        /// <summary>Evidence files written by tests go to a temp folder outside the repository.</summary>
+        public static readonly string EvidenceStorePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ReguAuditTests", "evidence");
 
         public static string Unique(string prefix) => prefix + "-" + Guid.NewGuid().ToString("N").Substring(0, 10);
 

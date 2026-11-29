@@ -5,7 +5,32 @@
 | 0: Inspection & research | **Approved** | 2026-11-28 |
 | 1: Safe Web Forms foundation | **Approved** | 2026-11-28 |
 | 2: Organisations, engagements, identity | **Approved** | 2026-11-28 |
-| 3: Regulatory library | **Complete, awaiting approval** | 2026-11-28 |
+| 3: Regulatory library | **Approved** | 2026-11-29 |
+| 4: Evidence workspace | **Complete, awaiting approval** | 2026-11-29 |
+
+## Phase 4: Audit document and evidence workspace
+
+Details, schema changes, reversal and verified results are in `PHASE4_REPORT.md`. The design, decisions E1–E12 and the permissions are in `PHASE4_DESIGN.md`.
+
+**Verified on 2026-11-29:**
+- MSBuild: 0 errors, 0 warnings.
+- `dotnet test`: **193 passed, 0 failed**.
+- Migration `Phase4_EvidenceWorkspace` applied to `ReguAudit`. The rollback was previewed as a script, and reversibility is tested on a temporary database.
+- IIS Express end to end: 33/33 checks (one was re-verified after correcting a script error).
+- Dev audit hash chain intact (323 events).
+- Two mutation checks were caught.
+
+**Exit criteria met:**
+- Upload and download authorisation is enforced on the server and tested, including cross-tenant and client-contributor cases.
+- The SHA-256 is recorded at upload and checked again before every download.
+- Missing, overdue and unreadable evidence is listed on the workspace.
+
+**Integrations:**
+- Microsoft Defender command-line scanning is live on this machine and verified against a clean file. A production malware scanning service is a **required deployment dependency**: Release refuses uploads without one.
+- Local file store under `%LOCALAPPDATA%\ReguAudit\evidence`, outside the web root, behind `IEvidenceStore` (Azure Blob can be added later).
+- No AI calls; Gemini is still not configured.
+
+**Next (needs approval):** Phase 5, the provider-neutral AI gateway (Gemini and a future custom LLM).
 
 ## Phase 3: Versioned regulatory library
 
@@ -19,7 +44,7 @@ Integrations: PdfPig 0.1.16 text extraction live (no OCR); file store under `App
 
 Needs a decision: **R1**, the library is platform-wide rather than per tenant. No real RBI/ICAI content has been published. The starter catalogue (draft metadata only) can be imported from `/Library/`.
 
-Next (needs approval): **Phase 4: evidence workspace** (PBC checklist, secure upload, SHA-256, duplicates, extraction status, reviewer queue). Decision D5 (evidence storage path outside the webroot) applies there.
+Phase 3 was approved on 2026-11-29.
 
 ## Phase 2: Organisations, entity profiles, engagements, identity
 

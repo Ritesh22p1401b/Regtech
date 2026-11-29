@@ -51,6 +51,13 @@ namespace Regtech.Tests.Security
             yield return Op("AddTeamMember", (app, b, e) => app.Engagements.AddTeamMember(e, b.Auditor, EngagementRole.Auditor));
             yield return Op("ChangeStatus", (app, b, e) => app.Engagements.ChangeStatus(e, EngagementStatus.Cancelled, null, "hostile"));
             yield return Op("GetEngagementApplicability", (app, b, e) => app.Library.GetEngagementApplicability(e));
+            yield return Op("GetEvidenceWorkspace", (app, b, e) => app.Evidence.GetWorkspace(e));
+            yield return Op("CreateEvidenceRequest", (app, b, e) => app.Evidence.CreateRequest(e, new Regtech.Application.Evidence.EvidenceRequestInput { Category = "X", Title = "X" }));
+            yield return Op("SendAllUnsentEvidence", (app, b, e) => app.Evidence.SendAllUnsent(e));
+            yield return Op("ApplyChecklistTemplate", (app, b, e) => app.Evidence.ApplyTemplate(e, Guid.NewGuid(), null));
+            yield return Op("ListChecklistTemplates", (app, b, e) => app.Evidence.ListTemplates(b.OrganisationId));
+            yield return Op("CreateChecklistTemplate", (app, b, e) => app.Evidence.CreateTemplate(b.OrganisationId, "Intruder", null));
+            yield return Op("CreateStarterChecklist", (app, b, e) => app.Evidence.CreateConcurrentAuditStarterTemplate(b.OrganisationId));
             yield return Op("CreateEngagementInOtherOrg", (app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
             {
                 OrganisationId = b.OrganisationId, RegulatedEntityId = b.EntityId, Reference = "X", Title = "X",
@@ -76,6 +83,62 @@ namespace Regtech.Tests.Security
                 }
                 Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > deniedBefore,
                     name + ": denial by " + actor + " was not recorded");
+            }
+        }
+
+        [Fact]
+        public void Cross_tenant_evidence_request_and_file_ids_are_denied_and_recorded()
+        {
+            var (a, b, engagementB) = World.Value;
+            Guid requestB, fileB;
+            using (var app = TestWorld.As(b.Manager))
+            {
+                requestB = app.Evidence.CreateRequest(engagementB, new Regtech.Application.Evidence.EvidenceRequestInput
+                {
+                    Category = "Cash", Title = "Synthetic tenant B request", AssignedClientUserId = b.Client
+                });
+                app.Evidence.SendRequest(requestB);
+            }
+            using (var app = TestWorld.As(b.Client, new Regtech.Tests.Evidence.FakeScanner()))
+            {
+                fileB = app.Evidence.Upload(new Regtech.Application.Evidence.EvidenceUpload
+                {
+                    RequestId = requestB, FileName = "b.csv", Content = new System.IO.MemoryStream(Regtech.Tests.Evidence.SampleFiles.Csv())
+                }).FileId;
+            }
+
+            var operations = new Action<ReguAuditApplication>[]
+            {
+                app => app.Evidence.GetRequest(requestB),
+                app => app.Evidence.OpenDownload(fileB),
+                app => app.Evidence.Upload(new Regtech.Application.Evidence.EvidenceUpload
+                {
+                    RequestId = requestB, FileName = "x.csv", Content = new System.IO.MemoryStream(Regtech.Tests.Evidence.SampleFiles.Csv())
+                }),
+                app => app.Evidence.UpdateRequest(requestB, new Regtech.Application.Evidence.EvidenceRequestInput { Category = "X", Title = "X" }, null),
+                app => app.Evidence.SendRequest(requestB),
+                app => app.Evidence.MarkNotApplicable(requestB, "hostile"),
+                app => app.Evidence.ReopenRequest(requestB, "hostile"),
+                app => app.Evidence.DecideRequest(requestB, Regtech.Application.Evidence.EvidenceRequestDecision.Reject, "hostile", null),
+                app => app.Evidence.ReviewFile(fileB, false, "hostile"),
+                app => app.Evidence.Reprocess(fileB)
+            };
+            foreach (var actor in new[] { a.OrgAdmin, a.Partner, a.Manager, a.Client })
+            {
+                foreach (var operation in operations)
+                {
+                    var before = TestWorld.CountEvents(AuditActions.AccessDenied, actor);
+                    using (var app = TestWorld.As(actor))
+                    {
+                        var ex = Assert.Throws<AccessDeniedException>(() => operation(app));
+                        Assert.Equal(AccessDeniedException.GenericMessage, ex.Message);
+                    }
+                    Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > before);
+                }
+                using (var app = TestWorld.As(actor))
+                {
+                    Assert.DoesNotContain(app.Evidence.GetMyRequests(), r => r.Id == requestB);
+                }
             }
         }
 

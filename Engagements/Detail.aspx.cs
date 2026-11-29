@@ -26,6 +26,7 @@ namespace Regtech.Engagements
             StatusLabel.Text = Display.Name(detail.Status);
             EntityLabel.Text = detail.EntityName + " (" + Display.Name(detail.EntityCategory) + ")";
             BackLink.NavigateUrl = "/Engagements/List?org=" + detail.OrganisationId;
+            EvidenceLink.NavigateUrl = "/Evidence/?engagement=" + detail.Id;
 
             var sources = App.Library.GetEngagementApplicability(EngagementId);
             SourcesCategory.Text = Display.Name(sources.EntityCategory);

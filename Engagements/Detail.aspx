@@ -7,6 +7,7 @@
     <p>
         <span class="badge bg-secondary"><asp:Literal runat="server" ID="StatusLabel" Mode="Encode" /></span>
         <asp:Literal runat="server" ID="EntityLabel" Mode="Encode" />
+        <asp:HyperLink runat="server" ID="EvidenceLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="Evidence workspace" />
     </p>
     <asp:HiddenField runat="server" ID="RowVersionField" />
 

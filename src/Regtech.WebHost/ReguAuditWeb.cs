@@ -6,6 +6,7 @@ using Microsoft.AspNet.Identity;
 using Microsoft.Owin.Security;
 using Regtech.Application;
 using Regtech.Application.Common;
+using Regtech.Application.Evidence;
 
 namespace Regtech.WebHost
 {
@@ -25,7 +26,37 @@ namespace Regtech.WebHost
 
         /// <summary>A per-request application instance bound to the signed-in user. Dispose it at the end of the request.</summary>
         public static ReguAuditApplication CreateApplication(HttpContext context) =>
-            new ReguAuditApplication(ConnectionString, new HttpUserContext(context), LibraryStorePath(context));
+            new ReguAuditApplication(ConnectionString, new HttpUserContext(context), LibraryStorePath(context), Evidence);
+
+        private static readonly Lazy<EvidenceSettings> EvidenceSettingsValue = new Lazy<EvidenceSettings>(ReadEvidenceSettings);
+
+        /// <summary>Evidence settings from appSettings (ReguAudit.Evidence*); validated once per application start.</summary>
+        public static EvidenceSettings Evidence => EvidenceSettingsValue.Value;
+
+        private static EvidenceSettings ReadEvidenceSettings()
+        {
+            var path = ConfigurationManager.AppSettings["ReguAudit.EvidenceStorePath"];
+            var settings = new EvidenceSettings
+            {
+                StorePath = string.IsNullOrWhiteSpace(path) ? EvidenceSettings.DefaultStorePath : Environment.ExpandEnvironmentVariables(path.Trim()),
+                MalwareScanner = ConfigurationManager.AppSettings["ReguAudit.MalwareScanner"],
+                DefenderPath = ConfigurationManager.AppSettings["ReguAudit.DefenderPath"],
+                RequireMalwareScan = Flag("ReguAudit.RequireMalwareScan")
+            };
+            if (long.TryParse(ConfigurationManager.AppSettings["ReguAudit.EvidenceMaxUploadMB"], out var mb) && mb > 0 && mb <= 1024)
+            {
+                settings.MaxUploadBytes = mb * 1024 * 1024;
+            }
+            try
+            {
+                EvidenceSettings.EnsureOutsideWebRoot(settings.StorePath, System.Web.Hosting.HostingEnvironment.ApplicationPhysicalPath);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new ConfigurationErrorsException(ex.Message + " (ReguAudit.EvidenceStorePath)");
+            }
+            return settings;
+        }
 
         /// <summary>Folder for uploaded library sources: appSetting ReguAudit.LibraryStorePath, default ~/App_Data/library (never web-served).</summary>
         public static string LibraryStorePath(HttpContext context)
