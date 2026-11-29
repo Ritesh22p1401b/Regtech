@@ -2,7 +2,7 @@
 
 An AI-assisted regulatory intelligence and risk-based audit platform for Indian banking (RBIA and concurrent audit), built on the existing ASP.NET Web Forms application in this repository.
 
-> Status: **Phases 0–3 approved; Phase 4 (evidence workspace) complete, awaiting approval.** See `docs/IMPLEMENTATION_STATUS.md`.
+> Status: **Phases 0–4 approved; Phase 5 (AI provider gateway) complete, awaiting approval.** See `docs/IMPLEMENTATION_STATUS.md`.
 > The product never makes final legal, compliance or audit decisions. AI output is always a draft for human review.
 
 ## Repository layout
@@ -15,7 +15,7 @@ An AI-assisted regulatory intelligence and risk-based audit platform for Indian 
 | `src/Regtech.Application` | Use cases and **all authorisation** (`ReguAuditApplication` facade). The only API pages call. net472. |
 | `src/Regtech.WebHost` | OWIN cookie authentication startup and sign-in helpers, so the web project never touches OWIN or Identity types. net472. |
 | `src/Regtech.Infrastructure` | EF6 persistence (`ReguAuditDbContext`, migrations), ASP.NET Identity 2, hash-chained audit trail, Serilog, health checks, PDF text extraction (PdfPig), the library file store, and the evidence store, file inspection and malware-scanner integration. SDK-style, net472. |
-| `src/Regtech.AI` | AI provider layer on `Microsoft.Extensions.AI`. Currently holds only the offline `FakeChatClient` and runtime probe. |
+| `src/Regtech.AI` | AI provider adapters behind `IAiProviderAdapter`, on `Microsoft.Extensions.AI`: Gemini (official Google.GenAI SDK), OpenAI-compatible, Ollama, custom HTTPS LLM (contract v1) and an offline fake. No page code touches them. |
 | `tests/Regtech.Tests` | xUnit tests (net472), including SQL Server integration tests. |
 | `tools/Update-Database.ps1` | Applies EF6 migrations to the dev database. |
 | `docs/` | Requirements research, architecture, ADRs, status. |
@@ -97,6 +97,23 @@ Evidence settings (`Web.config` appSettings):
 | `ReguAudit.DefenderPath` | empty = `C:\Program Files\Windows Defender\MpCmdRun.exe` | Scanner executable |
 | `ReguAudit.RequireMalwareScan` | `false` (Release: `true`) | Refuse uploads when no scanner is configured. **A malware scanning service is a required production dependency.** |
 
+### AI provider gateway (Phase 5)
+
+Platform administrators manage AI providers at **AI providers** (`/Admin/Ai/`). All other users get a 404.
+
+1. **Add a connection.** Choose Gemini, OpenAI-compatible, Ollama, Custom LLM (HTTPS) or Fake (offline). Set the endpoint and authentication, then set the credential. The credential is write-only and never shown again.
+2. **Run a health check.** A connection that is missing its endpoint or credential stays **Not configured**, and nothing is contacted. Results are stored and audited. A connection is reported Healthy only when the provider actually answered.
+3. **Add a model profile.** Set the provider model id, the enabled capabilities (only those the adapter implements are offered), the token limits, the timeout, the temperature, and the **allowed data classifications** (new profiles allow only Public and Synthetic test data). One profile per purpose can be the default.
+4. **Send a synthetic test prompt** from the profile page. The reply is shown as draft output and is not stored.
+
+Every call, health check and refusal is recorded at `/Admin/Ai/Logs`: who, which profile and model, the classification, the status, counts, duration and SHA-256 hashes. Prompt and reply text are never recorded. The custom-model HTTP contract is in `docs/CUSTOM_LLM_CONTRACT.md`. No live provider has been tested yet; see `docs/PHASE5_REPORT.md`.
+
+AI settings (`Web.config` appSettings):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `ReguAudit.SecretStorePath` | empty = `%LOCALAPPDATA%\ReguAudit\secrets` | Folder for DPAPI-protected credential files. Must be outside the site folder (the site refuses to start otherwise). In IIS, the app pool must load its user profile, and a credential set under one Windows account cannot be read by another. |
+
 Anything other than sign-in, setup, the health check and static files requires sign-in. Application logs go to `App_Data\logs` (git-ignored, never served).
 
 Health check: `GET /Health.ashx` returns 200 with JSON when the database is reachable with no pending migrations and the AI runtime loads; otherwise it returns 503. The response never includes connection strings or exception messages.
@@ -130,4 +147,4 @@ The web project uses `packages.config` and **does not generate binding redirects
 ## Configuration and secrets
 
 - `connectionStrings.config`: git-ignored, loaded via `configSource`. The example file is committed.
-- API keys (Phase 5 onward) will never live in Git, ordinary SQL tables or logs. See `docs/SECURITY_ASSESSMENT.md`.
+- AI provider credentials never live in Git, SQL tables or logs. They are set write-only at `/Admin/Ai/Connection` and kept as DPAPI-protected files outside the site (`ReguAudit.SecretStorePath`), or supplied as `REGUAUDIT_SECRET_<REF>` environment variables, which take precedence. The database holds only the reference name. See `docs/SECURITY_ASSESSMENT.md`.

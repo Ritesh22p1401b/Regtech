@@ -12,9 +12,17 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="11.0.1" />
     <!-- Official Gemini SDK (ships its own IChatClient bridge). Verified loadable in the net472 IIS host
-         in the Phase 1 spike; the adapter itself is Phase 5 work. -->
+         in the Phase 1 spike; adapter: Providers/GeminiAdapter.cs. -->
     <PackageReference Include="Google.GenAI" Version="2.2.0" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Regtech.Domain\Regtech.Domain.csproj" />
   </ItemGroup>
 
 </Project>

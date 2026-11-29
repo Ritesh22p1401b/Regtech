@@ -258,6 +258,10 @@
     <Content Include="Library\Review.aspx" />
     <Content Include="Library\Source.aspx" />
     <Content Include="Admin\LibraryRoles.aspx" />
+    <Content Include="Admin\Ai\Default.aspx" />
+    <Content Include="Admin\Ai\Connection.aspx" />
+    <Content Include="Admin\Ai\Profile.aspx" />
+    <Content Include="Admin\Ai\Logs.aspx" />
     <Content Include="Library\DocumentForm.ascx" />
     <Content Include="Library\VersionForm.ascx" />
     <Content Include="Evidence\Default.aspx" />
@@ -313,6 +317,14 @@
     <Compile Include="Library\Source.aspx.designer.cs"><DependentUpon>Source.aspx</DependentUpon></Compile>
     <Compile Include="Admin\LibraryRoles.aspx.cs"><DependentUpon>LibraryRoles.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Admin\LibraryRoles.aspx.designer.cs"><DependentUpon>LibraryRoles.aspx</DependentUpon></Compile>
+    <Compile Include="Admin\Ai\Default.aspx.cs"><DependentUpon>Default.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Admin\Ai\Default.aspx.designer.cs"><DependentUpon>Default.aspx</DependentUpon></Compile>
+    <Compile Include="Admin\Ai\Connection.aspx.cs"><DependentUpon>Connection.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Admin\Ai\Connection.aspx.designer.cs"><DependentUpon>Connection.aspx</DependentUpon></Compile>
+    <Compile Include="Admin\Ai\Profile.aspx.cs"><DependentUpon>Profile.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Admin\Ai\Profile.aspx.designer.cs"><DependentUpon>Profile.aspx</DependentUpon></Compile>
+    <Compile Include="Admin\Ai\Logs.aspx.cs"><DependentUpon>Logs.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="Admin\Ai\Logs.aspx.designer.cs"><DependentUpon>Logs.aspx</DependentUpon></Compile>
     <Compile Include="Library\DocumentForm.ascx.cs"><DependentUpon>DocumentForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Library\DocumentForm.ascx.designer.cs"><DependentUpon>DocumentForm.ascx</DependentUpon></Compile>
     <Compile Include="Library\VersionForm.ascx.cs"><DependentUpon>VersionForm.ascx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>

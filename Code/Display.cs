@@ -34,6 +34,15 @@ namespace Regtech.Code
                 case "Jpeg": return "JPEG image";
                 case "ScanFailed": return "Scan failed";
                 case "NotScanned": return "Not scanned";
+                case "OpenAiCompatible": return "OpenAI-compatible";
+                case "CustomHttps": return "Custom LLM (HTTPS)";
+                case "ApiKey": return "API key (Gemini)";
+                case "ApiKeyHeader": return "API key in a named header";
+                case "Bearer": return "Bearer token";
+                case "SyntheticTest": return "Synthetic test data";
+                case "HealthCheck": return "Health check";
+                case "NotConfigured": return "Not configured";
+                case "TimedOut": return "Timed out";
                 default: return WordBoundary.Replace(text, " ");
             }
         }
@@ -44,6 +53,30 @@ namespace Regtech.Code
             var roles = (OrganisationRole)value;
             return string.Join(", ", ((OrganisationRole[])Enum.GetValues(typeof(OrganisationRole)))
                 .Where(r => r != OrganisationRole.None && (roles & r) != 0).Select(r => Name(r)));
+        }
+
+        /// <summary>Display names of the set flags of a [Flags] enum value, comma-separated ("None" when empty).</summary>
+        public static string Flags(object value)
+        {
+            if (value == null) return string.Empty;
+            var parts = value.ToString().Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(p => p != "None").Select(Name).ToArray();
+            return parts.Length == 0 ? "None" : string.Join(", ", parts);
+        }
+
+        /// <summary>Bootstrap badge class for an AI connection state or execution status.</summary>
+        public static string AiCss(object value)
+        {
+            switch (value == null ? "" : value.ToString())
+            {
+                case "Healthy":
+                case "Succeeded": return "badge text-bg-success";
+                case "Unhealthy":
+                case "Failed":
+                case "TimedOut": return "badge text-bg-danger";
+                case "Refused":
+                case "NotConfigured": return "badge text-bg-warning";
+                default: return "badge text-bg-secondary";
+            }
         }
 
         /// <summary>Comma-separated display names, or the given text when empty.</summary>

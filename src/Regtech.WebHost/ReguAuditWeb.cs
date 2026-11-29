@@ -5,6 +5,7 @@ using System.Web;
 using Microsoft.AspNet.Identity;
 using Microsoft.Owin.Security;
 using Regtech.Application;
+using Regtech.Application.Ai;
 using Regtech.Application.Common;
 using Regtech.Application.Evidence;
 
@@ -26,7 +27,7 @@ namespace Regtech.WebHost
 
         /// <summary>A per-request application instance bound to the signed-in user. Dispose it at the end of the request.</summary>
         public static ReguAuditApplication CreateApplication(HttpContext context) =>
-            new ReguAuditApplication(ConnectionString, new HttpUserContext(context), LibraryStorePath(context), Evidence);
+            new ReguAuditApplication(ConnectionString, new HttpUserContext(context), LibraryStorePath(context), Evidence, Ai);
 
         private static readonly Lazy<EvidenceSettings> EvidenceSettingsValue = new Lazy<EvidenceSettings>(ReadEvidenceSettings);
 
@@ -54,6 +55,29 @@ namespace Regtech.WebHost
             catch (InvalidOperationException ex)
             {
                 throw new ConfigurationErrorsException(ex.Message + " (ReguAudit.EvidenceStorePath)");
+            }
+            return settings;
+        }
+
+        private static readonly Lazy<AiSettings> AiSettingsValue = new Lazy<AiSettings>(ReadAiSettings);
+
+        /// <summary>AI gateway settings from appSettings (ReguAudit.SecretStorePath); validated once per application start.</summary>
+        public static AiSettings Ai => AiSettingsValue.Value;
+
+        private static AiSettings ReadAiSettings()
+        {
+            var path = ConfigurationManager.AppSettings["ReguAudit.SecretStorePath"];
+            var settings = new AiSettings
+            {
+                SecretStorePath = string.IsNullOrWhiteSpace(path) ? AiSettings.DefaultSecretStorePath : Environment.ExpandEnvironmentVariables(path.Trim())
+            };
+            try
+            {
+                AiSettings.EnsureOutsideWebRoot(settings.SecretStorePath, System.Web.Hosting.HostingEnvironment.ApplicationPhysicalPath);
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new ConfigurationErrorsException(ex.Message + " (ReguAudit.SecretStorePath)");
             }
             return settings;
         }

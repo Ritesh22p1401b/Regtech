@@ -17,6 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Regtech.Domain\Regtech.Domain.csproj" />
     <ProjectReference Include="..\Regtech.Infrastructure\Regtech.Infrastructure.csproj" />
+    <ProjectReference Include="..\Regtech.AI\Regtech.AI.csproj" />
   </ItemGroup>
 
 </Project>

@@ -47,7 +47,17 @@ namespace Regtech.Tests.Scenarios
         /// <summary>An application whose evidence uses the test store and, optionally, a substitute malware scanner or settings.</summary>
         public static ReguAuditApplication As(string userId, Regtech.Infrastructure.Evidence.IMalwareScanner scanner, Regtech.Application.Evidence.EvidenceSettings evidence = null) =>
             new ReguAuditApplication(ConnectionString, new FixedUserContext(userId), FastHasher, LibraryStorePath,
-                evidence ?? new Regtech.Application.Evidence.EvidenceSettings { StorePath = EvidenceStorePath }, scanner);
+                evidence ?? new Regtech.Application.Evidence.EvidenceSettings { StorePath = EvidenceStorePath }, scanner,
+                new Regtech.Application.Ai.AiSettings { SecretStorePath = SecretStorePath });
+
+        /// <summary>An application whose AI providers are reached only through <paramref name="handler"/> (no real network).</summary>
+        public static ReguAuditApplication AsAi(string userId, System.Net.Http.HttpMessageHandler handler, Regtech.Infrastructure.Secrets.ISecretStore secrets) =>
+            new ReguAuditApplication(ConnectionString, new FixedUserContext(userId), FastHasher, LibraryStorePath,
+                new Regtech.Application.Evidence.EvidenceSettings { StorePath = EvidenceStorePath }, null,
+                new Regtech.Application.Ai.AiSettings { SecretStorePath = SecretStorePath }, secrets, handler);
+
+        /// <summary>DPAPI secrets written by tests go to a temp folder, never the real store.</summary>
+        public static readonly string SecretStorePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ReguAuditTests", "secrets");
 
         /// <summary>Evidence files written by tests go to a temp folder outside the repository.</summary>
         public static readonly string EvidenceStorePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ReguAuditTests", "evidence");

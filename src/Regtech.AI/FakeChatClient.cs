@@ -35,10 +35,18 @@ namespace Regtech.AI
             cancellationToken.ThrowIfCancellationRequested();
 
             var history = messages.ToList();
-            var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, _responder(history)))
+            var text = _responder(history);
+            if (options?.ResponseFormat is ChatResponseFormatJson)
+            {
+                // Structured-output mode: a fixed JSON shape, so callers can exercise JSON handling offline.
+                text = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object> { ["fake"] = true, ["echo"] = text });
+            }
+            var inputChars = history.Sum(m => (m.Text ?? string.Empty).Length);
+            var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, text))
             {
                 ModelId = DefaultModelId,
-                FinishReason = ChatFinishReason.Stop
+                FinishReason = ChatFinishReason.Stop,
+                Usage = new UsageDetails { InputTokenCount = (inputChars + 2) / 3, OutputTokenCount = (text.Length + 2) / 3 }
             };
             return Task.FromResult(response);
         }

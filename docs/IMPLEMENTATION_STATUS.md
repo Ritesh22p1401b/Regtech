@@ -6,7 +6,29 @@
 | 1: Safe Web Forms foundation | **Approved** | 2026-11-28 |
 | 2: Organisations, engagements, identity | **Approved** | 2026-11-28 |
 | 3: Regulatory library | **Approved** | 2026-11-29 |
-| 4: Evidence workspace | **Complete, awaiting approval** | 2026-11-29 |
+| 4: Evidence workspace | **Approved** | 2026-11-29 |
+| 5: AI provider gateway | **Complete, awaiting approval** | 2026-11-29 |
+
+## Phase 5: Provider-neutral AI gateway
+
+Details, schema changes, reversal and verified results are in `PHASE5_REPORT.md`. The compatibility check, design and decisions G1–G16 are in `PHASE5_DESIGN.md`. The custom-model wire contract is in `CUSTOM_LLM_CONTRACT.md`.
+
+**Verified on 2026-11-29:**
+- Compatibility: Google.GenAI 2.2.0 and Microsoft.Extensions.AI 11.0.1 run in process on net472 (ADR-0002 Option A). No separate AI service was needed, and there were no new binding-redirect suggestions.
+- MSBuild: 0 errors, 0 warnings.
+- `dotnet test`: **284 passed, 0 failed** (91 new).
+- Migration `Phase5_AiGateway` previewed (only `ai` CREATE/ALTER statements), then applied to `ReguAudit`. Reversibility is tested on a temporary database.
+- IIS Express end to end: 36/36 checks on the third run. Earlier runs found a real bug (async pages returned 500 instead of 404 on access denial, now fixed) plus script errors; all are listed in the report.
+- Dev audit hash chain intact (413 events).
+- Three mutation checks were caught.
+
+**Integrations:**
+- **No live provider has been contacted.** No Gemini key is configured (D6), Ollama is not installed (D7), and no custom endpoint exists (D8).
+- Gemini requests are verified against a mock of the SDK's HTTP traffic only. The SDK is confirmed to load and run inside IIS, against a loopback endpoint.
+- The custom LLM adapter shows **Not configured** until an endpoint and credential are supplied.
+- Secrets are held as DPAPI files under `%LOCALAPPDATA%\ReguAudit\secrets`, or in `REGUAUDIT_SECRET_<REF>` environment variables. The database holds only the reference name.
+
+**Next (needs approval):** Phase 6.
 
 ## Phase 4: Audit document and evidence workspace
 
@@ -30,7 +52,7 @@ Details, schema changes, reversal and verified results are in `PHASE4_REPORT.md`
 - Local file store under `%LOCALAPPDATA%\ReguAudit\evidence`, outside the web root, behind `IEvidenceStore` (Azure Blob can be added later).
 - No AI calls; Gemini is still not configured.
 
-**Next (needs approval):** Phase 5, the provider-neutral AI gateway (Gemini and a future custom LLM).
+Phase 4 was approved on 2026-11-29.
 
 ## Phase 3: Versioned regulatory library
 

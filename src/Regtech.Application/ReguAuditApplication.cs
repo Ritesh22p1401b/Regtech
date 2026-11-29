@@ -1,5 +1,7 @@
 ﻿using System;
+using Regtech.AI.Providers;
 using Regtech.Application.Account;
+using Regtech.Application.Ai;
 using Regtech.Application.Common;
 using Regtech.Application.Engagements;
 using Regtech.Application.Evidence;
@@ -10,6 +12,7 @@ using Regtech.Infrastructure.Documents;
 using Regtech.Infrastructure.Evidence;
 using Regtech.Infrastructure.Identity;
 using Regtech.Infrastructure.Persistence;
+using Regtech.Infrastructure.Secrets;
 
 namespace Regtech.Application
 {
@@ -37,12 +40,18 @@ namespace Regtech.Application
         {
         }
 
+        public ReguAuditApplication(string connectionString, IUserContext user, string libraryStorePath, EvidenceSettings evidence, AiSettings ai)
+            : this(connectionString, user, passwordHasher: null, libraryStorePath: libraryStorePath, evidence: evidence, ai: ai)
+        {
+        }
+
         /// <summary>
-        /// Allows tests to supply a faster password hasher and a substitute malware scanner
-        /// (internal: keeps Identity and Infrastructure types off the public API).
+        /// Allows tests to supply a faster password hasher, a substitute malware scanner, a secret store and a mock
+        /// HTTP handler for AI providers (internal: keeps Identity, Infrastructure and HTTP types off the public API).
         /// </summary>
         internal ReguAuditApplication(string connectionString, IUserContext user, Microsoft.AspNet.Identity.IPasswordHasher passwordHasher,
-            string libraryStorePath, EvidenceSettings evidence = null, IMalwareScanner scanner = null)
+            string libraryStorePath, EvidenceSettings evidence = null, IMalwareScanner scanner = null,
+            AiSettings ai = null, ISecretStore secrets = null, System.Net.Http.HttpMessageHandler aiHandler = null)
         {
             if (string.IsNullOrWhiteSpace(connectionString)) throw new ArgumentException("A connection string is required.", nameof(connectionString));
 
@@ -60,7 +69,13 @@ namespace Regtech.Application
             evidence = evidence ?? new EvidenceSettings();
             var evidenceStore = new LocalFileEvidenceStore(string.IsNullOrWhiteSpace(evidence.StorePath) ? EvidenceSettings.DefaultStorePath : evidence.StorePath);
             Evidence = new EvidenceService(_db, access, evidenceStore, scanner ?? CreateScanner(evidence), evidence);
+
+            secrets = secrets ?? new EnvironmentOverrideSecretStore(new DpapiFileSecretStore(
+                string.IsNullOrWhiteSpace(ai?.SecretStorePath) ? AiSettings.DefaultSecretStorePath : ai.SecretStorePath));
+            Ai = new AiGatewayService(_db, access, secrets, new AiProviderRegistry(aiHandler));
         }
+
+        public AiGatewayService Ai { get; }
 
         public PlatformService Platform { get; }
         public OrganisationService Organisations { get; }

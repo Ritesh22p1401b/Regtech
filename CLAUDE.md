@@ -63,4 +63,13 @@ MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Cur
   - `Overdue` is derived, never stored. Nobody reviews a file they uploaded.
   - Tests use `TestWorld.As(user, new FakeScanner())`. Don't run EICAR against the real Defender scanner.
   - Don't name a page class after a `Page` member (for example `Request`); the request page class is `EvidenceRequestPage`.
+- **AI gateway** (`App.Ai`, schema `ai`): providers and profiles are platform-wide and administered only by platform administrators.
+  - Adapters live in `src/Regtech.AI/Providers` behind `IAiProviderAdapter`. Pages never see SDK types.
+  - Credentials go only through `ISecretStore`: DPAPI files outside the site, overridden by `REGUAUDIT_SECRET_<REF>`. The database holds the reference name only. Never put a credential in SQL, logs, audit details or page output.
+  - Every call goes through the gate in `AiGatewayService`: one data classification that the profile allows, enabled capabilities, the token estimate and the timeout. Each call writes an `ai.ExecutionLogs` row holding hashes and counts, never prompt or reply text.
+  - `CompleteAsync` and `EmbedAsync` are `internal`, for later-phase services. Pass an engagement id so engagement access is checked.
+  - Never report a provider as Healthy, or a call as successful, without a real response.
+  - Tests use `TestWorld.AsAi(user, new MockProvider(...), new MemorySecretStore())`. They never contact a real provider.
+  - Async pages (`Async="true"`) use `RegisterAsyncTask` and `ExecuteAsync`. `ReguAuditPage.Render` skips rendering after a denial, because async pages otherwise throw on render.
+- **Shell gotchas**: awk `-v` and sed mangle Windows backslash paths in content (`Regtech.csproj`!), so use the Edit tool for csproj changes. An awk `NR==FNR` guard with an empty first file swallows the whole input.
 - **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

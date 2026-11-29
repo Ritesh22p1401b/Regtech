@@ -40,6 +40,8 @@ namespace Regtech.Code
                 {
                     case "saved": return "Changes saved.";
                     case "created": return "Created.";
+                    case "checked": return "Health check finished; see the result below.";
+                    case "secret": return "Credential updated. The value is not shown again.";
                     case "signedout": return "You have signed out.";
                     case "password": return "Password changed. Sign in again with your new password.";
                     case "setup": return "Platform administrator created. Sign in to continue.";
@@ -108,11 +110,24 @@ namespace Regtech.Code
                 Response.ContentType = "text/html";
                 Response.Write("<!DOCTYPE html><html><head><title>Not found</title></head><body><h1>Not found</h1><p>" +
                     HttpUtility.HtmlEncode(AccessDeniedException.GenericMessage) + "</p><p><a href=\"/\">Home</a></p></body></html>");
+                _denied = true;
                 Context.ApplicationInstance.CompleteRequest();
                 return;
             }
             AppLog.Error(root, "Unhandled error on {Path}", Request.Path);
             base.OnError(e);
+        }
+
+        /// <summary>
+        /// Async pages (Async="true") continue to the render phase after <see cref="OnError"/> clears an access denial;
+        /// the not-found response has already been written, so the page must not render.
+        /// </summary>
+        private bool _denied;
+
+        protected override void Render(System.Web.UI.HtmlTextWriter writer)
+        {
+            if (_denied) return;
+            base.Render(writer);
         }
 
         protected override void OnUnload(EventArgs e)
@@ -130,6 +145,25 @@ namespace Regtech.Code
             try
             {
                 command();
+                return true;
+            }
+            catch (ValidationFailedException ex)
+            {
+                foreach (var message in ex.Errors) AddError(message);
+            }
+            catch (ConcurrencyConflictException ex)
+            {
+                AddError(ex.Message);
+            }
+            return false;
+        }
+
+        /// <summary>Async form of <see cref="Execute"/>, for use inside <c>RegisterAsyncTask</c> on pages marked Async="true".</summary>
+        protected async System.Threading.Tasks.Task<bool> ExecuteAsync(Func<System.Threading.Tasks.Task> command)
+        {
+            try
+            {
+                await command();
                 return true;
             }
             catch (ValidationFailedException ex)

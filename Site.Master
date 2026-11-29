@@ -53,6 +53,7 @@
                         <% if (Nav.PlatformAdministrator) { %>
                         <li class="nav-item"><a class="nav-link" href="/Admin/Organisations">Platform administration</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Admin/LibraryRoles">Library roles</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Admin/Ai/">AI providers</a></li>
                         <% } %>
                         <% } %>
                         <li class="nav-item"><a class="nav-link" runat="server" href="~/About">About</a></li>

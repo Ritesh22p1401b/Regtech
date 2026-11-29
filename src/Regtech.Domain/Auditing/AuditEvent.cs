@@ -84,5 +84,15 @@ namespace Regtech.Domain.Auditing
         public const string EvidenceFileReviewed = "EvidenceFileReviewed";
         public const string EvidenceFileDownloaded = "EvidenceFileDownloaded";
         public const string EvidenceIntegrityFailure = "EvidenceIntegrityFailure";
+
+        // AI provider gateway (Phase 5). Details hold identifiers and settings, never secret values or prompts.
+        public const string AiConnectionCreated = "AiConnectionCreated";
+        public const string AiConnectionUpdated = "AiConnectionUpdated";
+        public const string AiSecretSet = "AiSecretSet";
+        public const string AiSecretCleared = "AiSecretCleared";
+        public const string AiConnectionHealthChecked = "AiConnectionHealthChecked";
+        public const string AiProfileCreated = "AiProfileCreated";
+        public const string AiProfileUpdated = "AiProfileUpdated";
+        public const string AiProfileTested = "AiProfileTested";
     }
 }

@@ -17,7 +17,7 @@
             <a href="/">My organisations</a>
             | <a href="/Library/">Regulatory library</a>
             | <a href="/Evidence/Mine">My evidence requests</a>
-            <% if (Nav.PlatformAdministrator) { %> | <a href="/Admin/Organisations">Platform administration</a> | <a href="/Admin/LibraryRoles">Library roles</a><% } %>
+            <% if (Nav.PlatformAdministrator) { %> | <a href="/Admin/Organisations">Platform administration</a> | <a href="/Admin/LibraryRoles">Library roles</a> | <a href="/Admin/Ai/">AI providers</a><% } %>
             | <a href="/Account/ChangePassword">Change password</a>
             | <a href="/Account/Logout">Sign out</a> (<%: Nav.DisplayName %>)
             <% } else { %>

@@ -2,6 +2,7 @@
 using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
 using Microsoft.AspNet.Identity.EntityFramework;
+using Regtech.Domain.Ai;
 using Regtech.Domain.Auditing;
 using Regtech.Domain.Engagements;
 using Regtech.Domain.Entities;
@@ -58,6 +59,9 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<ChecklistTemplateItem> ChecklistTemplateItems { get; set; }
         public DbSet<EvidenceRequest> EvidenceRequests { get; set; }
         public DbSet<EvidenceFile> EvidenceFiles { get; set; }
+        public DbSet<AiProviderConnection> AiProviderConnections { get; set; }
+        public DbSet<AiModelProfile> AiModelProfiles { get; set; }
+        public DbSet<AiExecutionLog> AiExecutionLogs { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -75,6 +79,7 @@ namespace Regtech.Infrastructure.Persistence
             MapAudit(modelBuilder);
             MapRegulatory(modelBuilder);
             MapEvidence(modelBuilder);
+            MapAi(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -260,6 +265,45 @@ namespace Regtech.Infrastructure.Persistence
             file.HasIndex(f => new { f.DocumentKey, f.Version }).IsUnique();
             file.HasIndex(f => new { f.EngagementId, f.Sha256 });
             file.HasIndex(f => f.RequestId);
+        }
+
+        private static void MapAi(DbModelBuilder mb)
+        {
+            var conn = mb.Entity<AiProviderConnection>().ToTable("ProviderConnections", "ai");
+            conn.Property(c => c.Name).HasMaxLength(AiProviderConnection.NameMaxLength).IsRequired();
+            conn.Property(c => c.Endpoint).HasMaxLength(AiProviderConnection.EndpointMaxLength);
+            conn.Property(c => c.ApiKeyHeaderName).HasMaxLength(AiProviderConnection.HeaderNameMaxLength);
+            conn.Property(c => c.SecretReference).HasMaxLength(AiProviderConnection.SecretReferenceMaxLength).IsRequired();
+            conn.Property(c => c.SecretSetByUserId).HasMaxLength(128);
+            conn.Property(c => c.LastHealthDetail).HasMaxLength(AiProviderConnection.DetailMaxLength);
+            conn.Property(c => c.CreatedByUserId).HasMaxLength(128).IsRequired();
+            conn.Property(c => c.UpdatedByUserId).HasMaxLength(128);
+            conn.Property(c => c.RowVersion).IsRowVersion();
+            conn.HasIndex(c => c.Name).IsUnique();
+            conn.HasIndex(c => c.SecretReference).IsUnique();
+
+            var profile = mb.Entity<AiModelProfile>().ToTable("ModelProfiles", "ai");
+            profile.Property(p => p.Name).HasMaxLength(AiModelProfile.NameMaxLength).IsRequired();
+            profile.Property(p => p.ModelId).HasMaxLength(AiModelProfile.ModelIdMaxLength).IsRequired();
+            profile.Property(p => p.Temperature).HasPrecision(3, 2);
+            profile.Property(p => p.CreatedByUserId).HasMaxLength(128).IsRequired();
+            profile.Property(p => p.UpdatedByUserId).HasMaxLength(128);
+            profile.Property(p => p.RowVersion).IsRowVersion();
+            profile.HasIndex(p => p.Name).IsUnique();
+            profile.HasIndex(p => p.ConnectionId);
+            // At most one default per purpose: filtered unique index, created in the migration (EF6 cannot express filters).
+
+            var log = mb.Entity<AiExecutionLog>().ToTable("ExecutionLogs", "ai");
+            log.Property(l => l.UserId).HasMaxLength(128);
+            log.Property(l => l.ModelId).HasMaxLength(AiModelProfile.ModelIdMaxLength);
+            log.Property(l => l.Purpose).HasMaxLength(AiExecutionLog.PurposeMaxLength).IsRequired();
+            log.Property(l => l.FinishReason).HasMaxLength(AiExecutionLog.FinishReasonMaxLength);
+            log.Property(l => l.RequestSha256).HasMaxLength(64).IsFixedLength();
+            log.Property(l => l.ResponseSha256).HasMaxLength(64).IsFixedLength();
+            log.Property(l => l.ErrorCategory).HasMaxLength(AiExecutionLog.ErrorCategoryMaxLength);
+            log.Property(l => l.ErrorMessage).HasMaxLength(AiExecutionLog.ErrorMessageMaxLength);
+            log.HasIndex(l => l.StartedUtc);
+            log.HasIndex(l => new { l.ConnectionId, l.StartedUtc });
         }
 
         private static void MapAudit(DbModelBuilder mb)
