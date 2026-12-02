@@ -13,6 +13,23 @@
 | 8: Banking audit procedures and workpapers | **Approved** | 2026-12-02 |
 | 9: Transaction imports, audit analytics and sampling | **Approved** | 2026-12-02 |
 | 10: Audit findings, remediation and report generation | **Approved** | 2026-12-02 |
+| 11: Synthetic test data and validation | **Approved** | 2026-12-02 |
+
+## Phase 11: Synthetic test data and validation
+
+Details, schema changes and verified results are in `PHASE11_REPORT.md`. The design and decisions V1–V5 are in `PHASE11_DESIGN.md`. The actual-versus-expected scorecard is `PHASE11_SCORECARD.md`.
+
+**Done (verified 2026-12-02):**
+- Watermarked synthetic pack with a hand-written ground-truth manifest (P1–P10, 11 clean controls, counts, totals, hashes); `ValidationRunTests` runs the complete flow and writes the scorecard.
+- Rules `LOAN-SANCTION-EVIDENCE`, `LOAN-SANCTION-AUTHORITY`, `KYC-FIELDS`; datasets `LoanSanctions`, `CustomerKyc` (`datasets-2`); finding citations must apply to the engagement (stale clauses refused).
+- MSBuild: 0 errors, 0 warnings. `aspnet_compiler` precompiles every page.
+- `dotnet test`: **593 passed, 0 failed**. Scorecard: precision 1.00, recall 1.00, 16/16 locations, 10/10 populations.
+- Migration `Phase11_Validation` applied to `ReguAudit`. Mutation checks: 3/3 caught.
+- IIS Express end to end: **198/198** checks. Audit hash chains intact: `ReguAudit_E2E` 197 events, dev `ReguAudit` 672 events.
+
+**For approval:** see section 4 of `PHASE11_REPORT.md`: no real-model accuracy figures, field extraction in the harness only, no performance evaluation.
+
+Phase 11 was approved on 2026-12-02.
 
 ## Phase 10: Audit findings, remediation and report generation
 

@@ -1,0 +1,22 @@
+SYNTHETIC TEST DATA — NOT FOR OFFICIAL USE
+customer_id,name,date_of_birth,address,id_document_type,id_document_ref,risk_category,kyc_updated_on,branch
+SYNC0001,Synthetic Customer 01,1980-06-01,1 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0001,Low,2025-01-22,SYN-BR01
+SYNC0002,Synthetic Customer 02,1980-11-01,2 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0002,Low,2025-01-29,SYN-BR02
+SYNC0003,Synthetic Customer 03,1981-04-01,3 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0003,Medium,2025-02-05,SYN-BR03
+SYNC0004,Synthetic Customer 04,1981-09-01,4 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0004,Low,2025-02-12,SYN-BR04
+SYNC0005,Synthetic Customer 05,1982-02-01,5 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0005,Low,2025-02-19,SYN-BR01
+SYNC0006,Synthetic Customer 06,1982-07-01,6 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0006,Medium,2025-02-26,SYN-BR02
+SYNC0007,Synthetic Customer 07,1982-12-01,7 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,,Low,2025-03-05,SYN-BR03
+SYNC0008,Synthetic Customer 08,1983-05-01,8 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0008,Low,2025-03-12,SYN-BR04
+SYNC0009,Synthetic Customer 09,1983-10-01,9 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0009,Medium,2025-03-19,SYN-BR01
+SYNC0010,Synthetic Customer 10,1984-03-01,10 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0010,Low,2025-03-26,SYN-BR02
+SYNC0011,Synthetic Customer 11,1984-08-01,11 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0011,Low,,SYN-BR03
+SYNC0012,Synthetic Customer 12,1985-01-01,12 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0012,Medium,2025-04-09,SYN-BR04
+SYNC0013,Synthetic Customer 13,1985-06-01,13 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0013,Low,2025-04-16,SYN-BR01
+SYNC0014,Synthetic Customer 14,1985-11-01,14 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0014,Low,2025-04-23,SYN-BR02
+SYNC0015,Synthetic Customer 15,1986-04-01,,SYN-DOC,SYN-ID-0015,Medium,2025-04-30,SYN-BR03
+SYNC0016,Synthetic Customer 16,1986-09-01,16 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0016,Low,2025-05-07,SYN-BR04
+SYNC0017,Synthetic Customer 17,1987-02-01,17 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0017,Low,2025-05-14,SYN-BR01
+SYNC0018,Synthetic Customer 18,1987-07-01,18 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0018,Medium,2025-05-21,SYN-BR02
+SYNC0019,Synthetic Customer 19,1987-12-01,19 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0019,Low,2025-05-28,SYN-BR03
+SYNC0020,Synthetic Customer 20,1988-05-01,20 Test Lane Synthetic Town (FICTIONAL),SYN-DOC,SYN-ID-0020,Low,2025-06-04,SYN-BR04

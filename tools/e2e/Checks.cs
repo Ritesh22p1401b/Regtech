@@ -253,6 +253,7 @@ static partial class Checks
 
         Phase9(s, auditor, lead, reviewer, client, outsider);
         Phase10(s, auditor, lead, reviewer, partner, client, outsider);
+        Phase11(s, auditor, lead, client, outsider);
 
         // ------------------------------------------------ health
         anon.Get("/Health.ashx");

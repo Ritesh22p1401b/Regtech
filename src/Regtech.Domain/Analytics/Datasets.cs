@@ -11,7 +11,8 @@ namespace Regtech.Domain.Analytics
     public enum DatasetType
     {
         JournalLines = 1, TrialBalance = 2, PurchaseInvoices = 3, SalesInvoices = 4, PurchaseOrders = 5, GoodsReceipts = 6,
-        BankStatement = 7, CashBook = 8, AccountTransactions = 9, LoanAccounts = 10, LoanRepayments = 11, FixedAssetRegister = 12
+        BankStatement = 7, CashBook = 8, AccountTransactions = 9, LoanAccounts = 10, LoanRepayments = 11, FixedAssetRegister = 12,
+        LoanSanctions = 13, CustomerKyc = 14
     }
 
     public enum FieldType { Text = 1, Decimal = 2, Date = 3, DateTime = 4, Integer = 5 }
@@ -60,7 +61,7 @@ namespace Regtech.Domain.Analytics
     /// </summary>
     public static class DatasetCatalogue
     {
-        public const string Version = "datasets-1";
+        public const string Version = "datasets-2";
         public const int MaxRows = 50000;
         public const int MaxColumns = 60;
         public const int MaxCellLength = 400;
@@ -172,6 +173,25 @@ namespace Regtech.Domain.Analytics
                 M("accumulatedDepreciation", "Accumulated depreciation", false, "acc dep", "depreciation"),
                 M("netBookValue", "Net book value", true, "nbv", "wdv", "net block", "written down value"),
                 T("location", "Location", false, "branch", "site")),
+            new DatasetDefinition(DatasetType.LoanSanctions, "Loan sanctions", "Loan sanction register: amount, date and the sanctioning authority.",
+                new[] { "account" }, new[] { "sanctionedAmount" },
+                T("account", "Account", true, "loan account", "account no", "loan no"),
+                T("customerId", "Customer id", false, "customer", "cif", "customer no"),
+                M("sanctionedAmount", "Sanctioned amount", true, "sanction amount", "limit", "amount"),
+                D("sanctionedOn", "Sanctioned on", false, "sanction date", "date"),
+                T("sanctionedBy", "Sanctioning authority", true, "authority", "sanction authority", "sanctioned by"),
+                T("branch", "Branch", false, "branch code", "sol")),
+            new DatasetDefinition(DatasetType.CustomerKyc, "Customer KYC", "Customer master with KYC fields (presence is checked, values are not judged).",
+                new[] { "customerId" }, new string[0],
+                T("customerId", "Customer id", true, "customer", "cif", "customer no"),
+                T("name", "Name", false, "customer name"),
+                D("dateOfBirth", "Date of birth / incorporation", false, "dob", "date of birth"),
+                T("address", "Address", false, "address line"),
+                T("idDocumentType", "Identity document type", false, "id type", "ovd type", "document type"),
+                T("idDocumentRef", "Identity document reference", false, "id ref", "ovd ref", "document ref", "id number"),
+                T("riskCategory", "Risk category", false, "risk", "kyc risk"),
+                D("kycUpdatedOn", "KYC last updated", false, "kyc date", "kyc updated", "last kyc"),
+                T("branch", "Branch", false, "branch code", "sol")),
         };
 
         public static DatasetDefinition Get(DatasetType type) => All.First(d => d.Type == type);
@@ -344,6 +364,8 @@ namespace Regtech.Domain.Analytics
                 case DatasetType.LoanAccounts:
                     if (values.TryGetValue("emiAmount", out var e) && FieldParser.Decimal(e) <= 0) return "The EMI amount must be more than zero.";
                     return values.TryGetValue("reportedDpd", out var p) && FieldParser.Integer(p) < 0 ? "Days past due must not be negative." : null;
+                case DatasetType.LoanSanctions:
+                    return values.TryGetValue("sanctionedAmount", out var s) && FieldParser.Decimal(s) <= 0 ? "The sanctioned amount must be more than zero." : null;
                 default:
                     return null;
             }

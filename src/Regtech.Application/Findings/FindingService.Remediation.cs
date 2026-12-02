@@ -29,7 +29,7 @@ namespace Regtech.Application.Findings
             var responses = Db.FindingResponses.AsNoTracking().Where(r => r.FindingId == f.Id).OrderBy(r => r.RecordedUtc).ToList();
             var actions = Db.RemediationActions.AsNoTracking().Where(x => x.FindingId == f.Id).OrderBy(x => x.Sequence).ToList();
             var clauseIds = Db.FindingClauses.AsNoTracking().Where(c => c.FindingId == f.Id).Select(c => c.ClauseId).ToList();
-            var valid = _library.ValidCitations(clauseIds);
+            var valid = _library.ApplicableCitations(f.EngagementId, clauseIds, out var refusedClauses);
             var names = Names(new[] { f.AiConfirmedByUserId, f.PreparedByUserId, f.SubmittedByUserId, f.ApprovedByUserId, f.IssuedByUserId, f.ResponderUserId, f.ClosedByUserId }
                 .Concat(notes.SelectMany(n => new[] { n.RaisedByUserId, n.RespondedByUserId, n.ClearedByUserId }))
                 .Concat(responses.Select(r => r.RecordedByUserId))
@@ -88,7 +88,7 @@ namespace Regtech.Application.Findings
                 ClosureNote = f.ClosureNote,
                 WithdrawnReason = team ? f.WithdrawnReason : null,
                 Links = team ? LinkViews(f.Id) : new List<FindingLinkView>(),
-                Clauses = clauseIds.Select(c => new FindingClauseView { ClauseId = c, Valid = valid.ContainsKey(c), Citation = valid.TryGetValue(c, out var cite) ? cite : "(no longer a verified clause of a published version)" }).ToList(),
+                Clauses = clauseIds.Select(c => new FindingClauseView { ClauseId = c, Valid = valid.ContainsKey(c), Citation = valid.TryGetValue(c, out var cite) ? cite : "(not valid for this engagement: " + refusedClauses[c] + ")" }).ToList(),
                 Notes = notes.Select(n => new FindingNoteView
                 {
                     Id = n.Id, Text = n.Text, Status = n.Status, RaisedBy = Name(names, n.RaisedByUserId), RaisedUtc = n.RaisedUtc,

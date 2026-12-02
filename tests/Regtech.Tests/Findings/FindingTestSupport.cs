@@ -61,7 +61,7 @@ namespace Regtech.Tests.Findings
             }
         }
 
-        public static Guid PublishedClause(string paragraph)
+        public static Guid PublishedClause(string paragraph, DateTime? effectiveFrom = null, DateTime? effectiveTo = null, EntityCategory category = EntityCategory.CommercialBank)
         {
             var librarian = TestWorld.NewUser("Finding Librarian", false, Regtech.Infrastructure.Identity.PlatformRoles.RegulatoryLibrarian);
             var reviewer = TestWorld.NewUser("Finding Reg Reviewer", false, Regtech.Infrastructure.Identity.PlatformRoles.RegulatoryReviewer);
@@ -76,9 +76,9 @@ namespace Regtech.Tests.Findings
                 });
                 version = app.Library.CreateVersion(doc, new VersionRequest
                 {
-                    VersionLabel = "Synthetic", EffectiveFrom = new DateTime(2026, 1, 1), SourceUrl = "https://example.test/synthetic/" + Guid.NewGuid().ToString("N")
+                    VersionLabel = "Synthetic", EffectiveFrom = effectiveFrom ?? new DateTime(2026, 1, 1), EffectiveTo = effectiveTo, SourceUrl = "https://example.test/synthetic/" + Guid.NewGuid().ToString("N")
                 });
-                app.Library.SetVersionScope(version, new[] { EntityCategory.CommercialBank });
+                app.Library.SetVersionScope(version, new[] { category });
                 app.Library.UploadSourceFile(version, "synthetic.txt", Encoding.UTF8.GetBytes(text));
                 app.Library.SegmentClauses(version);
             }

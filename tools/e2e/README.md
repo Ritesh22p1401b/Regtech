@@ -36,4 +36,5 @@ sqlcmd -S . -Q "ALTER DATABASE ReguAudit_E2E SET SINGLE_USER WITH ROLLBACK IMMED
 - Phase 8 result on 2026-12-02: 80/80.
 - Phase 9 result on 2026-12-02: 122/122 (80 + 42).
 - Phase 10 result on 2026-12-02: 175/175 (122 + 53).
+- Phase 11 result on 2026-12-02: 198/198 (175 + 23). Phase 11 uploads files from `tests/Regtech.Tests/Validation/Pack`.
 - After changing code in `src/`, rebuild the web project with MSBuild before running the checks. `dotnet build` of the tests does not update the site's `bin\`.

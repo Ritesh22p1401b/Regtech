@@ -28,6 +28,7 @@
   <ItemGroup>
     <!-- Synthetic analytics fixtures and their hand-written manifest (Phase 9). Byte-exact: see .gitattributes. -->
     <None Update="Analytics\Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Validation\Pack\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

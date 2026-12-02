@@ -85,7 +85,7 @@ namespace Regtech.Application.Analytics
             }
             foreach (var kv in parameters) input.Parameters[rule.ParameterKey(kv.Key)] = kv.Value;
             string evidenceSha = null;
-            if (rule.Code == "EVIDENCE-GAP")
+            if (rule.Code == "EVIDENCE-GAP" || rule.Code == "LOAN-SANCTION-EVIDENCE")
             {
                 var names = Db.EvidenceFiles.AsNoTracking().Where(f => f.EngagementId == engagementId).ToList().Where(EvidenceRules.IsDownloadable)
                     .Select(f => f.OriginalFileName).Distinct().OrderBy(n => n, StringComparer.Ordinal).ToList();

@@ -128,6 +128,44 @@ namespace Regtech.Application.Library
             };
         }
 
+        /// <summary>
+        /// Citations that are valid for the engagement: a verified clause of a published version whose scope includes the entity's
+        /// category and whose effective dates overlap the engagement period. Every other id is returned in <paramref name="refused"/>
+        /// with the reason (a superseded or not-yet-effective version, another category, or not verified and published).
+        /// The caller has already checked access to the engagement.
+        /// </summary>
+        internal IReadOnlyDictionary<Guid, string> ApplicableCitations(Guid engagementId, IEnumerable<Guid> clauseIds, out IReadOnlyDictionary<Guid, string> refused)
+        {
+            var ids = clauseIds.Distinct().ToList();
+            var valid = ValidCitations(ids);
+            var result = new Dictionary<Guid, string>();
+            var reasons = new Dictionary<Guid, string>();
+            refused = reasons;
+            foreach (var id in ids.Where(i => !valid.ContainsKey(i))) reasons[id] = "not a verified clause of a published version";
+            if (valid.Count == 0) return result;
+            var engagement = Db.Engagements.AsNoTracking().Single(x => x.Id == engagementId);
+            var entityId = engagement.RegulatedEntityId;
+            var category = Db.RegulatedEntities.AsNoTracking().Where(x => x.Id == entityId).Select(x => x.Category).Single();
+            var validIds = valid.Keys.ToList();
+            var versionOf = Db.Clauses.AsNoTracking().Where(c => validIds.Contains(c.Id)).Select(c => new { c.Id, c.VersionId }).ToList().ToDictionary(c => c.Id, c => c.VersionId);
+            var versionIds = versionOf.Values.Distinct().ToList();
+            var versions = Db.DocumentVersions.AsNoTracking().Where(v => versionIds.Contains(v.Id)).ToList().ToDictionary(v => v.Id);
+            var docIds = versions.Values.Select(v => v.DocumentId).Distinct().ToList();
+            var docs = Db.RegulatoryDocuments.AsNoTracking().Where(d => docIds.Contains(d.Id)).ToList().ToDictionary(d => d.Id);
+            var scopes = Db.VersionEntityScopes.AsNoTracking().Where(s => versionIds.Contains(s.VersionId)).ToList().ToLookup(s => s.VersionId, s => s.Category);
+            foreach (var kv in valid)
+            {
+                var version = versions[versionOf[kv.Key]];
+                if (!RegulatoryRules.AppliesToCategory(scopes[version.Id], category))
+                    reasons[kv.Key] = kv.Value + ": the version's scope does not include the entity's category";
+                else if (RegulatoryRules.OverlapWithPeriod(version, docs[version.DocumentId], engagement.PeriodStart, engagement.PeriodEnd) == null)
+                    reasons[kv.Key] = kv.Value + ": the version was not in force during the engagement period (superseded, withdrawn or not yet effective)";
+                else
+                    result[kv.Key] = kv.Value;
+            }
+            return result;
+        }
+
         /// <summary>The citation text of each id that is still a verified clause of a published version (others are omitted).</summary>
         internal IReadOnlyDictionary<Guid, string> ValidCitations(IEnumerable<Guid> clauseIds)
         {

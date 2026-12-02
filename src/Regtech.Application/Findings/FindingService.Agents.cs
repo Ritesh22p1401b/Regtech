@@ -119,7 +119,8 @@ namespace Regtech.Application.Findings
                 .ThrowIfInvalid();
             var engagementId = approval.EngagementId;
             var files = Db.EvidenceFiles.AsNoTracking().Where(x => p.Files.Contains(x.Id) && x.EngagementId == engagementId).ToList().Where(EvidenceRules.IsDownloadable).Select(x => x.Id).ToList();
-            var clauses = _library.ValidCitations(p.Clauses).Keys.ToList();
+            // Stale (superseded), out-of-scope and unverified clauses are dropped, never carried into the draft.
+            var clauses = _library.ApplicableCitations(engagementId, p.Clauses, out _).Keys.ToList();
             var now = DateTime.UtcNow;
             var f = new Finding
             {

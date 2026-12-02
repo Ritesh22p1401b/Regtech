@@ -332,8 +332,8 @@ namespace Regtech.Application.Findings
             var a = Writable(findingId, "CiteClause");
             var f = a.Finding;
             if (!FindingRules.IsEditable(f.Status)) throw new ValidationFailedException("Criteria are changed only while the finding is a draft.");
-            if (!_library.ValidCitations(new[] { clauseId }).ContainsKey(clauseId))
-                throw new ValidationFailedException("Cite a verified clause from a published version of the regulatory library.");
+            if (!_library.ApplicableCitations(f.EngagementId, new[] { clauseId }, out var refused).ContainsKey(clauseId))
+                throw new ValidationFailedException("Cite a verified clause of a published version that applies to this engagement (" + refused[clauseId] + ").");
             if (Db.FindingClauses.Any(c => c.FindingId == f.Id && c.ClauseId == clauseId)) return;
             InTransaction(() =>
             {
@@ -524,9 +524,9 @@ namespace Regtech.Application.Findings
             var problems = Problems(f);
             if (problems.Count > 0) throw new ValidationFailedException("The finding is incomplete: " + string.Join("; ", problems) + ".");
             var cited = Db.FindingClauses.Where(c => c.FindingId == f.Id).Select(c => c.ClauseId).ToList();
-            var valid = _library.ValidCitations(cited);
+            var valid = _library.ApplicableCitations(f.EngagementId, cited, out var refused);
             if (cited.Any(c => !valid.ContainsKey(c)))
-                throw new ValidationFailedException("A cited clause is no longer verified in a published version. Return the finding to replace the citation.");
+                throw new ValidationFailedException("A cited clause is not valid for this engagement (" + string.Join("; ", refused.Values.OrderBy(v => v, StringComparer.Ordinal)) + "). Return the finding to replace the citation.");
             SetRowVersion(Db, f, rowVersion);
             f.Status = FindingStatus.Approved;
             f.ApprovedUtc = DateTime.UtcNow;

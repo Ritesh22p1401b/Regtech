@@ -118,6 +118,7 @@ sealed class Browser
         foreach (var f in fields)
         {
             if (f.Disabled || f.Kind is "submit" or "button" or "image" or "reset" or "file") continue;
+            if (f.Kind == "select" && f.Options.Count == 0) continue;   // browsers submit nothing for an empty select
             if (f.Kind is "checkbox" or "radio")
             {
                 var ticked = f.Checked;

@@ -15,7 +15,7 @@ namespace Regtech.Domain.Analytics
 
     public enum AnalyticsSeverity { Low = 1, Medium = 2, High = 3 }
 
-    public enum ParameterType { Decimal = 1, Integer = 2, Time = 3, Weekdays = 4, DateList = 5, Boolean = 6, Date = 7, Text = 8, Choice = 9 }
+    public enum ParameterType { Decimal = 1, Integer = 2, Time = 3, Weekdays = 4, DateList = 5, Boolean = 6, Date = 7, Text = 8, Choice = 9, LimitMatrix = 10, FieldList = 11 }
 
     // ====================================================================== definitions
 
@@ -82,10 +82,50 @@ namespace Regtech.Domain.Analytics
                     var c = Choices.FirstOrDefault(x => x.Equals(t, StringComparison.OrdinalIgnoreCase));
                     if (c == null) { error = Label + " must be one of: " + string.Join(", ", Choices) + "."; return null; }
                     return c;
+                case ParameterType.LimitMatrix:
+                    var limits = ParseLimitMatrix(t, out var matrixError);
+                    if (limits == null) { error = Label + ": " + matrixError; return null; }
+                    return string.Join("; ", limits.Select(kv => kv.Key + "=" + FieldParser.Canonical(kv.Value)));
+                case ParameterType.FieldList:
+                    var picked = new List<string>();
+                    foreach (var x in t.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        var key = Choices.FirstOrDefault(k => k.Equals(x.Trim(), StringComparison.OrdinalIgnoreCase));
+                        if (key == null) { error = Label + ": '" + x + "' is not a field (use: " + string.Join(", ", Choices) + ")."; return null; }
+                        if (!picked.Contains(key)) picked.Add(key);
+                    }
+                    if (picked.Count == 0) { error = Label + " needs at least one field."; return null; }
+                    return string.Join(",", Choices.Where(picked.Contains));
                 default:
                     if (t.Length > 200) { error = Label + " is too long."; return null; }
                     return t;
             }
+        }
+
+        /// <summary>
+        /// Parses "CODE=amount; CODE=amount" (authority code, then the largest amount it may sanction). Codes are upper-cased
+        /// letters, digits and hyphens; each appears once. Returns the matrix ordered by code, or null with an error.
+        /// </summary>
+        public static SortedDictionary<string, decimal> ParseLimitMatrix(string text, out string error)
+        {
+            error = null;
+            var result = new SortedDictionary<string, decimal>(StringComparer.Ordinal);
+            foreach (var part in (text ?? "").Split(new[] { ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var p = part.Trim();
+                if (p.Length == 0) continue;
+                var eq = p.IndexOf('=');
+                if (eq <= 0) { error = "'" + p + "' must be CODE=amount."; return null; }
+                var code = p.Substring(0, eq).Trim().ToUpperInvariant();
+                var amount = FieldParser.ParseDecimal(p.Substring(eq + 1).Trim());
+                if (!Regex.IsMatch(code, "^[A-Z0-9-]{1,20}$")) { error = "'" + code + "' is not an authority code (letters, digits and hyphens)."; return null; }
+                if (amount == null || amount <= 0) { error = "the limit for " + code + " must be an amount above zero."; return null; }
+                if (result.ContainsKey(code)) { error = code + " appears more than once."; return null; }
+                result[code] = amount.Value;
+            }
+            if (result.Count == 0) { error = "enter at least one CODE=amount."; return null; }
+            if (result.Count > 50) { error = "at most 50 authorities."; return null; }
+            return result;
         }
     }
 
@@ -315,6 +355,35 @@ namespace Regtech.Domain.Analytics
                     Severity
                 },
                 LoanDpd),
+            new RuleDefinition("LOAN-SANCTION-EVIDENCE", "loan-sanction-evidence-1", "Loan sanctions without sanction evidence", "Phase 11 P1",
+                "Each loan sanction (at or above the minimum amount) needs an engagement evidence file whose name contains the loan account (letters and digits, upper case), such as the sanction letter.",
+                ExceptionCategory.PotentialControlException, AnalyticsSeverity.High,
+                new[] { new DatasetRequirement(DatasetType.LoanSanctions, false, "account") },
+                new[] { new ParameterDefinition("minAmount", "Minimum amount", ParameterType.Decimal, false, "0", "Sanctions below this amount are not checked."), Severity },
+                SanctionEvidence),
+            new RuleDefinition("LOAN-SANCTION-AUTHORITY", "loan-sanction-authority-1", "Sanctioned amount above the authority's delegated limit", "Phase 11 P2",
+                "The sanctioned amount must not exceed the limit of the sanctioning authority in the bank's delegation-of-powers matrix. An authority that is not in the matrix is an exception too.",
+                ExceptionCategory.PotentialControlException, AnalyticsSeverity.High,
+                new[] { new DatasetRequirement(DatasetType.LoanSanctions, false, "account", "sanctionedAmount", "sanctionedBy") },
+                new[]
+                {
+                    new ParameterDefinition("limits", "Delegation-of-powers matrix", ParameterType.LimitMatrix, true, null,
+                        "From the bank's Board-approved delegation of powers: CODE=limit; CODE=limit (e.g. BM=500000; RM=2500000)."),
+                    Severity
+                },
+                SanctionAuthority),
+            new RuleDefinition("KYC-FIELDS", "kyc-fields-1", "Customers with required KYC fields missing", "Phase 11 P6",
+                "Each customer must have a value in every field the bank's KYC policy requires (listed in the parameter). Presence only: the values are not verified.",
+                ExceptionCategory.DataInconsistency, AnalyticsSeverity.Medium,
+                new[] { new DatasetRequirement(DatasetType.CustomerKyc, false, "customerId") },
+                new[]
+                {
+                    new ParameterDefinition("requiredFields", "Required fields", ParameterType.FieldList, true, null,
+                        "From the bank's KYC policy: field keys, comma separated.",
+                        "name", "dateOfBirth", "address", "idDocumentType", "idDocumentRef", "riskCategory", "kycUpdatedOn", "branch"),
+                    Severity
+                },
+                KycFields),
         };
 
         public static RuleDefinition Get(string code) => All.FirstOrDefault(r => r.Code == code);
@@ -721,6 +790,73 @@ namespace Regtech.Domain.Analytics
                 o.Exceptions.Add(e);
             }
             o.Message = scope.Count + " transactions evaluated" + (channel.Length > 0 ? " for channel " + channel : "") + "; " + o.Exceptions.Count + " at or above " + A(limit) + ".";
+            return o;
+        }
+
+        private static RuleOutcome SanctionEvidence(RuleContext c)
+        {
+            var rows = c.Rows(DatasetType.LoanSanctions);
+            var min = c.PDecimal("minAmount");
+            var names = c.Input.EvidenceFileNames.Select(Norm).ToList();
+            var checkedRows = rows.Where(r => !c.Mapped(DatasetType.LoanSanctions, "sanctionedAmount") || Math.Abs(r.Amount("sanctionedAmount")) >= min).ToList();
+            var o = new RuleOutcome { RowsEvaluated = checkedRows.Count };
+            foreach (var r in checkedRows)
+            {
+                var account = Norm(r.Text("account"));
+                if (account.Length >= 3 && names.Any(n => n.Contains(account))) continue;
+                var e = c.Exception("No sanction evidence for loan " + r.Text("account"),
+                    "Loan " + r.Text("account") + (r.Text("sanctionedAmount") == null ? "" : " sanctioned for " + A(r.Amount("sanctionedAmount"))) +
+                    " has no engagement evidence file whose name contains '" + account + "'" + (account.Length < 3 ? " (the account is too short to match)" : "") + ".", new[] { r });
+                e.Features["account"] = r.Text("account");
+                o.Exceptions.Add(e);
+            }
+            o.Message = checkedRows.Count + " sanctions checked against " + names.Count + " evidence files; " + o.Exceptions.Count + " without a matching file. Matching policy: file name contains the loan account.";
+            return o;
+        }
+
+        private static RuleOutcome SanctionAuthority(RuleContext c)
+        {
+            var rows = c.Rows(DatasetType.LoanSanctions);
+            var matrix = ParameterDefinition.ParseLimitMatrix(c.P("limits"), out _) ?? new SortedDictionary<string, decimal>(StringComparer.Ordinal);
+            var o = new RuleOutcome { RowsEvaluated = rows.Count };
+            foreach (var r in rows)
+            {
+                var authority = (r.Text("sanctionedBy") ?? "").Trim().ToUpperInvariant();
+                var amount = r.Amount("sanctionedAmount");
+                RuleException e;
+                if (!matrix.TryGetValue(authority, out var limit))
+                    e = c.Exception("Loan " + r.Text("account") + ": authority " + authority + " is not in the delegation matrix",
+                        "Loan " + r.Text("account") + " for " + A(amount) + " was sanctioned by '" + authority + "', which has no limit in the recorded delegation-of-powers matrix.", new[] { r });
+                else if (amount > limit)
+                    e = c.Exception("Loan " + r.Text("account") + " sanctioned above the " + authority + " limit",
+                        "Loan " + r.Text("account") + " for " + A(amount) + " was sanctioned by " + authority + ", whose delegated limit is " + A(limit) + " (excess " + A(amount - limit) + ").", new[] { r });
+                else continue;
+                e.Features["account"] = r.Text("account"); e.Features["authority"] = authority; e.Features["amount"] = FieldParser.Canonical(amount);
+                o.Exceptions.Add(e);
+            }
+            o.Message = rows.Count + " sanctions checked against " + matrix.Count + " authorities; " + o.Exceptions.Count + " exceptions.";
+            return o;
+        }
+
+        private static RuleOutcome KycFields(RuleContext c)
+        {
+            var rows = c.Rows(DatasetType.CustomerKyc);
+            var canonical = c.Rule.Parameters.Single(p => p.Key == "requiredFields").Normalise(c.P("requiredFields"), out _) ?? "";
+            var required = canonical.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            var unmapped = required.Where(f => !c.Mapped(DatasetType.CustomerKyc, f)).ToList();
+            if (unmapped.Count > 0)
+                return new RuleOutcome { Status = RunStatus.BlockedMissingData, Message = "Required fields not mapped in every customer import: " + string.Join(", ", unmapped) + ". Map them; an unmapped field is not evidence that it is filled." };
+            var o = new RuleOutcome { RowsEvaluated = rows.Count };
+            foreach (var r in rows)
+            {
+                var missing = required.Where(f => string.IsNullOrWhiteSpace(r.Text(f))).ToList();
+                if (missing.Count == 0) continue;
+                var e = c.Exception("Customer " + r.Text("customerId") + ": KYC field(s) missing",
+                    "Customer " + r.Text("customerId") + " has no value for: " + string.Join(", ", missing) + ".", new[] { r });
+                e.Features["customerId"] = r.Text("customerId"); e.Features["missing"] = string.Join(",", missing);
+                o.Exceptions.Add(e);
+            }
+            o.Message = rows.Count + " customers checked for " + required.Count + " required fields; " + o.Exceptions.Count + " with a field missing.";
             return o;
         }
 

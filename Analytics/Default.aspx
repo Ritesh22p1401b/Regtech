@@ -58,7 +58,7 @@
                             <div class="col-md-3">
                                 <asp:HiddenField runat="server" ID="KeyField" Value='<%# Eval("Key") %>' />
                                 <label class="form-label small mb-0"><%#: Eval("Label") %><%#: (bool)Eval("Required") ? " *" : "" %></label>
-                                <asp:TextBox runat="server" ID="ValueBox" CssClass="form-control form-control-sm" MaxLength="200" Text='<%# Eval("Recorded") %>'
+                                <asp:TextBox runat="server" ID="ValueBox" CssClass="form-control form-control-sm" MaxLength="1000" Text='<%# Eval("Recorded") %>'
                                     Enabled='<%# CanRecordParameters %>' placeholder='<%# Eval("Default") == null ? "" : "default " + Eval("Default") %>' />
                                 <div class="small text-muted"><%#: Eval("Help") %><%#: ((System.Collections.Generic.IReadOnlyList<string>)Eval("Choices")).Count == 0 ? "" : " (" + string.Join(", ", (System.Collections.Generic.IReadOnlyList<string>)Eval("Choices")) + ")" %></div>
                             </div>

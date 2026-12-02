@@ -17,7 +17,7 @@ static partial class Checks
     /// <summary>Index of a rule in the rules repeater (AnalyticsRules.All order).</summary>
     static string RuleItem(string code)
     {
-        var order = new[] { "JE-BALANCE", "JE-HOURS", "JE-SOD", "INV-DUPLICATE", "INV-SEQUENCE", "TXN-DUPLICATE", "RECON-BANK-CASH", "RECON-CONTROL", "THREE-WAY", "EVIDENCE-GAP", "TXN-THRESHOLD", "LOAN-DPD" };
+        var order = new[] { "JE-BALANCE", "JE-HOURS", "JE-SOD", "INV-DUPLICATE", "INV-SEQUENCE", "TXN-DUPLICATE", "RECON-BANK-CASH", "RECON-CONTROL", "THREE-WAY", "EVIDENCE-GAP", "TXN-THRESHOLD", "LOAN-DPD", "LOAN-SANCTION-EVIDENCE", "LOAN-SANCTION-AUTHORITY", "KYC-FIELDS" };
         return "RulesRepeater\\$ctl" + Array.IndexOf(order, code).ToString("00") + "\\$";
     }
 
@@ -30,7 +30,7 @@ static partial class Checks
         auditor.Get("/Engagements/Detail?id=" + s.EngagementId);
         Check("analytics: engagement links to transaction analytics", auditor.Links("^/Analytics/\\?engagement=").Count == 1);
         auditor.Get(home);
-        Check("analytics: overview opens with 12 rules and no imports", auditor.Status == 200 && auditor.Text().Contains("No imports yet") && auditor.Text().Contains("LOAN-DPD"), Why(auditor));
+        Check("analytics: overview opens with 15 rules and no imports", auditor.Status == 200 && auditor.Text().Contains("No imports yet") && auditor.Text().Contains("LOAN-DPD") && auditor.Text().Contains("KYC-FIELDS"), Why(auditor));
         Check("analytics: no CSV/XLSX evidence yet, upload hint shown", auditor.Text().Contains("Upload the extract as engagement evidence first"));
 
         // ------------------------------------------------ evidence: request, send, upload the extracts
