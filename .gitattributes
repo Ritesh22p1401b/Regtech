@@ -66,3 +66,4 @@
 # Analytics fixtures are hashed in their manifest: keep them byte-exact.
 ###############################################################################
 tests/Regtech.Tests/Analytics/Fixtures/** -text
+tests/Regtech.Tests/Validation/Pack/** -text
