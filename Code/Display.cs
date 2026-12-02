@@ -76,6 +76,17 @@ namespace Regtech.Code
                 case "DayMonthYearSlash": return "dd/MM/yyyy";
                 case "MonthDayYearSlash": return "MM/dd/yyyy";
                 case "DayMonthNameYear": return "dd-MMM-yyyy";
+                case "InReview": return "In review";
+                case "InProgress": return "In progress";
+                case "PartiallyAgreed": return "Partially agreed";
+                case "NotAgreed": return "Not agreed";
+                case "RecordedByTeam": return "Recorded by the audit team";
+                case "RiskAccepted": return "Risk accepted";
+                case "EvidenceFile": return "Evidence file";
+                case "WorkpaperException": return "Workpaper exception";
+                case "AnalyticsException": return "Analytics exception";
+                case "AuditorDraft": return "Auditor draft";
+                case "AuditorConfirmed": return "Auditor confirmed";
                 default: return WordBoundary.Replace(text, " ");
             }
         }

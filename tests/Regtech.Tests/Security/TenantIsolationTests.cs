@@ -101,6 +101,11 @@ namespace Regtech.Tests.Security
             yield return Op("CreateAnalyticsImport", (app, b, e) => app.Analytics.CreateImport(e, new Regtech.Application.Analytics.ImportCreateInput { EvidenceFileId = Guid.NewGuid(), Dataset = Regtech.Domain.Analytics.DatasetType.BankStatement, Currency = "INR" }));
             yield return Op("SaveAnalyticsParameters", (app, b, e) => app.Analytics.SaveParameters(e, "JE-BALANCE", new Dictionary<string, string> { ["tolerance"] = "0" }, "HOSTILE"));
             yield return Op("RunAnalyticsRule", (app, b, e) => app.Analytics.RunRule(e, "JE-BALANCE"));
+            yield return Op("GetFindings", (app, b, e) => app.Findings.GetOverview(e));
+            yield return Op("CreateFinding", (app, b, e) => app.Findings.CreateFinding(e, new Regtech.Application.Findings.FindingInput { Title = "Hostile", Condition = "Hostile" }));
+            yield return Op("CreateReport", (app, b, e) => app.Findings.CreateReport(e, Regtech.Domain.Findings.ReportTemplate.InternalAudit));
+            yield return Op("ListRetainedFindings", (app, b, e) => app.Findings.ListRetainedApprovals(e));
+            yield return Op("GetRemediationTracker", (app, b, e) => app.Findings.GetTracker(b.OrganisationId));
             yield return Op("CreateEngagementInOtherOrg",(app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
             {
                 OrganisationId = b.OrganisationId, RegulatedEntityId = b.EntityId, Reference = "X", Title = "X",
@@ -274,6 +279,65 @@ namespace Regtech.Tests.Security
                     Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > before);
                 }
             }
+        }
+
+        [Fact]
+        public void Cross_tenant_finding_report_action_and_approval_ids_are_denied_and_recorded()
+        {
+            var (a, b, _) = World.Value;
+            var wb = Regtech.Tests.Findings.FindingWorld.Create(b);
+            var draftB = wb.Draft();
+            var issuedB = wb.Issued();
+            Guid actionB, reportB, noteFindingB = wb.Submitted(), noteB;
+            using (var app = TestWorld.As(b.Client))
+                actionB = app.Findings.AddAction(issuedB, new Regtech.Application.Findings.ActionInput { Description = "Synthetic action B" });
+            using (var app = TestWorld.As(b.Manager)) reportB = app.Findings.CreateReport(wb.Engagement, Regtech.Domain.Findings.ReportTemplate.InternalAudit);
+            using (var app = TestWorld.As(b.ReviewerManager)) noteB = app.Findings.RaiseReviewNote(noteFindingB, "Synthetic note B");
+            var engagementA = TestWorld.CreateEngagement(a);
+            Guid findingA;
+            using (var app = TestWorld.As(a.Manager)) findingA = app.Findings.CreateFinding(engagementA, Regtech.Tests.Findings.FindingWorld.Input());
+
+            var operations = new Action<ReguAuditApplication>[]
+            {
+                app => app.Findings.GetFinding(draftB),
+                app => app.Findings.GetFinding(issuedB),
+                app => app.Findings.UpdateFinding(draftB, Regtech.Tests.Findings.FindingWorld.Input(), null),
+                app => app.Findings.AddLink(draftB, Regtech.Domain.Findings.FindingLinkKind.EvidenceFile, wb.File),
+                app => app.Findings.AddClause(draftB, wb.Clause),
+                app => app.Findings.SubmitFinding(draftB, null),
+                app => app.Findings.WithdrawFinding(draftB, "hostile", null),
+                app => app.Findings.RaiseReviewNote(noteFindingB, "hostile"),
+                app => app.Findings.ClearReviewNote(noteFindingB, noteB),
+                app => app.Findings.ApproveFinding(noteFindingB, null),
+                app => app.Findings.RecordResponse(issuedB, new Regtech.Application.Findings.ResponseInput { Stance = Regtech.Domain.Findings.ResponseStance.Agreed, Text = "hostile", ReceivedFrom = "hostile" }, null),
+                app => app.Findings.AddAction(issuedB, new Regtech.Application.Findings.ActionInput { Description = "hostile" }),
+                app => app.Findings.UpdateAction(actionB, new Regtech.Application.Findings.ActionInput { Description = "hostile" }, null, null),
+                app => app.Findings.VerifyAction(actionB, "hostile", null, null),
+                app => app.Findings.AcceptRisk(actionB, "hostile", null, null),
+                app => app.Findings.CloseFinding(issuedB, "hostile", null),
+                app => app.Findings.GetReport(reportB),
+                app => app.Findings.GenerateReport(reportB, null),
+                app => app.Findings.SignReport(reportB, "hostile", true, null),
+                // Tenant B's evidence file cannot be linked to tenant A's finding.
+                app => app.Findings.AddLink(findingA, Regtech.Domain.Findings.FindingLinkKind.EvidenceFile, wb.File)
+            };
+            foreach (var actor in new[] { a.OrgAdmin, a.Partner, a.Manager, a.Client })
+            {
+                foreach (var operation in operations)
+                {
+                    if (actor != a.Manager && operation == operations[operations.Length - 1]) continue;      // only tenant A's writer can reach findingA
+                    var before = TestWorld.CountEvents(AuditActions.AccessDenied, actor);
+                    using (var app = TestWorld.As(actor))
+                    {
+                        var ex = Assert.Throws<AccessDeniedException>(() => operation(app));
+                        Assert.Equal(AccessDeniedException.GenericMessage, ex.Message);
+                    }
+                    Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > before);
+                }
+            }
+            // Tenant A's client sees none of tenant B's issued findings.
+            using (var app = TestWorld.As(a.Client)) Assert.DoesNotContain(app.Findings.ListMine(), m => m.Id == issuedB);
+            using (var app = TestWorld.As(a.Partner)) Assert.DoesNotContain(app.Findings.ListTrackerOrganisations(), o => o.Value == b.OrganisationId.ToString());
         }
 
         [Fact]

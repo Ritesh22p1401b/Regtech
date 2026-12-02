@@ -52,6 +52,8 @@
                         <li class="nav-item"><a class="nav-link" href="/Risk/">Risk and audit plan</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Audit/Procedures">Audit procedures</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Evidence/Mine">My evidence requests</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Findings/Mine">My audit findings</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Findings/Tracker">Remediation tracker</a></li>
                         <% if (Nav.PlatformAdministrator) { %>
                         <li class="nav-item"><a class="nav-link" href="/Admin/Organisations">Platform administration</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Admin/LibraryRoles">Library roles</a></li>

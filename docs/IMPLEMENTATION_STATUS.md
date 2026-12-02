@@ -12,6 +12,25 @@
 | 7: RBIA risk assessment and audit planning | **Approved** | 2026-12-02 |
 | 8: Banking audit procedures and workpapers | **Approved** | 2026-12-02 |
 | 9: Transaction imports, audit analytics and sampling | **Approved** | 2026-12-02 |
+| 10: Audit findings, remediation and report generation | **Approved** | 2026-12-02 |
+
+## Phase 10: Audit findings, remediation and report generation
+
+Details, schema changes and verified results are in `PHASE10_REPORT.md`. The design and decisions F1–F6 are in `PHASE10_DESIGN.md`.
+
+**Done (verified 2026-12-02):**
+- Domain (`Regtech.Domain/Findings`: `FindingRules` `finding-rules-1`, `ReportTemplates` `report-templates-1`), `FindingService` (findings, review, escalation record, issue, responses, remediation, closure, tracker, reports), agent tools `list_findings`, `draft_report_summary`, `draft_remediation_action`; approved finding proposals now create AI-suggested draft findings.
+- Pages: `/Findings/`, `/Findings/Finding`, `/Findings/Report`, `/Findings/Mine`, `/Findings/Tracker`, a link on the engagement page and nav entries on both master pages.
+- MSBuild: 0 errors, 0 warnings, no new binding redirects. `aspnet_compiler` precompiles every page.
+- `dotnet test`: **575 passed, 0 failed** (40 more than Phase 9).
+- Migration `Phase10_Findings` (schema `fnd`, CHECKs for four-eyes, escalation, closure and signing) applied to `ReguAudit`.
+- Mutation checks: 3/3 caught.
+- IIS Express end to end: **175/175** checks on a fresh `ReguAudit_E2E` database.
+- Audit hash chains intact: `ReguAudit_E2E` 141 events, dev `ReguAudit` 672 events.
+
+**For approval:** see section 4 of `PHASE10_REPORT.md`: HTML-only report output, date-dependent overdue markers in the report, no evidence picker for verification yet, and escalation is a record only.
+
+Phase 10 was approved on 2026-12-02.
 
 ## Phase 9: Transaction imports, audit analytics and sampling
 

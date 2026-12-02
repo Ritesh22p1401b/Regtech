@@ -277,6 +277,11 @@
     <Content Include="Analytics\Import.aspx" />
     <Content Include="Analytics\Run.aspx" />
     <Content Include="Analytics\Sample.aspx" />
+    <Content Include="Findings\Default.aspx" />
+    <Content Include="Findings\Finding.aspx" />
+    <Content Include="Findings\Mine.aspx" />
+    <Content Include="Findings\Report.aspx" />
+    <Content Include="Findings\Tracker.aspx" />
     <Content Include="Engagements\Workpaper.aspx" />
     <Content Include="Audit\Procedures.aspx" />
     <Content Include="Audit\Procedure.aspx" />
@@ -570,6 +575,41 @@
     </Compile>
     <Compile Include="Analytics\Sample.aspx.designer.cs">
       <DependentUpon>Sample.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Finding.aspx.cs">
+      <DependentUpon>Finding.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Finding.aspx.designer.cs">
+      <DependentUpon>Finding.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Mine.aspx.cs">
+      <DependentUpon>Mine.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Mine.aspx.designer.cs">
+      <DependentUpon>Mine.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Report.aspx.cs">
+      <DependentUpon>Report.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Report.aspx.designer.cs">
+      <DependentUpon>Report.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Tracker.aspx.cs">
+      <DependentUpon>Tracker.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Tracker.aspx.designer.cs">
+      <DependentUpon>Tracker.aspx</DependentUpon>
     </Compile>
     <Compile Include="Engagements\Workpaper.aspx.cs">
       <DependentUpon>Workpaper.aspx</DependentUpon>

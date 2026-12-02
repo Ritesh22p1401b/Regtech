@@ -19,6 +19,8 @@
             | <a href="/Risk/">Risk and audit plan</a>
             | <a href="/Audit/Procedures">Audit procedures</a>
             | <a href="/Evidence/Mine">My evidence requests</a>
+            | <a href="/Findings/Mine">My audit findings</a>
+            | <a href="/Findings/Tracker">Remediation tracker</a>
             <% if (Nav.PlatformAdministrator) { %> | <a href="/Admin/Organisations">Platform administration</a> | <a href="/Admin/LibraryRoles">Library roles</a> | <a href="/Admin/Ai/">AI providers</a><% } %>
             | <a href="/Account/ChangePassword">Change password</a>
             | <a href="/Account/Logout">Sign out</a> (<%: Nav.DisplayName %>)

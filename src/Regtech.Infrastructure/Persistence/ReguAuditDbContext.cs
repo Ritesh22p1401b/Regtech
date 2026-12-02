@@ -11,6 +11,7 @@ using Regtech.Domain.Entities;
 using Regtech.Domain.Organisations;
 using Regtech.Domain.Regulatory;
 using Regtech.Domain.Evidence;
+using Regtech.Domain.Findings;
 using Regtech.Domain.Risk;
 using Regtech.Domain.Workpapers;
 using Regtech.Infrastructure.Identity;
@@ -108,6 +109,14 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<AnalyticsSampleRow> AnalyticsSampleRows { get; set; }
         public DbSet<AnalyticsTriageSignal> AnalyticsTriageSignals { get; set; }
 
+        public DbSet<Finding> Findings { get; set; }
+        public DbSet<FindingLink> FindingLinks { get; set; }
+        public DbSet<FindingClause> FindingClauses { get; set; }
+        public DbSet<FindingReviewNote> FindingReviewNotes { get; set; }
+        public DbSet<FindingResponse> FindingResponses { get; set; }
+        public DbSet<RemediationAction> RemediationActions { get; set; }
+        public DbSet<AuditReport> AuditReports { get; set; }
+
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder); // Identity tables
@@ -129,6 +138,7 @@ namespace Regtech.Infrastructure.Persistence
             MapRisk(modelBuilder);
             MapWorkpapers(modelBuilder);
             MapAnalytics(modelBuilder);
+            MapFindings(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -716,6 +726,88 @@ namespace Regtech.Infrastructure.Persistence
             t.Property(x => x.GroupKey).HasMaxLength(AnalyticsImportRow.KeyMaxLength);
             t.Property(x => x.ComputedByUserId).HasMaxLength(128).IsRequired();
             t.HasIndex(x => x.ImportId);
+        }
+
+        private static void MapFindings(DbModelBuilder mb)
+        {
+            var f = mb.Entity<Finding>().ToTable("Findings", "fnd");
+            f.Property(x => x.Title).HasMaxLength(Finding.TitleMaxLength).IsRequired();
+            f.Property(x => x.Area).HasMaxLength(Finding.AreaMaxLength);
+            f.Property(x => x.CriteriaNote).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.Condition).HasMaxLength(Finding.TextMaxLength).IsRequired();
+            f.Property(x => x.Cause).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.CauseBasis).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.Effect).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.Recommendation).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.AiDraftJson).HasMaxLength(Finding.AiDraftMaxLength);
+            f.Property(x => x.AiConfirmedByUserId).HasMaxLength(128);
+            f.Property(x => x.PreparedByUserId).HasMaxLength(128).IsRequired();
+            f.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            f.Property(x => x.UpdatedByUserId).HasMaxLength(128);
+            f.Property(x => x.SubmittedByUserId).HasMaxLength(128);
+            f.Property(x => x.ReturnNote).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.ApprovedByUserId).HasMaxLength(128);
+            f.Property(x => x.IssuedByUserId).HasMaxLength(128);
+            f.Property(x => x.ResponderUserId).HasMaxLength(128);
+            f.Property(x => x.ResponseDueDate).HasColumnType("date");
+            f.Property(x => x.EscalatedTo).HasMaxLength(Finding.ShortMaxLength);
+            f.Property(x => x.EscalatedOn).HasColumnType("date");
+            f.Property(x => x.EscalationReference).HasMaxLength(Finding.ShortMaxLength);
+            f.Property(x => x.EscalationRecordedByUserId).HasMaxLength(128);
+            f.Property(x => x.ClosedByUserId).HasMaxLength(128);
+            f.Property(x => x.ClosureNote).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.WithdrawnByUserId).HasMaxLength(128);
+            f.Property(x => x.WithdrawnReason).HasMaxLength(Finding.TextMaxLength);
+            f.Property(x => x.RowVersion).IsRowVersion();
+            f.HasIndex(x => new { x.EngagementId, x.Number }).IsUnique();
+            f.HasIndex(x => x.ResponderUserId);
+
+            var l = mb.Entity<FindingLink>().ToTable("FindingLinks", "fnd").HasKey(x => new { x.FindingId, x.Kind, x.TargetId });
+            l.Property(x => x.LinkedByUserId).HasMaxLength(128).IsRequired();
+
+            mb.Entity<FindingClause>().ToTable("FindingClauses", "fnd").HasKey(x => new { x.FindingId, x.ClauseId });
+
+            var n = mb.Entity<FindingReviewNote>().ToTable("ReviewNotes", "fnd");
+            n.Property(x => x.Text).HasMaxLength(FindingReviewNote.TextMaxLength).IsRequired();
+            n.Property(x => x.RaisedByUserId).HasMaxLength(128).IsRequired();
+            n.Property(x => x.Response).HasMaxLength(FindingReviewNote.TextMaxLength);
+            n.Property(x => x.RespondedByUserId).HasMaxLength(128);
+            n.Property(x => x.ClearedByUserId).HasMaxLength(128);
+            n.HasIndex(x => x.FindingId);
+
+            var r = mb.Entity<FindingResponse>().ToTable("Responses", "fnd");
+            r.Property(x => x.Text).HasMaxLength(FindingResponse.TextMaxLength).IsRequired();
+            r.Property(x => x.ReceivedFrom).HasMaxLength(FindingResponse.ShortMaxLength);
+            r.Property(x => x.RecordedByUserId).HasMaxLength(128).IsRequired();
+            r.HasIndex(x => x.FindingId);
+
+            var a = mb.Entity<RemediationAction>().ToTable("RemediationActions", "fnd");
+            a.Property(x => x.Description).HasMaxLength(RemediationAction.TextMaxLength).IsRequired();
+            a.Property(x => x.Owner).HasMaxLength(RemediationAction.ShortMaxLength);
+            a.Property(x => x.OwnerRole).HasMaxLength(RemediationAction.ShortMaxLength);
+            a.Property(x => x.TargetDate).HasColumnType("date");
+            a.Property(x => x.ImplementedNote).HasMaxLength(RemediationAction.TextMaxLength);
+            a.Property(x => x.ImplementedByUserId).HasMaxLength(128);
+            a.Property(x => x.VerificationNote).HasMaxLength(RemediationAction.TextMaxLength);
+            a.Property(x => x.RiskAcceptanceReference).HasMaxLength(RemediationAction.ShortMaxLength);
+            a.Property(x => x.ClosedByUserId).HasMaxLength(128);
+            a.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            a.Property(x => x.UpdatedByUserId).HasMaxLength(128);
+            a.Property(x => x.RowVersion).IsRowVersion();
+            a.HasIndex(x => new { x.FindingId, x.Sequence }).IsUnique();
+
+            var rp = mb.Entity<AuditReport>().ToTable("Reports", "fnd");
+            rp.Property(x => x.ExecutiveSummary).HasMaxLength(AuditReport.TextMaxLength);
+            rp.Property(x => x.AiDraftSummary).HasMaxLength(AuditReport.TextMaxLength);
+            rp.Property(x => x.Limitations).HasMaxLength(AuditReport.TextMaxLength);
+            rp.Property(x => x.ContentHtml).IsMaxLength();
+            rp.Property(x => x.ContentSha256).HasMaxLength(64).IsFixedLength();
+            rp.Property(x => x.GeneratedByUserId).HasMaxLength(128);
+            rp.Property(x => x.SignedByUserId).HasMaxLength(128);
+            rp.Property(x => x.SignOffNote).HasMaxLength(AuditReport.NoteMaxLength);
+            rp.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            rp.Property(x => x.RowVersion).IsRowVersion();
+            rp.HasIndex(x => new { x.EngagementId, x.Version }).IsUnique();
         }
 
         private static void MapAudit(DbModelBuilder mb)

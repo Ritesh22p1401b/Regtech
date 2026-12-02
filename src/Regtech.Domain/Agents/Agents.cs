@@ -37,7 +37,10 @@ namespace Regtech.Domain.Agents
         RequestHumanApproval = 13,
         Delegate = 14,
         ListWorkpapers = 15,
-        DraftWorkpaperNarrative = 16
+        DraftWorkpaperNarrative = 16,
+        ListFindings = 17,
+        DraftReportSummary = 18,
+        DraftRemediationAction = 19
     }
 
     public enum AgentRunStatus
@@ -76,7 +79,9 @@ namespace Regtech.Domain.Agents
         AuditProgramme = 2,
         Finding = 3,
         Decision = 4,
-        WorkpaperNarrative = 5
+        WorkpaperNarrative = 5,
+        ReportSummary = 6,
+        RemediationAction = 7
     }
 
     public enum AgentApprovalStatus
@@ -276,7 +281,7 @@ namespace Regtech.Domain.Agents
                 "Proposes a draft audit programme for human approval.",
                 "{\"title\": \"...\", \"objectives\": \"...\", \"steps\": [{\"area\": \"...\", \"procedure\": \"...\", \"clauseIds\": [\"ids from search_approved_clauses\"]}]}", true, null),
             new AgentToolDefinition(AgentTool.CreateDraftFinding, "create_draft_finding",
-                "Proposes a draft finding for human approval.",
+                "Proposes a draft finding for human approval. Once approved it becomes an AI suggestion that an auditor must confirm against the evidence. State only what the cited evidence shows; never state a cause, a management response or a conclusion, and never use the word fraud.",
                 "{\"title\": \"...\", \"condition\": \"...\", \"criteriaClauseIds\": [\"...\"], \"evidenceFileIds\": [\"...\"], \"rating\": \"High | Medium | Low\", \"recommendation\": \"...\"}", true, null),
             new AgentToolDefinition(AgentTool.RequestHumanApproval, "request_human_approval",
                 "Asks the engagement team a question and pauses until a human answers.", "{\"question\": \"...\"}", true, null),
@@ -288,7 +293,16 @@ namespace Regtech.Domain.Agents
                 "{}", false, null),
             new AgentToolDefinition(AgentTool.DraftWorkpaperNarrative, "draft_workpaper_narrative",
                 "Proposes a draft narrative for a draft workpaper. Once a human approves it, it is kept as an AI draft that an auditor must adopt. Describe documents and recorded results only; never state that physical verification, counting or inspection took place.",
-                "{\"workpaperId\": \"id from list_workpapers\", \"narrative\": \"20-6000 characters\"}", true, null)
+                "{\"workpaperId\": \"id from list_workpapers\", \"narrative\": \"20-6000 characters\"}", true, null),
+            new AgentToolDefinition(AgentTool.ListFindings, "list_findings",
+                "Findings of this engagement and of earlier engagements for the same entity: number, title, area, branch, rating, status, provenance, response stance and remediation counts (open, overdue). Read only; no response text.",
+                "{}", false, null),
+            new AgentToolDefinition(AgentTool.DraftReportSummary, "draft_report_summary",
+                "Proposes an executive summary for the engagement's draft report. Once a human approves it, it is kept as an AI draft that the lead or a partner must adopt. Summarise approved findings and recorded facts only.",
+                "{\"summary\": \"50-6000 characters\"}", true, null),
+            new AgentToolDefinition(AgentTool.DraftRemediationAction, "draft_remediation_action",
+                "Proposes a remediation action for an issued finding. Once approved it becomes an open action with no owner or target date; management or the team sets those.",
+                "{\"findingId\": \"id from list_findings\", \"description\": \"10-2000 characters\"}", true, null)
         };
 
         public static readonly IReadOnlyList<AgentDefinition> Agents = new[]
@@ -328,14 +342,15 @@ namespace Regtech.Domain.Agents
                 "Results, exceptions and sign-off are recorded by auditors in workpapers; the agent reads summaries (including the transaction population summary) and drafts narratives only.",
                 AgentTool.GetApprovedControls, AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.RunApprovedProcedure, AgentTool.CreateDraftFinding,
                 AgentTool.ListWorkpapers, AgentTool.DraftWorkpaperNarrative, AgentTool.SummariseTransactionPopulation),
-            new AgentDefinition(AgentKind.FindingsReporting, "findings-reporting", "Findings and reporting", 1,
-                "Draft findings with condition, criteria (cited clauses), evidence and recommendation.",
-                "The findings and reporting module arrives in Phase 10; approved drafts are kept until then.",
-                AgentTool.SearchApprovedClauses, AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.CreateDraftFinding),
-            new AgentDefinition(AgentKind.RemediationFollowUp, "remediation-follow-up", "Remediation follow-up", 1,
-                "Follow up outstanding evidence and remediation items and propose requests for what is still open.",
-                "Findings tracking arrives in Phase 10; works from evidence requests only.",
-                AgentTool.ListMissingEvidence, AgentTool.ListEvidenceFiles, AgentTool.CreateDraftEvidenceRequest, AgentTool.RequestHumanApproval)
+            new AgentDefinition(AgentKind.FindingsReporting, "findings-reporting", "Findings and reporting", 2,
+                "Draft findings with condition, criteria (cited clauses), evidence and recommendation; point out possible repeat issues from earlier engagements; draft an executive summary of approved findings.",
+                "Drafts only: findings become AI suggestions an auditor must confirm; the summary must be adopted by the lead or a partner. It never writes causes, management responses or conclusions, and cannot approve, issue or sign.",
+                AgentTool.SearchApprovedClauses, AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.ListWorkpapers, AgentTool.SummariseTransactionPopulation,
+                AgentTool.ListFindings, AgentTool.CreateDraftFinding, AgentTool.DraftReportSummary),
+            new AgentDefinition(AgentKind.RemediationFollowUp, "remediation-follow-up", "Remediation follow-up", 2,
+                "Follow up issued findings, overdue responses and remediation actions, and outstanding evidence; propose remediation actions and evidence requests for what is still open.",
+                "Proposes action descriptions only: owners, target dates, responses and closure are recorded by management and the audit team.",
+                AgentTool.ListFindings, AgentTool.ListMissingEvidence, AgentTool.ListEvidenceFiles, AgentTool.DraftRemediationAction, AgentTool.CreateDraftEvidenceRequest, AgentTool.RequestHumanApproval)
         };
 
         public static AgentDefinition Agent(AgentKind kind) => Agents.Single(a => a.Kind == kind);
@@ -369,6 +384,8 @@ namespace Regtech.Domain.Agents
                 case AgentTool.CreateDraftFinding: return AgentApprovalKind.Finding;
                 case AgentTool.RequestHumanApproval: return AgentApprovalKind.Decision;
                 case AgentTool.DraftWorkpaperNarrative: return AgentApprovalKind.WorkpaperNarrative;
+                case AgentTool.DraftReportSummary: return AgentApprovalKind.ReportSummary;
+                case AgentTool.DraftRemediationAction: return AgentApprovalKind.RemediationAction;
                 default: return null;
             }
         }

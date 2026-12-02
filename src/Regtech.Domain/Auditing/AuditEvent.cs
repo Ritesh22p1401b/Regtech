@@ -178,5 +178,24 @@ namespace Regtech.Domain.Auditing
         public const string AnalyticsExceptionDisposed = "AnalyticsExceptionDisposed";
         public const string AnalyticsSampleDrawn = "AnalyticsSampleDrawn";
         public const string AnalyticsTriageComputed = "AnalyticsTriageComputed";
+
+        // Phase 10: findings, remediation and reports
+        public const string FindingCreated = "FindingCreated";
+        public const string FindingUpdated = "FindingUpdated";
+        public const string FindingAiConfirmed = "FindingAiConfirmed";
+        public const string FindingSubmitted = "FindingSubmitted";
+        public const string FindingReturned = "FindingReturned";
+        public const string FindingApproved = "FindingApproved";
+        public const string FindingEscalationRecorded = "FindingEscalationRecorded";
+        public const string FindingIssued = "FindingIssued";
+        public const string FindingResponseRecorded = "FindingResponseRecorded";
+        public const string FindingClosed = "FindingClosed";
+        public const string FindingWithdrawn = "FindingWithdrawn";
+        public const string FindingReviewNote = "FindingReviewNote";
+        public const string RemediationActionChanged = "RemediationActionChanged";
+        public const string RemediationActionClosed = "RemediationActionClosed";
+        public const string ReportDraftChanged = "ReportDraftChanged";
+        public const string ReportGenerated = "ReportGenerated";
+        public const string ReportSigned = "ReportSigned";
     }
 }

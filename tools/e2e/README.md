@@ -5,6 +5,7 @@ This is a small C# Web Forms client. It loads each page, keeps the cookies, View
 - `Setup.cs` builds a synthetic world through the app itself. It creates a platform admin through `/Setup` (which works only while the user table is empty), two organisations, the members, a commercial bank and a small finance bank with branches, and a concurrent-audit engagement with its team.
 - `Checks.cs` runs the Phase 8 checks: procedures, workpapers, review, the concurrent-auditor register and tenant isolation. Each later phase adds a `Checks.PhaseN.cs` partial, called from `Run`.
 - `Checks.Phase9.cs` covers analytics: it uploads fixture extracts from `tests/Regtech.Tests/Analytics/Fixtures` through an evidence request (`Browser.Upload`, multipart), then imports, validates, accepts, runs rules, disposes, samples and checks isolation.
+- `Checks.Phase10.cs` covers findings: the evidence rule, review notes and four-eyes approval, escalation before issue, the client response and remediation, verification and closure, the tracker, report generation and partner sign-off, and isolation. It links the Phase 9 CSV as evidence, so it runs after Phase 9.
 - Repeater field names: a repeater with a `HeaderTemplate` numbers its items from `ctl01`, because the header takes `ctl00`.
 
 ## Run
@@ -34,4 +35,5 @@ sqlcmd -S . -Q "ALTER DATABASE ReguAudit_E2E SET SINGLE_USER WITH ROLLBACK IMMED
 - Set `REGUAUDIT_E2E_BASE` to use a different URL. The default is `http://localhost:8095`.
 - Phase 8 result on 2026-12-02: 80/80.
 - Phase 9 result on 2026-12-02: 122/122 (80 + 42).
+- Phase 10 result on 2026-12-02: 175/175 (122 + 53).
 - After changing code in `src/`, rebuild the web project with MSBuild before running the checks. `dotnet build` of the tests does not update the site's `bin\`.

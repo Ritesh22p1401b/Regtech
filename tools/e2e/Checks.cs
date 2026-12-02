@@ -252,6 +252,7 @@ static partial class Checks
         Check("register: unknown auditor id in edit is 404", NotFound(lead), "HTTP " + lead.Status);
 
         Phase9(s, auditor, lead, reviewer, client, outsider);
+        Phase10(s, auditor, lead, reviewer, partner, client, outsider);
 
         // ------------------------------------------------ health
         anon.Get("/Health.ashx");

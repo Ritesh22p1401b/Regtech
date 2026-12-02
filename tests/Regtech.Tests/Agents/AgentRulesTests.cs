@@ -28,7 +28,7 @@ namespace Regtech.Tests.Agents
                 "get_engagement_context", "search_approved_clauses", "list_missing_evidence", "list_evidence_files", "inspect_document_extraction",
                 "get_approved_controls", "retrieve_risk_register", "summarise_transaction_population", "run_approved_procedure",
                 "create_draft_evidence_request", "create_draft_audit_programme", "create_draft_finding", "request_human_approval", "delegate",
-                "list_workpapers", "draft_workpaper_narrative"
+                "list_workpapers", "draft_workpaper_narrative", "list_findings", "draft_report_summary", "draft_remediation_action"
             }, names);
             Assert.DoesNotContain(names, n => new[] { "sql", "shell", "http", "url", "fetch", "exec", "path", "command" }.Any(n.Contains));
             Assert.Null(AgentCatalogue.ToolByName("run_sql"));
@@ -45,6 +45,9 @@ namespace Regtech.Tests.Agents
             Assert.Equal(AgentApprovalKind.Finding, AgentCatalogue.ApprovalKindFor(AgentTool.CreateDraftFinding));
             Assert.Equal(AgentApprovalKind.Decision, AgentCatalogue.ApprovalKindFor(AgentTool.RequestHumanApproval));
             Assert.Equal(AgentApprovalKind.WorkpaperNarrative, AgentCatalogue.ApprovalKindFor(AgentTool.DraftWorkpaperNarrative));
+            Assert.Equal(AgentApprovalKind.ReportSummary, AgentCatalogue.ApprovalKindFor(AgentTool.DraftReportSummary));
+            Assert.Equal(AgentApprovalKind.RemediationAction, AgentCatalogue.ApprovalKindFor(AgentTool.DraftRemediationAction));
+            Assert.Null(AgentCatalogue.ApprovalKindFor(AgentTool.ListFindings));
             Assert.Null(AgentCatalogue.ApprovalKindFor(AgentTool.ListWorkpapers));
             Assert.Null(AgentCatalogue.ApprovalKindFor(AgentTool.InspectDocumentExtraction));
         }

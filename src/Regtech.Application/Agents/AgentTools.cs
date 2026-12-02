@@ -89,6 +89,9 @@ namespace Regtech.Application.Agents
                     case AgentTool.ListWorkpapers: args.Only(); return Workpapers(run);
                     case AgentTool.SummariseTransactionPopulation: args.Only(); return TransactionPopulation(run);
                     case AgentTool.DraftWorkpaperNarrative: return ProposeNarrative(run, args);
+                    case AgentTool.ListFindings: args.Only(); return Findings(run);
+                    case AgentTool.DraftReportSummary: return ProposeReportSummary(args);
+                    case AgentTool.DraftRemediationAction: return ProposeRemediation(run, args);
                     default: return ToolOutcome.Refused("the tool is not implemented.");
                 }
             }
@@ -254,6 +257,45 @@ namespace Regtech.Application.Agents
             return Proposal(AgentApprovalKind.WorkpaperNarrative, json, "Workpaper narrative (AI draft) for " + id.ToString("D"));
         }
 
+        private ToolOutcome Findings(AgentRun run)
+        {
+            var lines = _findings.FindingsForAgent(run.EngagementId, MaxListedItems);
+            var body = "Findings (" + lines.Count + "; this engagement first, then earlier engagements for the same entity):\n" +
+                       (lines.Count == 0 ? "(none recorded)" : string.Join("\n", lines.Select(l => "- " + l.Text))) +
+                       "\nFindings are confirmed, approved, issued and closed only by auditors; responses come only from management. " +
+                       "You may suggest grouping repeat issues in your answer, and propose a remediation action description for an issued finding of this engagement.";
+            return new ToolOutcome
+            {
+                Body = body,
+                Surfaced = lines.Where(l => l.CurrentEngagement).Select(l => SurfacedSet.Key(SurfacedSet.Finding, l.Id)).ToList(),
+                InjectionSuspected = UntrustedContent.LooksLikeInjection(body)
+            };
+        }
+
+        public const int MaxReportSummaryCharacters = 6000;
+
+        private static ToolOutcome ProposeReportSummary(ToolArguments args)
+        {
+            args.Only("summary");
+            var summary = args.Text("summary", 50, MaxReportSummaryCharacters);
+            Regtech.Application.Findings.FindingService.CheckAiWording(summary);
+            return Proposal(AgentApprovalKind.ReportSummary, Json(w => w.WriteString("summary", summary)), "Report executive summary (AI draft, " + summary.Length + " characters)");
+        }
+
+        private ToolOutcome ProposeRemediation(AgentRun run, ToolArguments args)
+        {
+            args.Only("findingId", "description");
+            var id = args.Reference("findingId", SurfacedSet.Finding, required: true).Value;
+            var description = args.Text("description", 10, Regtech.Domain.Findings.RemediationAction.TextMaxLength);
+            _findings.CheckAiRemediation(run.EngagementId, id, description);
+            var json = Json(w =>
+            {
+                w.WriteString("findingId", id.ToString("D"));
+                w.WriteString("description", description);
+            });
+            return Proposal(AgentApprovalKind.RemediationAction, json, "Remediation action (AI draft, no owner or date) for finding " + id.ToString("D"));
+        }
+
         private ToolOutcome ApprovedControls(AgentRun run)
         {
             var lines = _risk.ApprovedControlsForAgent(run.EngagementId, MaxListedItems);
@@ -411,6 +453,7 @@ namespace Regtech.Application.Agents
             var rating = args.Text("rating", 3, 6);
             if (rating != "High" && rating != "Medium" && rating != "Low") throw new ValidationFailedException("rating must be High, Medium or Low.");
             var recommendation = args.Text("recommendation", 3, 2000);
+            Regtech.Application.Findings.FindingService.CheckAiWording(title, condition, recommendation);
             var json = Json(w =>
             {
                 w.WriteString("title", title);

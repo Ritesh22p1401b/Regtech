@@ -13,6 +13,7 @@ namespace Regtech.Engagements
         protected global::System.Web.UI.WebControls.HyperLink ProgrammeLink;
         protected global::System.Web.UI.WebControls.HyperLink WorkpapersLink;
         protected global::System.Web.UI.WebControls.HyperLink AnalyticsLink;
+        protected global::System.Web.UI.WebControls.HyperLink FindingsLink;
         protected global::System.Web.UI.WebControls.HyperLink AgentsLink;
         protected global::System.Web.UI.WebControls.Literal Heading;
         protected global::System.Web.UI.WebControls.Literal StatusLabel;

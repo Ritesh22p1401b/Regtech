@@ -201,6 +201,7 @@ namespace Regtech.Application.Agents
         public const string File = "File";
         public const string Unit = "Unit";
         public const string Workpaper = "Workpaper";
+        public const string Finding = "Finding";
 
         public static string Key(string kind, Guid id) => kind + ":" + id.ToString("D");
 

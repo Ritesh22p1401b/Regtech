@@ -34,15 +34,18 @@ namespace Regtech.Application.Agents
         private readonly Regtech.Application.Risk.RiskService _risk;
         private readonly Regtech.Application.Workpapers.WorkpaperService _workpapers;
         private readonly Regtech.Application.Analytics.AnalyticsService _analytics;
+        private readonly Regtech.Application.Findings.FindingService _findings;
 
         internal AgentService(ReguAuditDbContext db, AccessControl access, AiGatewayService ai, EvidenceService evidence,
             RegulatoryLibraryService library, EngagementService engagements, Regtech.Application.Risk.RiskService risk,
-            Regtech.Application.Workpapers.WorkpaperService workpapers, Regtech.Application.Analytics.AnalyticsService analytics)
+            Regtech.Application.Workpapers.WorkpaperService workpapers, Regtech.Application.Analytics.AnalyticsService analytics,
+            Regtech.Application.Findings.FindingService findings)
             : base(db, access)
         {
             _risk = risk;
             _workpapers = workpapers;
             _analytics = analytics;
+            _findings = findings;
             _ai = ai;
             _evidence = evidence;
             _library = library;
@@ -235,8 +238,8 @@ namespace Regtech.Application.Agents
                 DecidedUtc = a.DecidedUtc,
                 DecisionNote = a.DecisionNote,
                 CreatedEntityId = a.CreatedEntityId,
-                RetainedNote = a.Status == AgentApprovalStatus.Approved && a.Kind == AgentApprovalKind.Finding
-                    ? "Approved draft retained here; the findings module arrives in Phase 10."
+                RetainedNote = a.Status == AgentApprovalStatus.Approved && a.Kind == AgentApprovalKind.Finding && a.CreatedEntityId == null
+                    ? "Approved before the findings module existed; the engagement lead or a partner can turn it into an AI-suggested finding on the Findings page."
                     : null,
                 CanDecide = a.Status == AgentApprovalStatus.Pending && MayDecide(access, a.Kind),
                 RowVersion = a.RowVersion
@@ -694,8 +697,9 @@ namespace Regtech.Application.Agents
 
         /// <summary>
         /// Approves or rejects a pending proposal. Approving runs the action as the approver, in the same transaction as
-        /// the decision: an evidence request is created in Not requested (draft) status; programme and finding drafts are
-        /// retained on the approval until their modules exist. Answers to questions resume the run.
+        /// the decision: an evidence request is created in Not requested (draft) status; a programme, an AI-suggested finding,
+        /// a workpaper or report-summary AI draft, or an Open remediation action is created for humans to complete. Answers to
+        /// questions resume the run.
         /// </summary>
         public void DecideApproval(Guid approvalId, bool approve, string note, byte[] rowVersion)
         {
@@ -735,6 +739,24 @@ namespace Regtech.Application.Agents
                     _workpapers.StoreAiDraft(approval.EngagementId, n.WorkpaperId, n.Narrative, approval.Id);
                     approval.CreatedEntityId = n.WorkpaperId;
                 }
+                if (approve && approval.Kind == AgentApprovalKind.Finding)
+                {
+                    // An AI-suggested draft finding prepared by the run's initiator. It must be confirmed against the evidence
+                    // before submission, and approved by someone who neither prepared nor confirmed it.
+                    var initiator = Db.AgentRuns.AsNoTracking().Where(r => r.Id == approval.RunId).Select(r => r.InitiatedByUserId).Single();
+                    approval.CreatedEntityId = _findings.CreateFromAiApproval(approval, initiator);
+                }
+                if (approve && approval.Kind == AgentApprovalKind.ReportSummary)
+                {
+                    // Kept as the draft report's AI summary; a human adopts (and may edit) it before it counts.
+                    approval.CreatedEntityId = _findings.StoreAiReportSummary(approval.EngagementId, ReportSummaryFrom(approval.PayloadJson), approval.Id);
+                }
+                if (approve && approval.Kind == AgentApprovalKind.RemediationAction)
+                {
+                    // An Open action without owner or target date; management or the team completes it.
+                    var r = RemediationFrom(approval.PayloadJson);
+                    approval.CreatedEntityId = _findings.StoreAiRemediation(approval.EngagementId, r.FindingId, r.Description, approval.Id);
+                }
                 approval.Status = approve ? AgentApprovalStatus.Approved : AgentApprovalStatus.Rejected;
                 approval.DecidedByUserId = Access.CurrentUserId;
                 approval.DecidedUtc = DateTime.UtcNow;
@@ -745,8 +767,7 @@ namespace Regtech.Application.Agents
 
                 Audit(approve ? AuditActions.AgentApprovalApproved : AuditActions.AgentApprovalRejected, approval.OrganisationId, "AgentApproval", approval.Id,
                     "Run=" + approval.RunId + "; Kind=" + approval.Kind + "; InjectionSuspected=" + approval.InjectionSuspected +
-                    (approval.CreatedEntityId.HasValue ? "; Created=" + (approval.Kind == AgentApprovalKind.AuditProgramme ? "Programme " : approval.Kind == AgentApprovalKind.WorkpaperNarrative ? "WorkpaperAiDraft " : "EvidenceRequest ") + approval.CreatedEntityId : "") +
-                    (approve && approval.Kind == AgentApprovalKind.Finding ? "; Retained=ApprovedDraft" : ""));
+                    (approval.CreatedEntityId.HasValue ? "; Created=" + CreatedKind(approval.Kind) + " " + approval.CreatedEntityId : ""));
             }, "This proposal was decided by someone else. Reload and try again.");
         }
 
@@ -794,6 +815,33 @@ namespace Regtech.Application.Agents
                     }
                 }
                 return (S(root, "title"), S(root, "objectives"), steps);
+            }
+        }
+
+        private static string CreatedKind(AgentApprovalKind kind)
+        {
+            switch (kind)
+            {
+                case AgentApprovalKind.AuditProgramme: return "Programme";
+                case AgentApprovalKind.WorkpaperNarrative: return "WorkpaperAiDraft";
+                case AgentApprovalKind.Finding: return "Finding";
+                case AgentApprovalKind.ReportSummary: return "ReportAiSummary";
+                case AgentApprovalKind.RemediationAction: return "RemediationAction";
+                default: return "EvidenceRequest";
+            }
+        }
+
+        private static string ReportSummaryFrom(string payload)
+        {
+            using (var doc = JsonDocument.Parse(payload)) return doc.RootElement.GetProperty("summary").GetString();
+        }
+
+        private static (Guid FindingId, string Description) RemediationFrom(string payload)
+        {
+            using (var doc = JsonDocument.Parse(payload))
+            {
+                var root = doc.RootElement;
+                return (Guid.Parse(root.GetProperty("findingId").GetString()), root.GetProperty("description").GetString());
             }
         }
 
