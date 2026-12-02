@@ -138,5 +138,32 @@ namespace Regtech.Domain.Auditing
         public const string ProgrammeCreated = "ProgrammeCreated";
         public const string ProgrammeUpdated = "ProgrammeUpdated";
         public const string ProgrammeApproved = "ProgrammeApproved";
+
+        // Phase 8: procedures, workpapers, concurrent-auditor register
+        public const string ProcedureCreated = "ProcedureCreated";
+        public const string ProcedureUpdated = "ProcedureUpdated";
+        public const string ProcedureApproved = "ProcedureApproved";
+        public const string ProcedureRetired = "ProcedureRetired";
+        public const string ProcedureStarterAdded = "ProcedureStarterAdded";
+        public const string WorkpaperCreated = "WorkpaperCreated";
+        public const string WorkpaperUpdated = "WorkpaperUpdated";
+        public const string WorkpaperSampleDrawn = "WorkpaperSampleDrawn";
+        public const string WorkpaperResultRecorded = "WorkpaperResultRecorded";
+        public const string WorkpaperExceptionRecorded = "WorkpaperExceptionRecorded";
+        public const string WorkpaperExceptionDisposed = "WorkpaperExceptionDisposed";
+        public const string WorkpaperEvidenceLinked = "WorkpaperEvidenceLinked";
+        public const string WorkpaperPhysicalVerificationRecorded = "WorkpaperPhysicalVerificationRecorded";
+        public const string WorkpaperAiDraftStored = "WorkpaperAiDraftStored";
+        public const string WorkpaperAiDraftAdopted = "WorkpaperAiDraftAdopted";
+        public const string WorkpaperSubmitted = "WorkpaperSubmitted";
+        public const string WorkpaperReturned = "WorkpaperReturned";
+        public const string WorkpaperReviewed = "WorkpaperReviewed";
+        public const string ReviewNoteRaised = "ReviewNoteRaised";
+        public const string ReviewNoteResponded = "ReviewNoteResponded";
+        public const string ReviewNoteCleared = "ReviewNoteCleared";
+        public const string ConcurrentAuditPolicyRecorded = "ConcurrentAuditPolicyRecorded";
+        public const string ConcurrentAuditorSaved = "ConcurrentAuditorSaved";
+        public const string AuditorAssignmentAdded = "AuditorAssignmentAdded";
+        public const string AuditorAssignmentRemoved = "AuditorAssignmentRemoved";
     }
 }

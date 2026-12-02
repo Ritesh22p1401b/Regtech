@@ -10,6 +10,27 @@
 | 5: AI provider gateway | **Approved** | 2026-11-29 |
 | 6: Bounded agent workflows | **Approved** | 2026-11-29 |
 | 7: RBIA risk assessment and audit planning | **Complete, awaiting approval** | 2026-11-29 |
+| 8: Banking audit procedures and workpapers | **Complete, awaiting approval** | 2026-12-02 |
+
+## Phase 8: Banking audit procedures and workpapers
+
+Details, schema changes and verified results are in `PHASE8_REPORT.md`. The design and decisions W1–W11 are in `PHASE8_DESIGN.md`.
+
+**Done (verified 2026-12-02):**
+- Domain (`Regtech.Domain/Workpapers`: `SamplingEngine` `seeded-sha256-1`, `WorkpaperRules`, `ConcurrentAuditRules`, para 11 starter), `WorkpaperService`, agent tools `list_workpapers` / `draft_workpaper_narrative`.
+- Pages: `/Audit/Procedures`, `/Audit/Procedure`, `/Audit/Auditors`, `/Engagements/Workpapers`, `/Engagements/Workpaper`. There is a Workpapers link on the engagement page and a nav entry on both master pages.
+- Fix: `GetWorkpaper.CanSignOff` now also excludes the person who recorded physical verification, matching `SignOffWorkpaper`.
+- MSBuild: 0 errors, 0 warnings, no new binding redirects. `aspnet_compiler` precompiles every page; a planted markup error was caught.
+- `dotnet test`: **454 passed, 0 failed** (70 more than Phase 7).
+- Migration `Phase8_Workpapers` previewed: only `wp` CREATE/ALTER statements, plus the `agent.Approvals` kind CHECK constraint widened to 1–5 (drop and re-add, no data change). Applied to `ReguAudit`.
+
+- Mutation checks: 3/3 caught (branch tenure limit, sampling seed, author approving their own procedure).
+- IIS Express end to end: **80/80** checks on a fresh `ReguAudit_E2E` database, using test accounts created through the app.
+- Audit hash chains intact: `ReguAudit_E2E` 95 events, dev `ReguAudit` 672 events.
+
+**For approval:** see section 5 of `PHASE8_REPORT.md` (W1–W11, the tenure and age readings, AI narrative adoption).
+
+**Next (needs approval):** Phase 9.
 
 ## Phase 7: RBIA risk assessment and audit planning
 

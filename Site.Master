@@ -50,6 +50,7 @@
                         <li class="nav-item"><a class="nav-link" href="/">My organisations</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Library/">Regulatory library</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Risk/">Risk and audit plan</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Audit/Procedures">Audit procedures</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Evidence/Mine">My evidence requests</a></li>
                         <% if (Nav.PlatformAdministrator) { %>
                         <li class="nav-item"><a class="nav-link" href="/Admin/Organisations">Platform administration</a></li>

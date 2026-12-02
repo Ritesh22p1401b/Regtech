@@ -11,6 +11,7 @@ using Regtech.Domain.Organisations;
 using Regtech.Domain.Regulatory;
 using Regtech.Domain.Evidence;
 using Regtech.Domain.Risk;
+using Regtech.Domain.Workpapers;
 using Regtech.Infrastructure.Identity;
 
 namespace Regtech.Infrastructure.Persistence
@@ -85,6 +86,16 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<AuditProgramme> Programmes { get; set; }
         public DbSet<AuditProgrammeStep> ProgrammeSteps { get; set; }
 
+        public DbSet<AuditProcedure> Procedures { get; set; }
+        public DbSet<Workpaper> Workpapers { get; set; }
+        public DbSet<WorkpaperSampleItem> SampleItems { get; set; }
+        public DbSet<WorkpaperException> WorkpaperExceptions { get; set; }
+        public DbSet<WorkpaperEvidenceLink> WorkpaperEvidence { get; set; }
+        public DbSet<WorkpaperReviewNote> ReviewNotes { get; set; }
+        public DbSet<ConcurrentAuditPolicy> ConcurrentAuditPolicies { get; set; }
+        public DbSet<ConcurrentAuditor> ConcurrentAuditors { get; set; }
+        public DbSet<AuditorAssignment> AuditorAssignments { get; set; }
+
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder); // Identity tables
@@ -104,6 +115,7 @@ namespace Regtech.Infrastructure.Persistence
             MapAi(modelBuilder);
             MapAgents(modelBuilder);
             MapRisk(modelBuilder);
+            MapWorkpapers(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -499,6 +511,100 @@ namespace Regtech.Infrastructure.Persistence
             gs.Property(x => x.ExpectedEvidence).HasMaxLength(AuditProgrammeStep.EvidenceMaxLength);
             gs.Property(x => x.ClauseIds).HasMaxLength(AuditProgrammeStep.ClauseIdsMaxLength);
             gs.HasIndex(x => new { x.ProgrammeId, x.Sequence }).IsUnique();
+        }
+
+        private static void MapWorkpapers(DbModelBuilder mb)
+        {
+            var p = mb.Entity<AuditProcedure>().ToTable("Procedures", "wp");
+            p.Property(x => x.Code).HasMaxLength(AuditProcedure.CodeMaxLength).IsRequired();
+            p.Property(x => x.Area).HasMaxLength(AuditProcedure.AreaMaxLength).IsRequired();
+            p.Property(x => x.Title).HasMaxLength(AuditProcedure.TitleMaxLength).IsRequired();
+            p.Property(x => x.Objective).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.Criterion).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.RequiredEvidence).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.Population).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.TestSteps).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.ExpectedResult).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.ExceptionConditions).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.Limitations).HasMaxLength(AuditProcedure.TextMaxLength);
+            p.Property(x => x.SourceNote).HasMaxLength(AuditProcedure.SourceMaxLength);
+            p.Property(x => x.ClauseIds).HasMaxLength(AuditProcedure.ClauseIdsMaxLength);
+            p.Property(x => x.AuditTypes).HasMaxLength(AuditProcedure.ListMaxLength);
+            p.Property(x => x.EntityCategories).HasMaxLength(AuditProcedure.ListMaxLength);
+            p.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            p.Property(x => x.UpdatedByUserId).HasMaxLength(128);
+            p.Property(x => x.ApprovedByUserId).HasMaxLength(128);
+            p.Property(x => x.RetiredByUserId).HasMaxLength(128);
+            p.Property(x => x.RowVersion).IsRowVersion();
+            p.HasIndex(x => new { x.OrganisationId, x.Code, x.Version }).IsUnique();
+
+            var w = mb.Entity<Workpaper>().ToTable("Workpapers", "wp");
+            w.Property(x => x.Title).HasMaxLength(Workpaper.TitleMaxLength).IsRequired();
+            w.Property(x => x.PopulationDescription).HasMaxLength(Workpaper.TextMaxLength);
+            w.Property(x => x.PopulationSource).HasMaxLength(Workpaper.ShortMaxLength);
+            w.Property(x => x.CompletenessNote).HasMaxLength(Workpaper.TextMaxLength);
+            w.Property(x => x.SamplingEngineVersion).HasMaxLength(40);
+            w.Property(x => x.SamplingRationale).HasMaxLength(Workpaper.TextMaxLength);
+            w.Property(x => x.SampleDrawnByUserId).HasMaxLength(128);
+            w.Property(x => x.ClauseIds).HasMaxLength(Workpaper.ClauseIdsMaxLength);
+            w.Property(x => x.Narrative).HasMaxLength(Workpaper.NarrativeMaxLength);
+            w.Property(x => x.AiDraftNarrative).HasMaxLength(Workpaper.NarrativeMaxLength);
+            w.Property(x => x.PhysicalVerifiedByUserId).HasMaxLength(128);
+            w.Property(x => x.PhysicalVerificationPlace).HasMaxLength(Workpaper.ShortMaxLength);
+            w.Property(x => x.PhysicalVerificationNote).HasMaxLength(Workpaper.TextMaxLength);
+            w.Property(x => x.ResultSha256).HasMaxLength(64).IsFixedLength();
+            w.Property(x => x.ReturnNote).HasMaxLength(Workpaper.TextMaxLength);
+            w.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            w.Property(x => x.UpdatedByUserId).HasMaxLength(128);
+            w.Property(x => x.SubmittedByUserId).HasMaxLength(128);
+            w.Property(x => x.ReviewedByUserId).HasMaxLength(128);
+            w.Property(x => x.RowVersion).IsRowVersion();
+            w.HasIndex(x => new { x.EngagementId, x.Number }).IsUnique();
+
+            var s = mb.Entity<WorkpaperSampleItem>().ToTable("SampleItems", "wp");
+            s.Property(x => x.ItemReference).HasMaxLength(WorkpaperSampleItem.ReferenceMaxLength);
+            s.Property(x => x.Note).HasMaxLength(WorkpaperSampleItem.NoteMaxLength);
+            s.Property(x => x.TestedByUserId).HasMaxLength(128);
+            s.HasIndex(x => new { x.WorkpaperId, x.Sequence }).IsUnique();
+
+            var e = mb.Entity<WorkpaperException>().ToTable("Exceptions", "wp");
+            e.Property(x => x.Description).HasMaxLength(WorkpaperException.TextMaxLength).IsRequired();
+            e.Property(x => x.DispositionNote).HasMaxLength(WorkpaperException.TextMaxLength);
+            e.Property(x => x.DispositionReference).HasMaxLength(WorkpaperException.ReferenceMaxLength);
+            e.Property(x => x.DispositionByUserId).HasMaxLength(128);
+            e.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            e.HasIndex(x => x.WorkpaperId);
+
+            var l = mb.Entity<WorkpaperEvidenceLink>().ToTable("WorkpaperEvidence", "wp").HasKey(x => new { x.WorkpaperId, x.EvidenceFileId });
+            l.Property(x => x.LinkedByUserId).HasMaxLength(128).IsRequired();
+
+            var n = mb.Entity<WorkpaperReviewNote>().ToTable("ReviewNotes", "wp");
+            n.Property(x => x.Text).HasMaxLength(WorkpaperReviewNote.TextMaxLength).IsRequired();
+            n.Property(x => x.Response).HasMaxLength(WorkpaperReviewNote.TextMaxLength);
+            n.Property(x => x.RaisedByUserId).HasMaxLength(128).IsRequired();
+            n.Property(x => x.RespondedByUserId).HasMaxLength(128);
+            n.Property(x => x.ClearedByUserId).HasMaxLength(128);
+            n.HasIndex(x => x.WorkpaperId);
+
+            var cp = mb.Entity<ConcurrentAuditPolicy>().ToTable("ConcurrentAuditPolicies", "wp");
+            cp.Property(x => x.PolicyReference).HasMaxLength(ConcurrentAuditPolicy.ReferenceMaxLength).IsRequired();
+            cp.Property(x => x.Note).HasMaxLength(ConcurrentAuditPolicy.NoteMaxLength);
+            cp.Property(x => x.UpdatedByUserId).HasMaxLength(128).IsRequired();
+            cp.Property(x => x.RowVersion).IsRowVersion();
+            cp.HasIndex(x => x.RegulatedEntityId).IsUnique();
+
+            var ca = mb.Entity<ConcurrentAuditor>().ToTable("ConcurrentAuditors", "wp");
+            ca.Property(x => x.Name).HasMaxLength(ConcurrentAuditor.NameMaxLength).IsRequired();
+            ca.Property(x => x.Note).HasMaxLength(ConcurrentAuditor.NoteMaxLength);
+            ca.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            ca.Property(x => x.UpdatedByUserId).HasMaxLength(128);
+            ca.Property(x => x.RowVersion).IsRowVersion();
+            ca.HasIndex(x => x.RegulatedEntityId);
+
+            var aa = mb.Entity<AuditorAssignment>().ToTable("AuditorAssignments", "wp");
+            aa.Property(x => x.Note).HasMaxLength(AuditorAssignment.NoteMaxLength);
+            aa.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            aa.HasIndex(x => x.AuditorId);
         }
 
         private static void MapAudit(DbModelBuilder mb)

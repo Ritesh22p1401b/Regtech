@@ -10,6 +10,7 @@ using Regtech.Application.Library;
 using Regtech.Application.Organisations;
 using Regtech.Application.Platform;
 using Regtech.Application.Risk;
+using Regtech.Application.Workpapers;
 using Regtech.Infrastructure.Documents;
 using Regtech.Infrastructure.Evidence;
 using Regtech.Infrastructure.Identity;
@@ -76,8 +77,11 @@ namespace Regtech.Application
                 string.IsNullOrWhiteSpace(ai?.SecretStorePath) ? AiSettings.DefaultSecretStorePath : ai.SecretStorePath));
             Ai = new AiGatewayService(_db, access, secrets, new AiProviderRegistry(aiHandler));
             Risk = new RiskService(_db, access, Library);
-            Agents = new AgentService(_db, access, Ai, Evidence, Library, Engagements, Risk);
+            Workpapers = new WorkpaperService(_db, access, Library);
+            Agents = new AgentService(_db, access, Ai, Evidence, Library, Engagements, Risk, Workpapers);
         }
+
+        public WorkpaperService Workpapers { get; }
 
         public AiGatewayService Ai { get; }
 

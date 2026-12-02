@@ -85,6 +85,18 @@ namespace Regtech.Tests.Security
             }));
             yield return Op("GetProgrammes", (app, b, e) => app.Risk.GetProgrammes(e));
             yield return Op("CreateProgramme", (app, b, e) => app.Risk.CreateProgramme(e, "Hostile", null));
+            // Phase 8: procedures (organisation), workpapers (engagement) and the concurrent-auditor register (entity).
+            yield return Op("GetProcedures", (app, b, e) => app.Workpapers.GetProcedures(b.OrganisationId));
+            yield return Op("CreateProcedure", (app, b, e) => app.Workpapers.CreateProcedure(b.OrganisationId, Regtech.Tests.Workpapers.WorkWorld.Complete("HOSTILE")));
+            yield return Op("AddConcurrentAuditStarter", (app, b, e) => app.Workpapers.AddConcurrentAuditStarter(b.OrganisationId));
+            yield return Op("GetWorkpapers", (app, b, e) => app.Workpapers.GetWorkpapers(e));
+            yield return Op("CreateWorkpaper", (app, b, e) => app.Workpapers.CreateWorkpaper(e, new Regtech.Application.Workpapers.WorkpaperCreateInput { ProcedureId = Guid.NewGuid() }));
+            yield return Op("GetAuditorRegister", (app, b, e) => app.Workpapers.GetAuditorRegister(b.EntityId));
+            yield return Op("AddAuditor", (app, b, e) => app.Workpapers.AddAuditor(b.EntityId, new Regtech.Application.Workpapers.AuditorInput { Name = "Hostile", Kind = Regtech.Domain.Workpapers.AuditorKind.ExternalFirm }));
+            yield return Op("RecordConcurrentAuditPolicy", (app, b, e) => app.Workpapers.RecordConcurrentAuditPolicy(b.EntityId, new Regtech.Application.Workpapers.PolicyInput
+            {
+                PolicyReference = "HOSTILE", ApprovedOn = new DateTime(2026, 1, 1), TenureBreakMonths = 12
+            }, null));
             yield return Op("CreateEngagementInOtherOrg",(app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
             {
                 OrganisationId = b.OrganisationId, RegulatedEntityId = b.EntityId, Reference = "X", Title = "X",
@@ -150,6 +162,55 @@ namespace Regtech.Tests.Security
                 app => app.Risk.GeneratePlan(plan, null),
                 app => app.Risk.ApproveProgramme(programme, null),
                 app => app.Risk.AddProgrammeStep(programme, new Regtech.Application.Risk.ProgrammeStepInput { Area = "X", Procedure = "X" })
+            };
+            foreach (var actor in new[] { a.OrgAdmin, a.Partner, a.Manager, a.Client })
+            {
+                foreach (var operation in operations)
+                {
+                    var before = TestWorld.CountEvents(AuditActions.AccessDenied, actor);
+                    using (var app = TestWorld.As(actor))
+                    {
+                        var ex = Assert.Throws<AccessDeniedException>(() => operation(app));
+                        Assert.Equal(AccessDeniedException.GenericMessage, ex.Message);
+                    }
+                    Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > before);
+                }
+            }
+        }
+
+        [Fact]
+        public void Cross_tenant_workpaper_procedure_and_auditor_ids_are_denied_and_recorded()
+        {
+            var (a, b, _) = World.Value;
+            var wb = Regtech.Tests.Workpapers.WorkWorld.Create(b);
+            var procedure = wb.ApprovedProcedure();
+            var workpaper = wb.Workpaper(procedure);
+            var engagementA = TestWorld.CreateEngagement(a);
+            Guid exception, auditor;
+            using (var app = TestWorld.As(b.Auditor))
+                exception = app.Workpapers.AddException(workpaper, new Regtech.Application.Workpapers.ExceptionInput { Description = "Synthetic B exception" });
+            using (var app = TestWorld.As(b.Manager))
+                auditor = app.Workpapers.AddAuditor(b.EntityId, new Regtech.Application.Workpapers.AuditorInput { Name = "Synthetic B firm", Kind = Regtech.Domain.Workpapers.AuditorKind.ExternalFirm });
+
+            var operations = new Action<ReguAuditApplication>[]
+            {
+                app => app.Workpapers.GetProcedure(procedure),
+                app => app.Workpapers.ApproveProcedure(procedure, null),
+                app => app.Workpapers.RetireProcedure(procedure, null),
+                app => app.Workpapers.NewProcedureVersion(procedure),
+                app => app.Workpapers.CreateWorkpaper(engagementA, new Regtech.Application.Workpapers.WorkpaperCreateInput { ProcedureId = procedure }),
+                app => app.Workpapers.GetWorkpaper(workpaper),
+                app => app.Workpapers.SaveNarrative(workpaper, "hostile", null),
+                app => app.Workpapers.DrawSample(workpaper, 1, 1, null),
+                app => app.Workpapers.AddSampleItem(workpaper, "hostile"),
+                app => app.Workpapers.AddException(workpaper, new Regtech.Application.Workpapers.ExceptionInput { Description = "hostile" }),
+                app => app.Workpapers.DisposeException(workpaper, exception, new Regtech.Application.Workpapers.DispositionInput { Disposition = Regtech.Domain.Workpapers.ExceptionDisposition.NotAnException, Note = "hostile" }),
+                app => app.Workpapers.RecordPhysicalVerification(workpaper, new Regtech.Application.Workpapers.PhysicalVerificationInput { PerformedOn = DateTime.UtcNow.Date, Place = "hostile" }),
+                app => app.Workpapers.SubmitWorkpaper(workpaper, null),
+                app => app.Workpapers.RaiseReviewNote(workpaper, "hostile"),
+                app => app.Workpapers.SignOffWorkpaper(workpaper, null),
+                app => app.Workpapers.UpdateAuditor(auditor, new Regtech.Application.Workpapers.AuditorInput { Name = "hostile", Kind = Regtech.Domain.Workpapers.AuditorKind.ExternalFirm }, null),
+                app => app.Workpapers.AddAssignment(auditor, new Regtech.Application.Workpapers.AssignmentInput { BusinessUnitId = b.BranchA, StartDate = new DateTime(2026, 1, 1) })
             };
             foreach (var actor in new[] { a.OrgAdmin, a.Partner, a.Manager, a.Client })
             {

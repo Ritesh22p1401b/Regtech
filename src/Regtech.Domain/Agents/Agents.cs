@@ -35,7 +35,9 @@ namespace Regtech.Domain.Agents
         CreateDraftAuditProgramme = 11,
         CreateDraftFinding = 12,
         RequestHumanApproval = 13,
-        Delegate = 14
+        Delegate = 14,
+        ListWorkpapers = 15,
+        DraftWorkpaperNarrative = 16
     }
 
     public enum AgentRunStatus
@@ -73,7 +75,8 @@ namespace Regtech.Domain.Agents
         EvidenceRequest = 1,
         AuditProgramme = 2,
         Finding = 3,
-        Decision = 4
+        Decision = 4,
+        WorkpaperNarrative = 5
     }
 
     public enum AgentApprovalStatus
@@ -279,7 +282,13 @@ namespace Regtech.Domain.Agents
                 "Asks the engagement team a question and pauses until a human answers.", "{\"question\": \"...\"}", true, null),
             new AgentToolDefinition(AgentTool.Delegate, "delegate",
                 "Hands a sub-task to a specialist agent and returns its draft result.",
-                "{\"agent\": \"specialist key\", \"task\": \"...\"}", false, null)
+                "{\"agent\": \"specialist key\", \"task\": \"...\"}", false, null),
+            new AgentToolDefinition(AgentTool.ListWorkpapers, "list_workpapers",
+                "Workpapers of this engagement: procedure, status, sampling method, item and exception counts, and whether physical verification was recorded by an auditor. Read only.",
+                "{}", false, null),
+            new AgentToolDefinition(AgentTool.DraftWorkpaperNarrative, "draft_workpaper_narrative",
+                "Proposes a draft narrative for a draft workpaper. Once a human approves it, it is kept as an AI draft that an auditor must adopt. Describe documents and recorded results only; never state that physical verification, counting or inspection took place.",
+                "{\"workpaperId\": \"id from list_workpapers\", \"narrative\": \"20-6000 characters\"}", true, null)
         };
 
         public static readonly IReadOnlyList<AgentDefinition> Agents = new[]
@@ -305,18 +314,20 @@ namespace Regtech.Domain.Agents
             new AgentDefinition(AgentKind.EvidenceReview, "evidence-review", "Evidence review", 1,
                 "Review the evidence received against what was requested, identify gaps, and propose evidence requests for what is missing.",
                 null, AgentTool.ListMissingEvidence, AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.RunApprovedProcedure, AgentTool.CreateDraftEvidenceRequest),
-            new AgentDefinition(AgentKind.LoanFileReview, "loan-file-review", "Banking loan file review", 1,
-                "Review uploaded loan file documents for completeness against applicable clauses, and propose evidence requests or draft findings.",
-                "Structured loan data and checklists arrive in Phase 8; works from uploaded documents only.",
-                AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.SearchApprovedClauses, AgentTool.ListMissingEvidence, AgentTool.CreateDraftEvidenceRequest, AgentTool.CreateDraftFinding),
+            new AgentDefinition(AgentKind.LoanFileReview, "loan-file-review", "Banking loan file review", 2,
+                "Review uploaded loan file documents for completeness against applicable clauses and the engagement's workpapers, and propose evidence requests, draft findings or draft workpaper narratives.",
+                "Works from uploaded documents and workpaper summaries; it cannot record results or attest physical verification of securities. Structured loan data imports arrive in Phase 9.",
+                AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.SearchApprovedClauses, AgentTool.ListMissingEvidence, AgentTool.CreateDraftEvidenceRequest, AgentTool.CreateDraftFinding,
+                AgentTool.ListWorkpapers, AgentTool.DraftWorkpaperNarrative),
             new AgentDefinition(AgentKind.TransactionAnalytics, "transaction-analytics", "Transaction analytics", 1,
                 "Describe the transaction population and the results of approved deterministic procedures.",
                 "Transaction imports and analytics arrive in Phase 9.",
                 AgentTool.SummariseTransactionPopulation, AgentTool.RunApprovedProcedure),
-            new AgentDefinition(AgentKind.ControlTesting, "control-testing", "Control testing", 1,
-                "Assess evidence of control operation and propose draft findings for exceptions.",
-                "Test execution arrives in Phase 9.",
-                AgentTool.GetApprovedControls, AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.RunApprovedProcedure, AgentTool.CreateDraftFinding),
+            new AgentDefinition(AgentKind.ControlTesting, "control-testing", "Control testing", 2,
+                "Assess evidence of control operation against the engagement's workpapers, propose draft findings for exceptions and draft workpaper narratives.",
+                "Results, exceptions and sign-off are recorded by auditors in workpapers; the agent reads summaries and drafts narratives only. Transaction analytics arrive in Phase 9.",
+                AgentTool.GetApprovedControls, AgentTool.ListEvidenceFiles, AgentTool.InspectDocumentExtraction, AgentTool.RunApprovedProcedure, AgentTool.CreateDraftFinding,
+                AgentTool.ListWorkpapers, AgentTool.DraftWorkpaperNarrative),
             new AgentDefinition(AgentKind.FindingsReporting, "findings-reporting", "Findings and reporting", 1,
                 "Draft findings with condition, criteria (cited clauses), evidence and recommendation.",
                 "The findings and reporting module arrives in Phase 10; approved drafts are kept until then.",
@@ -357,6 +368,7 @@ namespace Regtech.Domain.Agents
                 case AgentTool.CreateDraftAuditProgramme: return AgentApprovalKind.AuditProgramme;
                 case AgentTool.CreateDraftFinding: return AgentApprovalKind.Finding;
                 case AgentTool.RequestHumanApproval: return AgentApprovalKind.Decision;
+                case AgentTool.DraftWorkpaperNarrative: return AgentApprovalKind.WorkpaperNarrative;
                 default: return null;
             }
         }

@@ -84,5 +84,12 @@ MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Cur
   - The Risk Management rating (`RiskManager` role only) is display-only. It never feeds the IA score.
   - Agent tools are read-only (`RiskService.Programmes.cs` helpers). No agent tool may write scores, ratings, overrides or plans.
   - Tests use `RiskWorld` (`tests/Regtech.Tests/Risk`). Its frequencies are test values.
+- **Procedures and workpapers** (`App.Workpapers`, schema `wp`): procedures per organisation, workpapers per engagement, and the concurrent-auditor register per entity.
+  - Procedures go Draft → Approved → Retired. Approval needs every field and a manager or partner other than the author. Changes go into a new version.
+  - Sampling goes through `SamplingEngine` (seeded, reproducible). Results are human-entered or computed by amount comparison. The conclusion hash is stored at submission and must reproduce at sign-off.
+  - Physical verification is recorded only by the person who did it, never by an agent or from documents. The system never says "fraud".
+  - Rotation rules (`ConcurrentAuditRules`) apply to commercial banks only and report violations rather than blocking them.
+  - Pages can be precompiled with `aspnet_compiler -v /Regtech -p <repo>` (no target dir) to catch markup errors.
+- **End-to-end checks**: the `tools/e2e` C# driver runs against IIS Express and a throwaway `ReguAudit_E2E` database, never the dev DB. See its README. Add each phase's checks to `Checks.cs`. No Python on this machine.
 - **Shell gotchas**: awk `-v` and sed mangle Windows backslash paths in content (`Regtech.csproj`!), so use the Edit tool for csproj changes. An awk `NR==FNR` guard with an empty first file swallows the whole input.
 - **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

@@ -32,12 +32,15 @@ namespace Regtech.Application.Agents
         private readonly RegulatoryLibraryService _library;
         private readonly EngagementService _engagements;
         private readonly Regtech.Application.Risk.RiskService _risk;
+        private readonly Regtech.Application.Workpapers.WorkpaperService _workpapers;
 
         internal AgentService(ReguAuditDbContext db, AccessControl access, AiGatewayService ai, EvidenceService evidence,
-            RegulatoryLibraryService library, EngagementService engagements, Regtech.Application.Risk.RiskService risk)
+            RegulatoryLibraryService library, EngagementService engagements, Regtech.Application.Risk.RiskService risk,
+            Regtech.Application.Workpapers.WorkpaperService workpapers)
             : base(db, access)
         {
             _risk = risk;
+            _workpapers = workpapers;
             _ai = ai;
             _evidence = evidence;
             _library = library;
@@ -723,6 +726,13 @@ namespace Regtech.Application.Agents
                     var p = ProgrammeFrom(approval.PayloadJson);
                     approval.CreatedEntityId = _risk.CreateProgrammeFromAgent(approval.EngagementId, p.Title, p.Objectives, p.Steps, approval.Id, initiator);
                 }
+                if (approve && approval.Kind == AgentApprovalKind.WorkpaperNarrative)
+                {
+                    // Stored as the AI draft on the workpaper (re-checked here); an auditor must adopt it before it counts.
+                    var n = NarrativeFrom(approval.PayloadJson);
+                    _workpapers.StoreAiDraft(approval.EngagementId, n.WorkpaperId, n.Narrative, approval.Id);
+                    approval.CreatedEntityId = n.WorkpaperId;
+                }
                 approval.Status = approve ? AgentApprovalStatus.Approved : AgentApprovalStatus.Rejected;
                 approval.DecidedByUserId = Access.CurrentUserId;
                 approval.DecidedUtc = DateTime.UtcNow;
@@ -733,7 +743,7 @@ namespace Regtech.Application.Agents
 
                 Audit(approve ? AuditActions.AgentApprovalApproved : AuditActions.AgentApprovalRejected, approval.OrganisationId, "AgentApproval", approval.Id,
                     "Run=" + approval.RunId + "; Kind=" + approval.Kind + "; InjectionSuspected=" + approval.InjectionSuspected +
-                    (approval.CreatedEntityId.HasValue ? "; Created=" + (approval.Kind == AgentApprovalKind.AuditProgramme ? "Programme " : "EvidenceRequest ") + approval.CreatedEntityId : "") +
+                    (approval.CreatedEntityId.HasValue ? "; Created=" + (approval.Kind == AgentApprovalKind.AuditProgramme ? "Programme " : approval.Kind == AgentApprovalKind.WorkpaperNarrative ? "WorkpaperAiDraft " : "EvidenceRequest ") + approval.CreatedEntityId : "") +
                     (approve && approval.Kind == AgentApprovalKind.Finding ? "; Retained=ApprovedDraft" : ""));
             }, "This proposal was decided by someone else. Reload and try again.");
         }
@@ -782,6 +792,15 @@ namespace Regtech.Application.Agents
                     }
                 }
                 return (S(root, "title"), S(root, "objectives"), steps);
+            }
+        }
+
+        private static (Guid WorkpaperId, string Narrative) NarrativeFrom(string payload)
+        {
+            using (var doc = JsonDocument.Parse(payload))
+            {
+                var root = doc.RootElement;
+                return (Guid.Parse(root.GetProperty("workpaperId").GetString()), root.GetProperty("narrative").GetString());
             }
         }
 

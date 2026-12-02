@@ -86,6 +86,8 @@ namespace Regtech.Application.Agents
                     case AgentTool.CreateDraftFinding: return ProposeFinding(args);
                     case AgentTool.RequestHumanApproval: return AskHuman(args);
                     case AgentTool.Delegate: return await DelegateAsync(run, access, args, slice, token);
+                    case AgentTool.ListWorkpapers: args.Only(); return Workpapers(run);
+                    case AgentTool.DraftWorkpaperNarrative: return ProposeNarrative(run, args);
                     default: return ToolOutcome.Refused("the tool is not implemented.");
                 }
             }
@@ -212,6 +214,35 @@ namespace Regtech.Application.Agents
                        (lines.Count == 0 ? "(none recorded)" : string.Join("\n", lines.Select(l => "- " + l.Text))) +
                        "\nRatings are fixed by the approved methodology and human approval; do not restate them as your own assessment.";
             return new ToolOutcome { Body = body, InjectionSuspected = UntrustedContent.LooksLikeInjection(body) };
+        }
+
+        private ToolOutcome Workpapers(AgentRun run)
+        {
+            var lines = _workpapers.WorkpapersForAgent(run.EngagementId, MaxListedItems);
+            var body = "Workpapers (" + lines.Count + "):\n" + (lines.Count == 0 ? "(none yet)" : string.Join("\n", lines.Select(l => "- " + l.Text))) +
+                       "\nResults, exceptions, physical verification and sign-off are recorded only by auditors. You may propose a draft narrative for a Draft workpaper.";
+            return new ToolOutcome
+            {
+                Body = body,
+                Surfaced = lines.Select(l => SurfacedSet.Key(SurfacedSet.Workpaper, l.Id)).ToList(),
+                InjectionSuspected = UntrustedContent.LooksLikeInjection(body)
+            };
+        }
+
+        public const int MaxNarrativeCharacters = 6000;
+
+        private ToolOutcome ProposeNarrative(AgentRun run, ToolArguments args)
+        {
+            args.Only("workpaperId", "narrative");
+            var id = args.Reference("workpaperId", SurfacedSet.Workpaper, required: true).Value;
+            var narrative = args.Text("narrative", 20, MaxNarrativeCharacters);
+            _workpapers.CheckAiNarrative(run.EngagementId, id, narrative);
+            var json = Json(w =>
+            {
+                w.WriteString("workpaperId", id.ToString("D"));
+                w.WriteString("narrative", narrative);
+            });
+            return Proposal(AgentApprovalKind.WorkpaperNarrative, json, "Workpaper narrative (AI draft) for " + id.ToString("D"));
         }
 
         private ToolOutcome ApprovedControls(AgentRun run)

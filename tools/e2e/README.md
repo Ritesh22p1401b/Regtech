@@ -1,0 +1,33 @@
+# End-to-end driver (IIS Express)
+
+This is a small C# Web Forms client. It loads each page, keeps the cookies, ViewState and event validation, and posts the form as a browser would. It replaced the per-phase shell scripts, which were lost with the session scratchpad. `tools` is in `hiddenSegments`, so the site never serves this folder.
+
+- `Setup.cs` builds a synthetic world through the app itself. It creates a platform admin through `/Setup` (which works only while the user table is empty), two organisations, the members, a commercial bank and a small finance bank with branches, and a concurrent-audit engagement with its team.
+- `Checks.cs` runs the Phase 8 checks: procedures, workpapers, review, the concurrent-auditor register and tenant isolation. Later phases add their checks here.
+
+## Run
+
+Always use a **separate, empty database**. Never use the dev database `ReguAudit`. The setup cannot run against a database that already has users, because `/Setup` answers 404 there.
+
+```powershell
+# 1. Point the site at a throwaway database (restore the file afterwards)
+Copy-Item connectionStrings.config $env:TEMP\connectionStrings.config.bak
+(Get-Content connectionStrings.config) -replace 'Database=ReguAudit;', 'Database=ReguAudit_E2E;' | Set-Content connectionStrings.config
+.\tools\Update-Database.ps1                      # creates ReguAudit_E2E and applies every migration
+
+# 2. Run the site (Debug build)
+& "C:\Program Files\IIS Express\iisexpress.exe" /path:"$PWD" /port:8095 /systray:false
+
+# 3. In another shell
+cd tools\e2e
+dotnet run -- setup      # once per fresh database; writes state.json (git-ignored, holds the generated password)
+dotnet run               # the checks; exit code 0 = all passed
+
+# 4. Afterwards
+Copy-Item $env:TEMP\connectionStrings.config.bak connectionStrings.config
+sqlcmd -S . -Q "ALTER DATABASE ReguAudit_E2E SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE ReguAudit_E2E"
+```
+
+- The checks change data and are not idempotent. For a clean run, drop the database, migrate it again, delete `state.json`, then run `setup` again.
+- Set `REGUAUDIT_E2E_BASE` to use a different URL. The default is `http://localhost:8095`.
+- Phase 8 result on 2026-12-02: 80/80.
