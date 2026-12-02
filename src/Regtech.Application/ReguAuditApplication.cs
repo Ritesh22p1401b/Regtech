@@ -2,6 +2,7 @@
 using Regtech.AI.Providers;
 using Regtech.Application.Account;
 using Regtech.Application.Agents;
+using Regtech.Application.Analytics;
 using Regtech.Application.Ai;
 using Regtech.Application.Common;
 using Regtech.Application.Engagements;
@@ -78,10 +79,13 @@ namespace Regtech.Application
             Ai = new AiGatewayService(_db, access, secrets, new AiProviderRegistry(aiHandler));
             Risk = new RiskService(_db, access, Library);
             Workpapers = new WorkpaperService(_db, access, Library);
-            Agents = new AgentService(_db, access, Ai, Evidence, Library, Engagements, Risk, Workpapers);
+            Analytics = new AnalyticsService(_db, access, evidenceStore);
+            Agents = new AgentService(_db, access, Ai, Evidence, Library, Engagements, Risk, Workpapers, Analytics);
         }
 
         public WorkpaperService Workpapers { get; }
+
+        public AnalyticsService Analytics { get; }
 
         public AiGatewayService Ai { get; }
 

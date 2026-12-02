@@ -3,6 +3,7 @@ using System.Data.Entity;
 using System.Data.Entity.ModelConfiguration.Conventions;
 using Microsoft.AspNet.Identity.EntityFramework;
 using Regtech.Domain.Agents;
+using Regtech.Domain.Analytics;
 using Regtech.Domain.Ai;
 using Regtech.Domain.Auditing;
 using Regtech.Domain.Engagements;
@@ -96,6 +97,17 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<ConcurrentAuditor> ConcurrentAuditors { get; set; }
         public DbSet<AuditorAssignment> AuditorAssignments { get; set; }
 
+        public DbSet<AnalyticsImport> AnalyticsImports { get; set; }
+        public DbSet<AnalyticsImportRow> AnalyticsImportRows { get; set; }
+        public DbSet<AnalyticsParameterSet> AnalyticsParameterSets { get; set; }
+        public DbSet<AnalyticsRun> AnalyticsRuns { get; set; }
+        public DbSet<AnalyticsRunInput> AnalyticsRunInputs { get; set; }
+        public DbSet<AnalyticsException> AnalyticsExceptions { get; set; }
+        public DbSet<AnalyticsExceptionSource> AnalyticsExceptionSources { get; set; }
+        public DbSet<AnalyticsSample> AnalyticsSamples { get; set; }
+        public DbSet<AnalyticsSampleRow> AnalyticsSampleRows { get; set; }
+        public DbSet<AnalyticsTriageSignal> AnalyticsTriageSignals { get; set; }
+
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder); // Identity tables
@@ -116,6 +128,7 @@ namespace Regtech.Infrastructure.Persistence
             MapAgents(modelBuilder);
             MapRisk(modelBuilder);
             MapWorkpapers(modelBuilder);
+            MapAnalytics(modelBuilder);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)
@@ -605,6 +618,104 @@ namespace Regtech.Infrastructure.Persistence
             aa.Property(x => x.Note).HasMaxLength(AuditorAssignment.NoteMaxLength);
             aa.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
             aa.HasIndex(x => x.AuditorId);
+        }
+
+        private static void MapAnalytics(DbModelBuilder mb)
+        {
+            var i = mb.Entity<AnalyticsImport>().ToTable("Imports", "ana");
+            i.Property(x => x.DatasetVersion).HasMaxLength(40).IsRequired();
+            i.Property(x => x.FileName).HasMaxLength(AnalyticsImport.NameMaxLength).IsRequired();
+            i.Property(x => x.FileSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            i.Property(x => x.SourceSystem).HasMaxLength(AnalyticsImport.ShortMaxLength);
+            i.Property(x => x.ExtractedOn).HasColumnType("date");
+            i.Property(x => x.Timezone).HasMaxLength(AnalyticsImport.ShortMaxLength);
+            i.Property(x => x.Currency).HasMaxLength(3).IsFixedLength();
+            i.Property(x => x.Sheet).HasMaxLength(AnalyticsImport.ShortMaxLength);
+            i.Property(x => x.Headers).HasMaxLength(AnalyticsImport.HeadersMaxLength);
+            i.Property(x => x.Mapping).HasMaxLength(AnalyticsImport.MappingMaxLength);
+            i.Property(x => x.AmountTotals).HasMaxLength(AnalyticsImport.MappingMaxLength);
+            i.Property(x => x.RowsSha256).HasMaxLength(64).IsFixedLength();
+            i.Property(x => x.ExpectedTotalField).HasMaxLength(40);
+            i.Property(x => x.CompletenessNote).HasMaxLength(AnalyticsImport.NoteMaxLength);
+            i.Property(x => x.WithdrawnReason).HasMaxLength(AnalyticsImport.NoteMaxLength);
+            i.Property(x => x.CreatedByUserId).HasMaxLength(128).IsRequired();
+            i.Property(x => x.ValidatedByUserId).HasMaxLength(128);
+            i.Property(x => x.AcceptedByUserId).HasMaxLength(128);
+            i.Property(x => x.WithdrawnByUserId).HasMaxLength(128);
+            i.Property(x => x.RowVersion).IsRowVersion();
+            i.HasIndex(x => new { x.EngagementId, x.Number }).IsUnique();
+            i.HasIndex(x => x.EvidenceFileId);
+
+            var r = mb.Entity<AnalyticsImportRow>().ToTable("ImportRows", "ana");
+            r.Property(x => x.Reasons).HasMaxLength(AnalyticsImportRow.ReasonsMaxLength);
+            r.Property(x => x.TransactionKey).HasMaxLength(AnalyticsImportRow.KeyMaxLength);
+            r.HasIndex(x => new { x.ImportId, x.RowNumber }).IsUnique();
+
+            var p = mb.Entity<AnalyticsParameterSet>().ToTable("ParameterSets", "ana");
+            p.Property(x => x.RuleCode).HasMaxLength(40).IsRequired();
+            p.Property(x => x.Values).HasMaxLength(AnalyticsParameterSet.ValuesMaxLength).IsRequired();
+            p.Property(x => x.SourceReference).HasMaxLength(AnalyticsParameterSet.ReferenceMaxLength).IsRequired();
+            p.Property(x => x.UpdatedByUserId).HasMaxLength(128).IsRequired();
+            p.Property(x => x.RowVersion).IsRowVersion();
+            p.HasIndex(x => new { x.EngagementId, x.RuleCode }).IsUnique();
+
+            var run = mb.Entity<AnalyticsRun>().ToTable("Runs", "ana");
+            run.Property(x => x.RuleCode).HasMaxLength(40).IsRequired();
+            run.Property(x => x.RuleVersion).HasMaxLength(40).IsRequired();
+            run.Property(x => x.EngineVersion).HasMaxLength(40).IsRequired();
+            run.Property(x => x.DatasetVersion).HasMaxLength(40).IsRequired();
+            run.Property(x => x.Message).HasMaxLength(AnalyticsRun.MessageMaxLength);
+            run.Property(x => x.Parameters).HasMaxLength(AnalyticsRun.ParametersMaxLength);
+            run.Property(x => x.ParameterSource).HasMaxLength(AnalyticsParameterSet.ReferenceMaxLength);
+            run.Property(x => x.ParametersSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            run.Property(x => x.ResultSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            run.Property(x => x.EvidenceSha256).HasMaxLength(64).IsFixedLength();
+            run.Property(x => x.RunByUserId).HasMaxLength(128).IsRequired();
+            run.HasIndex(x => new { x.EngagementId, x.Number }).IsUnique();
+
+            var ri = mb.Entity<AnalyticsRunInput>().ToTable("RunInputs", "ana").HasKey(x => new { x.RunId, x.ImportId });
+            ri.Property(x => x.FileSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            ri.Property(x => x.RowsSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+
+            var e = mb.Entity<AnalyticsException>().ToTable("Exceptions", "ana");
+            e.Property(x => x.RuleCode).HasMaxLength(40).IsRequired();
+            e.Property(x => x.RuleVersion).HasMaxLength(40).IsRequired();
+            e.Property(x => x.Title).HasMaxLength(AnalyticsException.TitleMaxLength).IsRequired();
+            e.Property(x => x.Rationale).HasMaxLength(AnalyticsException.TextMaxLength).IsRequired();
+            e.Property(x => x.Features).HasMaxLength(AnalyticsException.TextMaxLength);
+            e.Property(x => x.DispositionNote).HasMaxLength(AnalyticsException.TextMaxLength);
+            e.Property(x => x.DispositionReference).HasMaxLength(AnalyticsException.ReferenceMaxLength);
+            e.Property(x => x.DispositionByUserId).HasMaxLength(128);
+            e.Property(x => x.RowVersion).IsRowVersion();
+            e.HasIndex(x => new { x.RunId, x.Sequence }).IsUnique();
+            e.HasIndex(x => x.EngagementId);
+
+            var es = mb.Entity<AnalyticsExceptionSource>().ToTable("ExceptionSources", "ana");
+            es.Property(x => x.FileName).HasMaxLength(AnalyticsImport.NameMaxLength).IsRequired();
+            es.Property(x => x.Sheet).HasMaxLength(AnalyticsImport.ShortMaxLength);
+            es.Property(x => x.TransactionKey).HasMaxLength(AnalyticsImportRow.KeyMaxLength);
+            es.HasIndex(x => x.ExceptionId);
+            es.HasIndex(x => new { x.ImportId, x.RowNumber });
+
+            var s = mb.Entity<AnalyticsSample>().ToTable("Samples", "ana");
+            s.Property(x => x.AmountField).HasMaxLength(40);
+            s.Property(x => x.PopulationSha256).HasMaxLength(64).IsFixedLength().IsRequired();
+            s.Property(x => x.SamplerVersion).HasMaxLength(40).IsRequired();
+            s.Property(x => x.EngineVersion).HasMaxLength(40).IsRequired();
+            s.Property(x => x.Rationale).HasMaxLength(AnalyticsSample.TextMaxLength).IsRequired();
+            s.Property(x => x.DrawnByUserId).HasMaxLength(128).IsRequired();
+            s.HasIndex(x => new { x.EngagementId, x.Number }).IsUnique();
+
+            var sr = mb.Entity<AnalyticsSampleRow>().ToTable("SampleRows", "ana").HasKey(x => new { x.SampleId, x.Sequence });
+            sr.Property(x => x.TransactionKey).HasMaxLength(AnalyticsImportRow.KeyMaxLength);
+
+            var t = mb.Entity<AnalyticsTriageSignal>().ToTable("TriageSignals", "ana");
+            t.Property(x => x.Version).HasMaxLength(40).IsRequired();
+            t.Property(x => x.Sheet).HasMaxLength(AnalyticsImport.ShortMaxLength);
+            t.Property(x => x.TransactionKey).HasMaxLength(AnalyticsImportRow.KeyMaxLength);
+            t.Property(x => x.GroupKey).HasMaxLength(AnalyticsImportRow.KeyMaxLength);
+            t.Property(x => x.ComputedByUserId).HasMaxLength(128).IsRequired();
+            t.HasIndex(x => x.ImportId);
         }
 
         private static void MapAudit(DbModelBuilder mb)

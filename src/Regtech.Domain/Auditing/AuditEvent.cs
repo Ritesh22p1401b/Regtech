@@ -165,5 +165,18 @@ namespace Regtech.Domain.Auditing
         public const string ConcurrentAuditorSaved = "ConcurrentAuditorSaved";
         public const string AuditorAssignmentAdded = "AuditorAssignmentAdded";
         public const string AuditorAssignmentRemoved = "AuditorAssignmentRemoved";
+
+        // Phase 9: transaction imports, analytics and sampling
+        public const string AnalyticsImportCreated = "AnalyticsImportCreated";
+        public const string AnalyticsImportConfigured = "AnalyticsImportConfigured";
+        public const string AnalyticsImportValidated = "AnalyticsImportValidated";
+        public const string AnalyticsControlTotalsRecorded = "AnalyticsControlTotalsRecorded";
+        public const string AnalyticsImportAccepted = "AnalyticsImportAccepted";
+        public const string AnalyticsImportWithdrawn = "AnalyticsImportWithdrawn";
+        public const string AnalyticsParametersRecorded = "AnalyticsParametersRecorded";
+        public const string AnalyticsRuleRun = "AnalyticsRuleRun";
+        public const string AnalyticsExceptionDisposed = "AnalyticsExceptionDisposed";
+        public const string AnalyticsSampleDrawn = "AnalyticsSampleDrawn";
+        public const string AnalyticsTriageComputed = "AnalyticsTriageComputed";
     }
 }

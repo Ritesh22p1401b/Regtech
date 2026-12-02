@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
-static class Checks
+static partial class Checks
 {
     static int _pass, _fail;
 
@@ -250,6 +250,8 @@ static class Checks
         Check("register: small finance bank shows rules not evaluated (para 3)", lead.Text().Contains("Not evaluated") && lead.Text().Contains("commercial banks only"));
         lead.Get(regUrl + "&edit=" + Guid.NewGuid());
         Check("register: unknown auditor id in edit is 404", NotFound(lead), "HTTP " + lead.Status);
+
+        Phase9(s, auditor, lead, reviewer, client, outsider);
 
         // ------------------------------------------------ health
         anon.Get("/Health.ashx");

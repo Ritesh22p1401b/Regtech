@@ -87,6 +87,7 @@ namespace Regtech.Application.Agents
                     case AgentTool.RequestHumanApproval: return AskHuman(args);
                     case AgentTool.Delegate: return await DelegateAsync(run, access, args, slice, token);
                     case AgentTool.ListWorkpapers: args.Only(); return Workpapers(run);
+                    case AgentTool.SummariseTransactionPopulation: args.Only(); return TransactionPopulation(run);
                     case AgentTool.DraftWorkpaperNarrative: return ProposeNarrative(run, args);
                     default: return ToolOutcome.Refused("the tool is not implemented.");
                 }
@@ -227,6 +228,14 @@ namespace Regtech.Application.Agents
                 Surfaced = lines.Select(l => SurfacedSet.Key(SurfacedSet.Workpaper, l.Id)).ToList(),
                 InjectionSuspected = UntrustedContent.LooksLikeInjection(body)
             };
+        }
+
+        private ToolOutcome TransactionPopulation(AgentRun run)
+        {
+            var lines = _analytics.PopulationForAgent(run.EngagementId, MaxListedItems);
+            var body = "Transaction populations and deterministic analytics:\n" + string.Join("\n", lines) +
+                       "\nImports, rule runs, sampling and exception dispositions are performed only by auditors. Exceptions are for an auditor to evaluate; they are not conclusions.";
+            return new ToolOutcome { Body = body, InjectionSuspected = UntrustedContent.LooksLikeInjection(body) };
         }
 
         public const int MaxNarrativeCharacters = 6000;

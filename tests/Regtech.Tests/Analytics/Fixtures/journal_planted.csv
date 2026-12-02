@@ -1,0 +1,13 @@
+journalId,lineNo,postedAt,account,debit,credit,preparedBy,approvedBy,description
+J001,1,2026-07-06 10:15,1001,5000.00,,ASHA,RAVI,Synthetic receipt
+J001,2,2026-07-06 10:15,2001,,5000.00,ASHA,RAVI,Synthetic receipt
+J002,1,2026-07-07 11:00,1001,1200.50,,ASHA,RAVI,Synthetic adjustment
+J002,2,2026-07-07 11:00,2001,,1200.00,ASHA,RAVI,Synthetic adjustment
+J003,1,2026-07-12 11:00,1001,300.00,,MEERA,RAVI,Synthetic entry on a Sunday
+J003,2,2026-07-12 11:00,2001,,300.00,MEERA,RAVI,Synthetic entry on a Sunday
+J004,1,2026-07-08 22:15,1001,750.00,,ASHA,RAVI,Synthetic late entry
+J004,2,2026-07-08 22:15,2001,,750.00,ASHA,RAVI,Synthetic late entry
+J005,1,2026-08-15 12:00,1001,90.00,,MEERA,MEERA,Synthetic holiday self-approved
+J005,2,2026-08-15 12:00,2001,,90.00,MEERA,meera ,Synthetic holiday self-approved
+J006,1,2026-07-09 09:30,1001,1000.00,,RAVI,ASHA,Synthetic boundary start
+J006,2,2026-07-09 17:59,2001,,1000.00,RAVI,ASHA,Synthetic boundary end

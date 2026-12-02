@@ -21,12 +21,15 @@ sealed class Browser
         if (userAgent != null) _http.DefaultRequestHeaders.UserAgent.ParseAdd(userAgent);
     }
 
-    Browser Send(string url, IEnumerable<KeyValuePair<string, string>> form, bool follow)
+    Browser Send(string url, IEnumerable<KeyValuePair<string, string>> form, bool follow) =>
+        Send(url, form == null ? null : new FormUrlEncodedContent(form), follow);
+
+    Browser Send(string url, HttpContent form, bool follow)
     {
         if (!url.StartsWith("http")) url = Base + url;
         for (var hop = 0; hop < 10; hop++)
         {
-            var resp = form == null ? _http.GetAsync(url).Result : _http.PostAsync(url, new FormUrlEncodedContent(form)).Result;
+            var resp = form == null ? _http.GetAsync(url).Result : _http.PostAsync(url, form).Result;
             Status = (int)resp.StatusCode;
             Body = resp.Content.ReadAsStringAsync().Result;
             Location = resp.Headers.Location?.ToString();
@@ -38,7 +41,7 @@ sealed class Browser
         return this;
     }
 
-    public Browser Get(string url, bool follow = true) => Send(url, null, follow);
+    public Browser Get(string url, bool follow = true) => Send(url, (HttpContent)null, follow);
 
     sealed class Field { public string Name, Kind, Value, Id; public bool Checked, Disabled; public List<(string Value, string Text, bool Selected)> Options; }
 
@@ -94,6 +97,16 @@ sealed class Browser
     /// checks: suffix → bool for a CheckBox, or "label1|label2" (labels contained, case-insensitive) for a CheckBoxList.
     /// Buttons may be "re:pattern" matched against "name=value". Keys may also be "re:pattern" for repeater fields.
     /// </summary>
+    /// <summary>Posts the form as multipart/form-data with one file in the file input whose name ends with <paramref name="fileField"/>.</summary>
+    public Browser Upload(string button, string fileField, string fileName, byte[] content, Dictionary<string, string> values = null)
+    {
+        _file = (fileField, fileName, content);
+        try { return Post(button, values); }
+        finally { _file = null; }
+    }
+
+    (string Field, string FileName, byte[] Content)? _file;
+
     public Browser Post(string button, Dictionary<string, string> values = null, Dictionary<string, object> checks = null, bool follow = true)
     {
         values ??= new Dictionary<string, string>(); checks ??= new Dictionary<string, object>();
@@ -138,6 +151,16 @@ sealed class Browser
         var missing = values.Keys.Concat(checks.Keys).Where(k => !used.Contains(k)).ToList();
         if (missing.Count > 0) throw new Exception($"fields not found on {Url}: {string.Join(", ", missing)}");
         data.Add(new(btn.Name, btn.Value));
+        if (_file is { } file)
+        {
+            var input = fields.FirstOrDefault(f => f.Kind == "file" && Match(f.Name, file.Field)) ?? throw new Exception($"file input not found: {file.Field} on {Url}");
+            var multipart = new MultipartFormDataContent();
+            foreach (var kv in data) multipart.Add(new StringContent(kv.Value), "\"" + kv.Key + "\"");
+            var part = new ByteArrayContent(file.Content);
+            part.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.FileName.EndsWith(".csv") ? "text/csv" : "application/octet-stream");
+            multipart.Add(part, "\"" + input.Name + "\"", "\"" + file.FileName + "\"");
+            return Send(Url, multipart, follow);
+        }
         return Send(Url, data, follow);
     }
 

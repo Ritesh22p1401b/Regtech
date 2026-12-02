@@ -1,0 +1,4 @@
+transactionId,valueDate,amount,reference,description
+B101,2026-07-01,50000.00,UTR101,Synthetic receipt
+B102,2026-07-04,-12000.00,CHQ201,Synthetic cheque
+B103,2026-07-08,7500.00,,Synthetic receipt

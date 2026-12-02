@@ -18,6 +18,14 @@ namespace Regtech.Code
             return value.HasValue ? value.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : string.Empty;
         }
 
+        /// <summary>An amount typed by a person: invariant digits, optional grouping commas and sign.</summary>
+        public static decimal? OptionalDecimal(string value)
+        {
+            decimal number;
+            return decimal.TryParse((value ?? "").Replace(",", "").Trim(), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number)
+                ? number : (decimal?)null;
+        }
+
         public static int? OptionalInt(string value)
         {
             int number;

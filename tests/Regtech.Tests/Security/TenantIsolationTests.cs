@@ -97,6 +97,10 @@ namespace Regtech.Tests.Security
             {
                 PolicyReference = "HOSTILE", ApprovedOn = new DateTime(2026, 1, 1), TenureBreakMonths = 12
             }, null));
+            yield return Op("GetAnalytics", (app, b, e) => app.Analytics.GetOverview(e));
+            yield return Op("CreateAnalyticsImport", (app, b, e) => app.Analytics.CreateImport(e, new Regtech.Application.Analytics.ImportCreateInput { EvidenceFileId = Guid.NewGuid(), Dataset = Regtech.Domain.Analytics.DatasetType.BankStatement, Currency = "INR" }));
+            yield return Op("SaveAnalyticsParameters", (app, b, e) => app.Analytics.SaveParameters(e, "JE-BALANCE", new Dictionary<string, string> { ["tolerance"] = "0" }, "HOSTILE"));
+            yield return Op("RunAnalyticsRule", (app, b, e) => app.Analytics.RunRule(e, "JE-BALANCE"));
             yield return Op("CreateEngagementInOtherOrg",(app, b, e) => app.Engagements.CreateEngagement(new CreateEngagementRequest
             {
                 OrganisationId = b.OrganisationId, RegulatedEntityId = b.EntityId, Reference = "X", Title = "X",
@@ -211,6 +215,51 @@ namespace Regtech.Tests.Security
                 app => app.Workpapers.SignOffWorkpaper(workpaper, null),
                 app => app.Workpapers.UpdateAuditor(auditor, new Regtech.Application.Workpapers.AuditorInput { Name = "hostile", Kind = Regtech.Domain.Workpapers.AuditorKind.ExternalFirm }, null),
                 app => app.Workpapers.AddAssignment(auditor, new Regtech.Application.Workpapers.AssignmentInput { BusinessUnitId = b.BranchA, StartDate = new DateTime(2026, 1, 1) })
+            };
+            foreach (var actor in new[] { a.OrgAdmin, a.Partner, a.Manager, a.Client })
+            {
+                foreach (var operation in operations)
+                {
+                    var before = TestWorld.CountEvents(AuditActions.AccessDenied, actor);
+                    using (var app = TestWorld.As(actor))
+                    {
+                        var ex = Assert.Throws<AccessDeniedException>(() => operation(app));
+                        Assert.Equal(AccessDeniedException.GenericMessage, ex.Message);
+                    }
+                    Assert.True(TestWorld.CountEvents(AuditActions.AccessDenied, actor) > before);
+                }
+            }
+        }
+
+        [Fact]
+        public void Cross_tenant_analytics_import_run_exception_and_sample_ids_are_denied_and_recorded()
+        {
+            var (a, b, _) = World.Value;
+            var wb = Regtech.Tests.Analytics.AnalyticsWorld.Create(b);
+            var fileB = wb.UploadFixture("purchase_invoices_planted.csv");
+            var importB = wb.Import(fileB, Regtech.Domain.Analytics.DatasetType.PurchaseInvoices);
+            var runB = wb.Run("INV-DUPLICATE");
+            var exceptionB = wb.GetRun(runB).Exceptions[0];
+            Guid sampleB;
+            using (var app = TestWorld.As(b.Auditor))
+                sampleB = app.Analytics.DrawSample(importB, new Regtech.Application.Analytics.SampleInput { Method = Regtech.Domain.Analytics.PopulationSamplingMethod.Random, RandomSize = 1, Seed = 1, Rationale = "Synthetic B" });
+            var engagementA = TestWorld.CreateEngagement(a);
+
+            var operations = new Action<ReguAuditApplication>[]
+            {
+                app => app.Analytics.GetImport(importB),
+                app => app.Analytics.ConfigureImport(importB, new Regtech.Application.Analytics.ImportConfigInput { Currency = "INR" }, null),
+                app => app.Analytics.ValidateImport(importB, null),
+                app => app.Analytics.SetControlTotals(importB, new Regtech.Application.Analytics.ControlTotalsInput { CompletenessNote = "hostile" }, null),
+                app => app.Analytics.AcceptImport(importB, null),
+                app => app.Analytics.WithdrawImport(importB, "hostile", null),
+                app => app.Analytics.GetRun(runB),
+                app => app.Analytics.DisposeException(exceptionB.Id, Regtech.Domain.Analytics.AnalyticsDisposition.FalsePositive, "hostile", null, null),
+                app => app.Analytics.DrawSample(importB, new Regtech.Application.Analytics.SampleInput { Method = Regtech.Domain.Analytics.PopulationSamplingMethod.Random, RandomSize = 1, Seed = 1, Rationale = "hostile" }),
+                app => app.Analytics.GetSample(sampleB),
+                app => app.Analytics.ComputeTriage(importB),
+                // Tenant B's evidence file cannot be imported into tenant A's engagement.
+                app => app.Analytics.CreateImport(engagementA, new Regtech.Application.Analytics.ImportCreateInput { EvidenceFileId = fileB, Dataset = Regtech.Domain.Analytics.DatasetType.PurchaseInvoices, Currency = "INR" })
             };
             foreach (var actor in new[] { a.OrgAdmin, a.Partner, a.Manager, a.Client })
             {

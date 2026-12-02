@@ -1,0 +1,7 @@
+transactionId,account,postedAt,amount,channel,currency,description
+T901,SB-0001,2026-07-01 10:00,100.00,CASH,INR,Synthetic valid row
+T902,SB-0001,31/07/2026,200.00,CASH,INR,Synthetic date in the wrong format
+T903,SB-0002,2026-07-02 10:00,,CASH,INR,Synthetic missing amount
+T904,SB-0002,2026-07-02 11:00,300.00,CASH,USD,Synthetic foreign currency
+T905,SB-0003,2026-07-03 12:00,12abc,CASH,INR,Synthetic unparseable amount
+T906,SB-0003,2026-07-03 13:00,"(1,250.00)",CASH,INR,Synthetic negative in parentheses

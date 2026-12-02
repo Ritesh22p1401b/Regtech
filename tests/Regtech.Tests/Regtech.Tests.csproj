@@ -25,4 +25,9 @@
     <Reference Include="System.IO.Compression" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Synthetic analytics fixtures and their hand-written manifest (Phase 9). Byte-exact: see .gitattributes. -->
+    <None Update="Analytics\Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

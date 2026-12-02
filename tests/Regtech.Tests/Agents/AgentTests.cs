@@ -528,7 +528,7 @@ namespace Regtech.Tests.Agents
         }
 
         [Fact]
-        public async Task Risk_tools_are_live_from_phase_7_and_later_phase_tools_return_not_available()
+        public async Task Risk_tools_are_live_from_phase_7_and_the_population_summary_from_phase_9()
         {
             var w = AgentWorld.Create();
             var m = new ScriptedModel().Then(Tool("retrieve_risk_register")).Then(Tool("get_approved_controls")).Then(Final("Synthetic: no risk data recorded yet."));
@@ -539,8 +539,10 @@ namespace Regtech.Tests.Agents
 
             var later = new ScriptedModel().Then(Tool("summarise_transaction_population")).Then(Final("Synthetic: no population yet."));
             var analytics = Run(w, later, await Start(w, later, w.Run(AgentKind.TransactionAnalytics, w.Profile(later))));
-            Assert.Equal(new[] { AgentStepOutcome.Unavailable, AgentStepOutcome.Executed }, analytics.Steps.Select(s => s.Outcome));
-            Assert.Contains("Phase 9", analytics.Steps[0].ResultText);
+            Assert.Equal(new[] { AgentStepOutcome.Executed, AgentStepOutcome.Executed }, analytics.Steps.Select(s => s.Outcome));
+            Assert.Contains("Imports (0):", analytics.Steps[0].ResultText);
+            Assert.Contains("JE-BALANCE", analytics.Steps[0].ResultText);
+            Assert.DoesNotContain("not available", analytics.Steps[0].ResultText, StringComparison.OrdinalIgnoreCase);
         }
 
         [Fact]

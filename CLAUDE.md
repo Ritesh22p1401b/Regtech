@@ -90,6 +90,14 @@ MSBuild is at `C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Cur
   - Physical verification is recorded only by the person who did it, never by an agent or from documents. The system never says "fraud".
   - Rotation rules (`ConcurrentAuditRules`) apply to commercial banks only and report violations rather than blocking them.
   - Pages can be precompiled with `aspnet_compiler -v /Regtech -p <repo>` (no target dir) to catch markup errors.
-- **End-to-end checks**: the `tools/e2e` C# driver runs against IIS Express and a throwaway `ReguAudit_E2E` database, never the dev DB. See its README. Add each phase's checks to `Checks.cs`. No Python on this machine.
+- **Transaction analytics** (`App.Analytics`, schema `ana`): tenant data per engagement.
+  - Imports read only CSV/XLSX engagement evidence through `IEvidenceStore`, re-verifying the SHA-256 before every read. There is no separate upload path.
+  - Schemas are fixed in `DatasetCatalogue` (code change and version bump to add one). Dates follow the declared format and are never guessed.
+  - Rejected rows stay on record and never enter rules, totals or samples. Acceptance needs control totals or a completeness note.
+  - Rules live in `AnalyticsRules` (pure, versioned). An empty or unmapped input is `BlockedMissingData`, and a missing policy parameter is `NotRun`; never report either as clean. Policy parameters have no product defaults and need a source; they are never RBI values.
+  - Runs store parameter and result hashes and must reproduce. Exceptions cite file, sheet and row. Dispositions are made by a reviewer, lead or partner, never the person who ran the rule.
+  - Triage (`TriageEngine`) is a separate signal that never creates exceptions. It is not validated beyond synthetic fixtures.
+  - Fixtures and hand-written expected results are in `tests/Regtech.Tests/Analytics/Fixtures/manifest.json` (hashes checked by a test). Change a fixture only together with its manifest entry. Tests use `AnalyticsWorld`.
+- **End-to-end checks**: the `tools/e2e` C# driver runs against IIS Express and a throwaway `ReguAudit_E2E` database, never the dev DB. See its README. Add each phase's checks in a `Checks.PhaseN.cs` partial. Rebuild the web project with MSBuild before running it. No Python on this machine.
 - **Shell gotchas**: awk `-v` and sed mangle Windows backslash paths in content (`Regtech.csproj`!), so use the Edit tool for csproj changes. An awk `NR==FNR` guard with an empty first file swallows the whole input.
 - **Domain rules**: AI output is a draft for human review. Calculations and audit tests are deterministic. Never invent regulatory provisions or results. Regulatory applicability depends on entity category (commercial bank vs SFB/PB/UCB/LAB/RRB/NBFC); see `docs/RESEARCH/REGULATORY_RESEARCH.md`.

@@ -273,6 +273,10 @@
     <Content Include="Risk\Plan.aspx" />
     <Content Include="Engagements\Programme.aspx" />
     <Content Include="Engagements\Workpapers.aspx" />
+    <Content Include="Analytics\Default.aspx" />
+    <Content Include="Analytics\Import.aspx" />
+    <Content Include="Analytics\Run.aspx" />
+    <Content Include="Analytics\Sample.aspx" />
     <Content Include="Engagements\Workpaper.aspx" />
     <Content Include="Audit\Procedures.aspx" />
     <Content Include="Audit\Procedure.aspx" />
@@ -538,6 +542,34 @@
     </Compile>
     <Compile Include="Engagements\Workpapers.aspx.designer.cs">
       <DependentUpon>Workpapers.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Import.aspx.cs">
+      <DependentUpon>Import.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Import.aspx.designer.cs">
+      <DependentUpon>Import.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Run.aspx.cs">
+      <DependentUpon>Run.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Run.aspx.designer.cs">
+      <DependentUpon>Run.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Sample.aspx.cs">
+      <DependentUpon>Sample.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Sample.aspx.designer.cs">
+      <DependentUpon>Sample.aspx</DependentUpon>
     </Compile>
     <Compile Include="Engagements\Workpaper.aspx.cs">
       <DependentUpon>Workpaper.aspx</DependentUpon>

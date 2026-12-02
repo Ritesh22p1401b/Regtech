@@ -1,0 +1,8 @@
+invoiceRef,vendorId,vendorName,invoiceDate,amount,currency,poNumber,itemCode,quantity,unitPrice
+INV-1001,V001,Synthetic Vendor A,2026-07-02,11800.00,INR,,,,
+INV-1002,V001,Synthetic Vendor A,2026-07-03,"5,900.00",INR,,,,
+INV-1003,V002,Synthetic Vendor B,2026-07-04,"1,00,000.00",INR,,,,
+inv 1001,V001,Synthetic Vendor A,2026-07-02,11800.00,INR,,,,
+INV-1003,V003,Synthetic Vendor C,2026-07-05,2000.00,INR,,,,
+INV-1004,V002,Synthetic Vendor B,2026-07-06,4500.00,INR,,,,
+INV-1004,V002,Synthetic Vendor B,2026-07-20,4600.00,INR,,,,

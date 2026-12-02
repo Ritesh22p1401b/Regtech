@@ -33,14 +33,16 @@ namespace Regtech.Application.Agents
         private readonly EngagementService _engagements;
         private readonly Regtech.Application.Risk.RiskService _risk;
         private readonly Regtech.Application.Workpapers.WorkpaperService _workpapers;
+        private readonly Regtech.Application.Analytics.AnalyticsService _analytics;
 
         internal AgentService(ReguAuditDbContext db, AccessControl access, AiGatewayService ai, EvidenceService evidence,
             RegulatoryLibraryService library, EngagementService engagements, Regtech.Application.Risk.RiskService risk,
-            Regtech.Application.Workpapers.WorkpaperService workpapers)
+            Regtech.Application.Workpapers.WorkpaperService workpapers, Regtech.Application.Analytics.AnalyticsService analytics)
             : base(db, access)
         {
             _risk = risk;
             _workpapers = workpapers;
+            _analytics = analytics;
             _ai = ai;
             _evidence = evidence;
             _library = library;

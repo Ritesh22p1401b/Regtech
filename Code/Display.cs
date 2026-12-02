@@ -59,6 +59,23 @@ namespace Regtech.Code
                 case "VeryHigh": return "Very high";
                 case "ExtremelyHigh": return "Extremely high";
                 case "ItDependentManual": return "IT-dependent manual";
+                case "BlockedMissingData": return "Blocked – missing data";
+                case "NotRun": return "Not run";
+                case "NotProvided": return "Not provided";
+                case "InvestigationLead": return "Investigation lead";
+                case "PotentialControlException": return "Potential control exception";
+                case "ReconciliationException": return "Reconciliation exception";
+                case "DataInconsistency": return "Data inconsistency";
+                case "Confirmed": return "Confirmed exception";
+                case "Explained": return "Explained";
+                case "FalsePositive": return "False positive";
+                case "Referred": return "Referred for investigation";
+                case "RiskBased": return "Risk-based (key items + random)";
+                case "YearMonthDay": return "yyyy-MM-dd";
+                case "DayMonthYearDash": return "dd-MM-yyyy";
+                case "DayMonthYearSlash": return "dd/MM/yyyy";
+                case "MonthDayYearSlash": return "MM/dd/yyyy";
+                case "DayMonthNameYear": return "dd-MMM-yyyy";
                 default: return WordBoundary.Replace(text, " ");
             }
         }

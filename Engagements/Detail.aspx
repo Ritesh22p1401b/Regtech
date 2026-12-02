@@ -10,6 +10,7 @@
         <asp:HyperLink runat="server" ID="EvidenceLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="Evidence workspace" />
         <asp:HyperLink runat="server" ID="ProgrammeLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="Audit programme" />
         <asp:HyperLink runat="server" ID="WorkpapersLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="Workpapers" />
+        <asp:HyperLink runat="server" ID="AnalyticsLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="Transaction analytics" />
         <asp:HyperLink runat="server" ID="AgentsLink" CssClass="btn btn-sm btn-outline-primary ms-2" Text="AI agents" />
     </p>
     <asp:HiddenField runat="server" ID="RowVersionField" />

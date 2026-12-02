@@ -29,6 +29,7 @@ namespace Regtech.Engagements
             EvidenceLink.NavigateUrl = "/Evidence/?engagement=" + detail.Id;
             ProgrammeLink.NavigateUrl = "/Engagements/Programme?engagement=" + detail.Id;
             WorkpapersLink.NavigateUrl = "/Engagements/Workpapers?engagement=" + detail.Id;
+            AnalyticsLink.NavigateUrl = "/Analytics/?engagement=" + detail.Id;
             AgentsLink.NavigateUrl ="/Agents/?engagement=" + detail.Id;
 
             var sources = App.Library.GetEngagementApplicability(EngagementId);

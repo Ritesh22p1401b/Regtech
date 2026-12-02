@@ -9,8 +9,27 @@
 | 4: Evidence workspace | **Approved** | 2026-11-29 |
 | 5: AI provider gateway | **Approved** | 2026-11-29 |
 | 6: Bounded agent workflows | **Approved** | 2026-11-29 |
-| 7: RBIA risk assessment and audit planning | **Complete, awaiting approval** | 2026-11-29 |
-| 8: Banking audit procedures and workpapers | **Complete, awaiting approval** | 2026-12-02 |
+| 7: RBIA risk assessment and audit planning | **Approved** | 2026-12-02 |
+| 8: Banking audit procedures and workpapers | **Approved** | 2026-12-02 |
+| 9: Transaction imports, audit analytics and sampling | **Approved** | 2026-12-02 |
+
+## Phase 9: Transaction imports, audit analytics and sampling
+
+Details, schema changes and verified results are in `PHASE9_REPORT.md`. The design and decisions T1–T11 are in `PHASE9_DESIGN.md`.
+
+**Done (verified 2026-12-02):**
+- Domain (`Regtech.Domain/Analytics`: `DatasetCatalogue` `datasets-1` with 12 datasets, `FieldParser`, `AnalyticsRules` `analytics-engine-1` with 12 rules, `PopulationSampler` `risk-strata-1`, `TriageEngine` `mad-z-1`), `TabularReader` (CSV and XLSX, no new package), `AnalyticsService`, and the agent tool `summarise_transaction_population` (read-only).
+- Pages: `/Analytics/`, `/Analytics/Import`, `/Analytics/Run`, `/Analytics/Sample`, plus a link on the engagement page.
+- MSBuild: 0 errors, 0 warnings, no new binding redirects. `aspnet_compiler` precompiles every page.
+- `dotnet test`: **535 passed, 0 failed** (81 more than Phase 8). All 28 hand-written fixture scenarios match exactly, which meets the exit criterion: TEST-001…010 planted cases are found at the exact rows and the clean controls are not flagged.
+- Migration `Phase9_Analytics` previewed: only `ana` objects. Applied to `ReguAudit`; one CHECK constraint on dev was widened by hand to match the edited migration (see the report).
+- Mutation checks: 2/2 caught. The four-eyes mutation survived at first; the missing test was added.
+- IIS Express end to end: **122/122** checks on a fresh `ReguAudit_E2E` database.
+- Audit hash chains intact: `ReguAudit_E2E` 116 events, dev `ReguAudit` 672 events.
+
+**For approval:** see section 5 of `PHASE9_REPORT.md`: TEST-011 and TEST-013 are not covered, dataset 12 was added, the triage signal is unvalidated (precision 0/2 on the fixtures), and the policy parameters and limits.
+
+Phase 9 was approved on 2026-12-02.
 
 ## Phase 8: Banking audit procedures and workpapers
 
@@ -30,7 +49,7 @@ Details, schema changes and verified results are in `PHASE8_REPORT.md`. The desi
 
 **For approval:** see section 5 of `PHASE8_REPORT.md` (W1–W11, the tenure and age readings, AI narrative adoption).
 
-**Next (needs approval):** Phase 9.
+Phase 8 was approved on 2026-12-02.
 
 ## Phase 7: RBIA risk assessment and audit planning
 
@@ -52,7 +71,7 @@ Details, schema changes and verified results are in `PHASE7_REPORT.md`. The regu
 
 **For approval:** see section 5 of `PHASE7_REPORT.md` (formula and scale, default thresholds, the cell G surprise-testing reading, applicability, agent programme drafts).
 
-**Next (needs approval):** Phase 8.
+Phase 7 was approved on 2026-12-02.
 
 ## Phase 6: Bounded agent workflow foundation
 
@@ -182,6 +201,6 @@ Deviations: Serilog and the global error page moved to Phase 2; EF provider is S
 
 Known limitations: mobile `<title>` empty (inherited from the template); integration tests require local SQL Server; `ReguAudit_Test` persists; deployment of `connectionStrings.config` not yet designed.
 
-Still open from Phase 0: read the RBI PDFs (risk-matrix image), repeal circular Id=13663, the SFB/PB/UCB/LAB texts and the ICAI terms; the TeamMate page; add `REGUAUDIT_AI_MASTER_SPEC.md` and `REGUAUDIT_AI_PHASE_PROMPTS.md` to the repo root.
+Still open from Phase 0: read the RBI PDFs (risk-matrix image), repeal circular Id=13663, the SFB/PB/UCB/LAB texts and the ICAI terms; the TeamMate page. (The master spec and phase prompts, 28 Nov versions, were added to `docs/` on 2026-12-02.)
 
 Phase 2 was approved on 2026-11-28 and is now complete (above).

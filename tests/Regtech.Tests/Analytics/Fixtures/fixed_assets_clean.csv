@@ -1,0 +1,3 @@
+assetId,description,assetClass,acquiredOn,cost,accumulatedDepreciation,netBookValue,location
+FA-001,Synthetic ATM,Equipment,2024-04-01,"2,50,000.00","50,000.00","2,00,000.00",BR001
+FA-002,Synthetic generator,Plant,2025-01-15,"1,50,000.00","30,000.00","1,20,000.00",BR002

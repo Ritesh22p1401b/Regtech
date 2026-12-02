@@ -61,3 +61,8 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Analytics fixtures are hashed in their manifest: keep them byte-exact.
+###############################################################################
+tests/Regtech.Tests/Analytics/Fixtures/** -text

@@ -1,0 +1,4 @@
+entryId,entryDate,amount,reference,description
+C101,2026-07-01,50000.00,UTR101,Synthetic receipt
+C102,2026-07-01,-12000.00,CHQ201,Synthetic cheque
+C103,2026-07-07,7500.00,UTR301,Synthetic receipt

@@ -1,0 +1,8 @@
+journalId,lineNo,postedAt,account,debit,credit,preparedBy,approvedBy,description
+J101,1,2026-07-06 09:30,1001,"2,500.00",,ASHA,RAVI,Synthetic receipt
+J101,2,2026-07-06 09:30,2001,,"2,500.00",ASHA,RAVI,Synthetic receipt
+J102,1,2026-07-11 17:59,1001,400.25,,MEERA,ASHA,Synthetic Saturday entry
+J102,2,2026-07-11 17:59,2001,,400.00,MEERA,ASHA,Synthetic Saturday entry
+J102,3,2026-07-11 17:59,2002,,0.25,MEERA,ASHA,Synthetic Saturday entry
+J103,1,2026-07-14 13:45,1001,99.99,,RAVI,MEERA,Synthetic entry
+J103,2,2026-07-14 13:45,2001,,99.99,RAVI,MEERA,Synthetic entry
