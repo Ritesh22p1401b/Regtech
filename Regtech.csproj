@@ -121,6 +121,7 @@
     <Content Include="Default.aspx" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
+    <Content Include="Health.ashx" />
     <Content Include="Scripts\bootstrap.bundle.js" />
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.esm.js" />
@@ -178,6 +179,7 @@
     <Content Include="Scripts\WebForms\WebUIValidation.js" />
     <Content Include="Site.Master" />
     <Content Include="ViewSwitcher.ascx" />
+    <Content Include="Controls\AppSidebar.ascx" />
     <Content Include="Web.config" />
     <Content Include="Bundle.config" />
     <Content Include="Site.Mobile.Master" />
@@ -209,6 +211,9 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Health.ashx.cs">
+      <DependentUpon>Health.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -219,21 +224,556 @@
     </Compile>
     <Compile Include="Site.Mobile.Master.cs">
       <DependentUpon>Site.Mobile.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="Site.Mobile.Master.designer.cs">
       <DependentUpon>Site.Mobile.Master</DependentUpon>
     </Compile>
     <Compile Include="ViewSwitcher.ascx.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="ViewSwitcher.ascx.designer.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Controls\AppSidebar.ascx.cs">
+      <DependentUpon>AppSidebar.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Controls\AppSidebar.ascx.designer.cs">
+      <DependentUpon>AppSidebar.ascx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <!-- Phase 2: authentication, organisations, entities and engagements. -->
+  <ItemGroup>
+    <Content Include="Account\Login.aspx" />
+    <Content Include="Account\Logout.aspx" />
+    <Content Include="Account\ChangePassword.aspx" />
+    <Content Include="Account\Mfa.aspx" />
+    <Content Include="Account\Verify.aspx" />
+    <Content Include="Admin\Users.aspx" />
+    <Content Include="Admin\Security.aspx" />
+    <Content Include="Error.aspx" />
+    <Content Include="Setup.aspx" />
+    <Content Include="Admin\Organisations.aspx" />
+    <Content Include="Org\Members.aspx" />
+    <Content Include="Org\Entities.aspx" />
+    <Content Include="Org\Entity.aspx" />
+    <Content Include="Engagements\List.aspx" />
+    <Content Include="Engagements\New.aspx" />
+    <Content Include="Engagements\Detail.aspx" />
+    <Content Include="Library\Default.aspx" />
+    <Content Include="Library\NewDocument.aspx" />
+    <Content Include="Library\Document.aspx" />
+    <Content Include="Library\Version.aspx" />
+    <Content Include="Library\Clause.aspx" />
+    <Content Include="Library\Obligation.aspx" />
+    <Content Include="Library\Review.aspx" />
+    <Content Include="Library\Source.aspx" />
+    <Content Include="Admin\LibraryRoles.aspx" />
+    <Content Include="Admin\Ai\Default.aspx" />
+    <Content Include="Admin\Ai\Connection.aspx" />
+    <Content Include="Admin\Ai\Profile.aspx" />
+    <Content Include="Admin\Ai\Logs.aspx" />
+    <Content Include="Agents\Default.aspx" />
+    <Content Include="Agents\Run.aspx" />
+    <Content Include="Risk\Default.aspx" />
+    <Content Include="Risk\Universe.aspx" />
+    <Content Include="Risk\Item.aspx" />
+    <Content Include="Risk\Methodology.aspx" />
+    <Content Include="Risk\Assessment.aspx" />
+    <Content Include="Risk\Controls.aspx" />
+    <Content Include="Risk\Plan.aspx" />
+    <Content Include="Engagements\Programme.aspx" />
+    <Content Include="Engagements\Workpapers.aspx" />
+    <Content Include="Analytics\Default.aspx" />
+    <Content Include="Analytics\Import.aspx" />
+    <Content Include="Analytics\Run.aspx" />
+    <Content Include="Analytics\Sample.aspx" />
+    <Content Include="Findings\Default.aspx" />
+    <Content Include="Findings\Finding.aspx" />
+    <Content Include="Findings\Mine.aspx" />
+    <Content Include="Findings\Report.aspx" />
+    <Content Include="Findings\Tracker.aspx" />
+    <Content Include="Engagements\Workpaper.aspx" />
+    <Content Include="Audit\Procedures.aspx" />
+    <Content Include="Audit\Procedure.aspx" />
+    <Content Include="Audit\Auditors.aspx" />
+    <Content Include="Library\DocumentForm.ascx" />
+    <Content Include="Library\VersionForm.ascx" />
+    <Content Include="Evidence\Default.aspx" />
+    <Content Include="Evidence\Request.aspx" />
+    <Content Include="Evidence\Download.aspx" />
+    <Content Include="Evidence\Mine.aspx" />
+    <Content Include="Evidence\Templates.aspx" />
+    <Content Include="Evidence\Template.aspx" />
+    <Content Include="Evidence\RequestForm.ascx" />
+    <Content Include="Engagements\EngagementForm.ascx" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Code\Display.cs" />
+    <Compile Include="Code\NavigationModel.cs" />
+    <Compile Include="Code\ReguAuditPage.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Login.aspx.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Login.aspx.designer.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Account\Logout.aspx.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Logout.aspx.designer.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Account\ChangePassword.aspx.cs">
+      <DependentUpon>ChangePassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\ChangePassword.aspx.designer.cs">
+      <DependentUpon>ChangePassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Account\Mfa.aspx.cs">
+      <DependentUpon>Mfa.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Mfa.aspx.designer.cs">
+      <DependentUpon>Mfa.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Account\Verify.aspx.cs">
+      <DependentUpon>Verify.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Account\Verify.aspx.designer.cs">
+      <DependentUpon>Verify.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Users.aspx.cs">
+      <DependentUpon>Users.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Users.aspx.designer.cs">
+      <DependentUpon>Users.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Security.aspx.cs">
+      <DependentUpon>Security.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Security.aspx.designer.cs">
+      <DependentUpon>Security.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Setup.aspx.cs">
+      <DependentUpon>Setup.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Setup.aspx.designer.cs">
+      <DependentUpon>Setup.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Organisations.aspx.cs">
+      <DependentUpon>Organisations.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Organisations.aspx.designer.cs">
+      <DependentUpon>Organisations.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Org\Members.aspx.cs">
+      <DependentUpon>Members.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Org\Members.aspx.designer.cs">
+      <DependentUpon>Members.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Org\Entities.aspx.cs">
+      <DependentUpon>Entities.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Org\Entities.aspx.designer.cs">
+      <DependentUpon>Entities.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Org\Entity.aspx.cs">
+      <DependentUpon>Entity.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Org\Entity.aspx.designer.cs">
+      <DependentUpon>Entity.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Engagements\List.aspx.cs">
+      <DependentUpon>List.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Engagements\List.aspx.designer.cs">
+      <DependentUpon>List.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Engagements\New.aspx.cs">
+      <DependentUpon>New.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Engagements\New.aspx.designer.cs">
+      <DependentUpon>New.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Engagements\Detail.aspx.cs">
+      <DependentUpon>Detail.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Engagements\Detail.aspx.designer.cs">
+      <DependentUpon>Detail.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\NewDocument.aspx.cs">
+      <DependentUpon>NewDocument.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\NewDocument.aspx.designer.cs">
+      <DependentUpon>NewDocument.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\Document.aspx.cs">
+      <DependentUpon>Document.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\Document.aspx.designer.cs">
+      <DependentUpon>Document.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\Version.aspx.cs">
+      <DependentUpon>Version.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\Version.aspx.designer.cs">
+      <DependentUpon>Version.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\Clause.aspx.cs">
+      <DependentUpon>Clause.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\Clause.aspx.designer.cs">
+      <DependentUpon>Clause.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\Obligation.aspx.cs">
+      <DependentUpon>Obligation.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\Obligation.aspx.designer.cs">
+      <DependentUpon>Obligation.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\Review.aspx.cs">
+      <DependentUpon>Review.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\Review.aspx.designer.cs">
+      <DependentUpon>Review.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\Source.aspx.cs">
+      <DependentUpon>Source.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\Source.aspx.designer.cs">
+      <DependentUpon>Source.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\LibraryRoles.aspx.cs">
+      <DependentUpon>LibraryRoles.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\LibraryRoles.aspx.designer.cs">
+      <DependentUpon>LibraryRoles.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Ai\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Ai\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Ai\Connection.aspx.cs">
+      <DependentUpon>Connection.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Ai\Connection.aspx.designer.cs">
+      <DependentUpon>Connection.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Ai\Profile.aspx.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Ai\Profile.aspx.designer.cs">
+      <DependentUpon>Profile.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Admin\Ai\Logs.aspx.cs">
+      <DependentUpon>Logs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Admin\Ai\Logs.aspx.designer.cs">
+      <DependentUpon>Logs.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Agents\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Agents\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Agents\Run.aspx.cs">
+      <DependentUpon>Run.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Agents\Run.aspx.designer.cs">
+      <DependentUpon>Run.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Risk\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Risk\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Risk\Universe.aspx.cs">
+      <DependentUpon>Universe.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Risk\Universe.aspx.designer.cs">
+      <DependentUpon>Universe.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Risk\Item.aspx.cs">
+      <DependentUpon>Item.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Risk\Item.aspx.designer.cs">
+      <DependentUpon>Item.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Risk\Methodology.aspx.cs">
+      <DependentUpon>Methodology.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Risk\Methodology.aspx.designer.cs">
+      <DependentUpon>Methodology.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Risk\Assessment.aspx.cs">
+      <DependentUpon>Assessment.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Risk\Assessment.aspx.designer.cs">
+      <DependentUpon>Assessment.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Risk\Controls.aspx.cs">
+      <DependentUpon>Controls.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Risk\Controls.aspx.designer.cs">
+      <DependentUpon>Controls.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Risk\Plan.aspx.cs">
+      <DependentUpon>Plan.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Risk\Plan.aspx.designer.cs">
+      <DependentUpon>Plan.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Engagements\Programme.aspx.cs">
+      <DependentUpon>Programme.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Engagements\Programme.aspx.designer.cs">
+      <DependentUpon>Programme.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Engagements\Workpapers.aspx.cs">
+      <DependentUpon>Workpapers.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Engagements\Workpapers.aspx.designer.cs">
+      <DependentUpon>Workpapers.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Import.aspx.cs">
+      <DependentUpon>Import.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Import.aspx.designer.cs">
+      <DependentUpon>Import.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Run.aspx.cs">
+      <DependentUpon>Run.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Run.aspx.designer.cs">
+      <DependentUpon>Run.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Analytics\Sample.aspx.cs">
+      <DependentUpon>Sample.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Analytics\Sample.aspx.designer.cs">
+      <DependentUpon>Sample.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Finding.aspx.cs">
+      <DependentUpon>Finding.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Finding.aspx.designer.cs">
+      <DependentUpon>Finding.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Mine.aspx.cs">
+      <DependentUpon>Mine.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Mine.aspx.designer.cs">
+      <DependentUpon>Mine.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Report.aspx.cs">
+      <DependentUpon>Report.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Report.aspx.designer.cs">
+      <DependentUpon>Report.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Findings\Tracker.aspx.cs">
+      <DependentUpon>Tracker.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Findings\Tracker.aspx.designer.cs">
+      <DependentUpon>Tracker.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Engagements\Workpaper.aspx.cs">
+      <DependentUpon>Workpaper.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Engagements\Workpaper.aspx.designer.cs">
+      <DependentUpon>Workpaper.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\Procedures.aspx.cs">
+      <DependentUpon>Procedures.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\Procedures.aspx.designer.cs">
+      <DependentUpon>Procedures.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\Procedure.aspx.cs">
+      <DependentUpon>Procedure.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\Procedure.aspx.designer.cs">
+      <DependentUpon>Procedure.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Audit\Auditors.aspx.cs">
+      <DependentUpon>Auditors.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Audit\Auditors.aspx.designer.cs">
+      <DependentUpon>Auditors.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\DocumentForm.ascx.cs">
+      <DependentUpon>DocumentForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\DocumentForm.ascx.designer.cs">
+      <DependentUpon>DocumentForm.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Library\VersionForm.ascx.cs">
+      <DependentUpon>VersionForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Library\VersionForm.ascx.designer.cs">
+      <DependentUpon>VersionForm.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Code\FormFields.cs" />
+    <Compile Include="Engagements\EngagementForm.ascx.cs">
+      <DependentUpon>EngagementForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Engagements\EngagementForm.ascx.designer.cs">
+      <DependentUpon>EngagementForm.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Evidence\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Evidence\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Evidence\Request.aspx.cs">
+      <DependentUpon>Request.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Evidence\Request.aspx.designer.cs">
+      <DependentUpon>Request.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Evidence\Download.aspx.cs">
+      <DependentUpon>Download.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Evidence\Download.aspx.designer.cs">
+      <DependentUpon>Download.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Evidence\Mine.aspx.cs">
+      <DependentUpon>Mine.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Evidence\Mine.aspx.designer.cs">
+      <DependentUpon>Mine.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Evidence\Templates.aspx.cs">
+      <DependentUpon>Templates.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Evidence\Templates.aspx.designer.cs">
+      <DependentUpon>Templates.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Evidence\Template.aspx.cs">
+      <DependentUpon>Template.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Evidence\Template.aspx.designer.cs">
+      <DependentUpon>Template.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Evidence\RequestForm.ascx.cs">
+      <DependentUpon>RequestForm.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Evidence\RequestForm.ascx.designer.cs">
+      <DependentUpon>RequestForm.ascx</DependentUpon>
     </Compile>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="src\Regtech.Domain\Regtech.Domain.csproj">
+      <Name>Regtech.Domain</Name>
+    </ProjectReference>
+    <ProjectReference Include="src\Regtech.Application\Regtech.Application.csproj">
+      <Name>Regtech.Application</Name>
+    </ProjectReference>
+    <ProjectReference Include="src\Regtech.WebHost\Regtech.WebHost.csproj">
+      <Name>Regtech.WebHost</Name>
+    </ProjectReference>
+    <ProjectReference Include="src\Regtech.Infrastructure\Regtech.Infrastructure.csproj">
+      <Name>Regtech.Infrastructure</Name>
+    </ProjectReference>
+    <ProjectReference Include="src\Regtech.AI\Regtech.AI.csproj">
+      <Name>Regtech.AI</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="connectionStrings.example.config" />
     <None Include="packages.config" />
     <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
     <Content Include="Scripts\jquery-3.7.0.min.map" />

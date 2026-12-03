@@ -1,0 +1,4 @@
+SYNTHETIC TEST DATA — NOT FOR OFFICIAL USE
+SYNTHETIC TEST DIRECTION (not a real regulatory text), version 2026
+1. Short title. Synthetic directions on loan sanction records for automated validation.
+2. A synthetic bank shall keep the sanction letter on the loan file before disbursement, and every sanction shall be within the delegated limit of the sanctioning authority (SANCTION-RECORDS-2026).

@@ -1,0 +1,12 @@
+SYNTHETIC TEST DATA — NOT FOR OFFICIAL USE
+transaction_id,value_date,amount,reference,description
+BS0001,2026-07-09,12500.00,UTR-SYN-001,Synthetic bank line 1
+BS0002,2026-07-15,-4200.00,UTR-SYN-002,Synthetic bank line 2
+BS0003,2026-07-21,88000.00,UTR-SYN-003,Synthetic bank line 3
+BS0004,2026-07-29,-15750.00,UTR-SYN-004,Synthetic bank line 4
+BS0005,2026-08-02,3300.00,UTR-SYN-005,Synthetic bank line 5
+BS0006,2026-08-08,46000.00,UTR-SYN-006,Synthetic bank line 6
+BS0007,2026-08-14,-9900.00,UTR-SYN-007,Synthetic bank line 7
+BS0008,2026-08-20,27500.00,UTR-SYN-008,Synthetic bank line 8
+BS0009,2026-08-26,-61000.00,UTR-SYN-009,Synthetic bank line 9
+BS0010,2026-09-01,5400.00,UTR-SYN-010,Synthetic bank line 10

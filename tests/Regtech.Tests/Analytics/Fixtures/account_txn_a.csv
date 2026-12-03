@@ -1,0 +1,6 @@
+transactionId,account,postedAt,amount,channel,currency,description
+T001,SB-0001,2026-07-01 10:00,15000.00,CASH,INR,Synthetic deposit
+T002,SB-0002,2026-07-01 11:30,-4000.00,ATM,INR,Synthetic withdrawal
+T003,SB-0001,2026-07-02 12:00,250000.00,CASH,INR,Synthetic large deposit
+T004,SB-0003,2026-07-03 15:10,-90000.00,NEFT,INR,Synthetic transfer
+T005,SB-0002,2026-07-04 09:45,1200.00,UPI,INR,Synthetic receipt

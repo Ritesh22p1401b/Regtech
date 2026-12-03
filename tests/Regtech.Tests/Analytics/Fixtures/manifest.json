@@ -1,0 +1,261 @@
+{
+  "version": "fixtures-1",
+  "note": "Synthetic data only. Expected results are written by hand from the fixture rows, not computed by the code under test. Row numbers are 1-based source rows (the header row counts). A source is 'file:row' or 'file[sheet]:row'. Parameter values are test values, not bank policy and not RBI values.",
+  "files": {
+    "account_txn_a.csv": "823adec6eb5b132cc3b268c03551876565b45aeb4c982b11f393ecae51f3177a",
+    "account_txn_b_clean.csv": "c642c445c89e6b09eed66ec04b004222eafa5f4e2c5d5dfa1d1e7c62bdcf075b",
+    "account_txn_b_overlap.csv": "ecbfe5d007d7b5c632fd05805d53eb0cce6fa0020f243badbdc5ba4e3cb3b296",
+    "account_txn_rejects.csv": "d59ecf91406affef822918d12b641509621e678911a4399ebab6139e0237faf7",
+    "bank_clean.csv": "e225a6614ce6bdf08263501749d7767453b703cd45359f3b49072fd4fde2850c",
+    "bank_planted.csv": "9a5b6fd7f25a7fbf24026256a41e2bf16129b9bd98eafbaa1ac339d53d3c2aa8",
+    "cashbook_clean.csv": "45e1a347b620edfb3fd121eb3bf96e80d69dfc33c0506a510c19918a458acd5c",
+    "cashbook_planted.csv": "2927fb6f23d96cdcee399577df57a84513123095c15148882e50ef06f77aedd3",
+    "fixed_assets_clean.csv": "50ff763a0d2ab0207cad55fc7adecc24b31406cd7f592bc7be8559ee89d72519",
+    "fixed_assets_planted.csv": "b95d6f8f7c94c2acb61a31500a43327a4d282518ff62e488ee5d0f2e0ca4734d",
+    "goods_receipts.csv": "32f05c094743a3173fe41921f1d9cb6f6be0944ea3dcbce5f983d60c4460c4fe",
+    "journal_clean.csv": "0b2762e123e50a3769f875940aa0c8391649f1fbc9df5ed4bed1e2be45c1b1e3",
+    "journal_planted.csv": "4fe9c21ffae45b4d96122e7ae49565bdad3e9b78853f029e1ddac11d88568893",
+    "loan_repayments.csv": "54521c2ac80c494e171adadca60128deb09f8315c823d5935937a6da427f55dd",
+    "loans_clean.csv": "746a7fee83d9d973e6322b593bfa939803df83b53d6f10fb08546402f8b3a8d3",
+    "loans_planted.csv": "5e0c9328407c00e03fca7580cbf0bfab60289b5bff2178b3232a421d603aec51",
+    "purchase_invoices_clean.csv": "66605f3cd8763f05aaa91b7927a8f0b1205b5a606b5e7591a04c520b84d9c38d",
+    "purchase_invoices_planted.csv": "471a47e43de9690253b4b08d8e31744c00bcf357f4a0d73dfd97f90cfbf1158d",
+    "purchase_orders.csv": "aa54befdea9a10fc0967b2976db7d6ad9e50b48008aea915d2d6f9e93351889e",
+    "sales_invoices_clean.csv": "b4898fb5d72e4ed1c35394643e3f419c02dc48f69f441aa9ed9cf2e28b714f38",
+    "sales_invoices_planted.csv": "c33dc987017a0635869f8148785da6082386f1cf55750f0800bd7d03a2e95567",
+    "sales_invoices_planted.xlsx": "1aebb46d61d51a2e9d13ec6461f4b43cf150d7611ba3af0ec1ff97e33e3c2cde",
+    "three_way_invoices_planted.csv": "6d280af6e8f0da25ba899e609ca48bbaee96f948bbc7ba7563556b7970cb72df",
+    "trial_balance.csv": "6a8038a11415f65af287f58d1061b0a1cb055f9589eba14656dc311c4ff25f7e"
+  },
+  "scenarios": [
+    {
+      "id": "TEST-001", "variant": "planted", "rule": "INV-DUPLICATE", "category": "InvestigationLead",
+      "imports": [ { "file": "purchase_invoices_planted.csv", "dataset": "PurchaseInvoices" } ],
+      "parameters": {},
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "V001 INV-1001 and 'inv 1001': same date and amount", "sources": [ "purchase_invoices_planted.csv:2", "purchase_invoices_planted.csv:5" ] },
+        { "why": "V002 INV-1004 twice: dates and amounts differ", "sources": [ "purchase_invoices_planted.csv:7", "purchase_invoices_planted.csv:8" ] }
+      ]
+    },
+    {
+      "id": "TEST-001", "variant": "clean", "rule": "INV-DUPLICATE", "category": "InvestigationLead",
+      "imports": [ { "file": "purchase_invoices_clean.csv", "dataset": "PurchaseInvoices" } ],
+      "parameters": {},
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-002", "variant": "planted", "rule": "JE-BALANCE", "category": "DataInconsistency",
+      "imports": [ { "file": "journal_planted.csv", "dataset": "JournalLines", "dateFormat": "YearMonthDay" } ],
+      "parameters": { "tolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "J002: debits 1,200.50, credits 1,200.00", "sources": [ "journal_planted.csv:4", "journal_planted.csv:5" ] }
+      ]
+    },
+    {
+      "id": "TEST-002", "variant": "clean", "rule": "JE-BALANCE", "category": "DataInconsistency",
+      "imports": [ { "file": "journal_clean.csv", "dataset": "JournalLines" } ],
+      "parameters": { "tolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-003", "variant": "planted", "rule": "INV-SEQUENCE", "category": "InvestigationLead",
+      "imports": [ { "file": "sales_invoices_planted.csv", "dataset": "SalesInvoices" } ],
+      "parameters": {},
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "SI-0004 missing between SI-0003 and SI-0005", "sources": [ "sales_invoices_planted.csv:4", "sales_invoices_planted.csv:5" ] },
+        { "why": "SI-0007 to SI-0008 missing between SI-0006 and SI-0009", "sources": [ "sales_invoices_planted.csv:6", "sales_invoices_planted.csv:7" ] }
+      ]
+    },
+    {
+      "id": "TEST-003", "variant": "planted-xlsx", "rule": "INV-SEQUENCE", "category": "InvestigationLead",
+      "imports": [ { "file": "sales_invoices_planted.xlsx", "dataset": "SalesInvoices", "sheet": "Register", "headerRow": 3 } ],
+      "parameters": {},
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "SI-0004 missing (header on row 3, so data starts on row 4)", "sources": [ "sales_invoices_planted.xlsx[Register]:6", "sales_invoices_planted.xlsx[Register]:7" ] },
+        { "why": "SI-0007 to SI-0008 missing", "sources": [ "sales_invoices_planted.xlsx[Register]:8", "sales_invoices_planted.xlsx[Register]:9" ] }
+      ]
+    },
+    {
+      "id": "TEST-003", "variant": "clean", "rule": "INV-SEQUENCE", "category": "InvestigationLead",
+      "imports": [ { "file": "sales_invoices_clean.csv", "dataset": "SalesInvoices" } ],
+      "parameters": {},
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-004", "variant": "planted", "rule": "RECON-BANK-CASH", "category": "ReconciliationException",
+      "imports": [ { "file": "bank_planted.csv", "dataset": "BankStatement" }, { "file": "cashbook_planted.csv", "dataset": "CashBook" } ],
+      "parameters": { "windowDays": "3" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "B003 bank charges -3,000.00 not in the cash book", "sources": [ "bank_planted.csv:4" ] },
+        { "why": "C004 cheque -4,200.00 not on the bank statement", "sources": [ "cashbook_planted.csv:5" ] }
+      ]
+    },
+    {
+      "id": "TEST-004", "variant": "clean", "rule": "RECON-BANK-CASH", "category": "ReconciliationException",
+      "imports": [ { "file": "bank_clean.csv", "dataset": "BankStatement" }, { "file": "cashbook_clean.csv", "dataset": "CashBook" } ],
+      "parameters": { "windowDays": "3" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-005", "variant": "planted", "rule": "TXN-DUPLICATE", "category": "DataInconsistency",
+      "imports": [ { "file": "account_txn_a.csv", "dataset": "AccountTransactions" }, { "file": "account_txn_b_overlap.csv", "dataset": "AccountTransactions" } ],
+      "parameters": { "policy": "id" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "T004 in both extracts", "sources": [ "account_txn_a.csv:5", "account_txn_b_overlap.csv:2" ] },
+        { "why": "T005 in both extracts", "sources": [ "account_txn_a.csv:6", "account_txn_b_overlap.csv:3" ] }
+      ]
+    },
+    {
+      "id": "TEST-005", "variant": "clean", "rule": "TXN-DUPLICATE", "category": "DataInconsistency",
+      "imports": [ { "file": "account_txn_a.csv", "dataset": "AccountTransactions" }, { "file": "account_txn_b_clean.csv", "dataset": "AccountTransactions" } ],
+      "parameters": { "policy": "id" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-006", "variant": "planted", "rule": "EVIDENCE-GAP", "category": "PotentialControlException",
+      "imports": [ { "file": "purchase_invoices_clean.csv", "dataset": "PurchaseInvoices" } ],
+      "evidence": [ "INV-2001 vendor A.pdf", "inv_2002.pdf" ],
+      "parameters": { "minAmount": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "INV-2003 has no evidence file", "sources": [ "purchase_invoices_clean.csv:4" ] }
+      ]
+    },
+    {
+      "id": "TEST-006", "variant": "clean", "rule": "EVIDENCE-GAP", "category": "PotentialControlException",
+      "imports": [ { "file": "purchase_invoices_clean.csv", "dataset": "PurchaseInvoices" } ],
+      "evidence": [ "INV-2001 vendor A.pdf", "inv_2002.pdf", "INV-2003.pdf" ],
+      "parameters": { "minAmount": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-007", "variant": "planted", "rule": "RECON-CONTROL", "category": "ReconciliationException",
+      "imports": [ { "file": "sales_invoices_planted.csv", "dataset": "SalesInvoices" }, { "file": "trial_balance.csv", "dataset": "TrialBalance" } ],
+      "parameters": { "dataset": "SalesInvoices", "controlAccount": "4000", "balanceSign": "negate", "tolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "Sales register 11,500.00 against control 10,000.00", "sources": [ "trial_balance.csv:3" ] }
+      ]
+    },
+    {
+      "id": "TEST-007", "variant": "clean", "rule": "RECON-CONTROL", "category": "ReconciliationException",
+      "imports": [ { "file": "sales_invoices_clean.csv", "dataset": "SalesInvoices" }, { "file": "trial_balance.csv", "dataset": "TrialBalance" } ],
+      "parameters": { "dataset": "SalesInvoices", "controlAccount": "4000", "balanceSign": "negate", "tolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-008", "variant": "planted", "rule": "THREE-WAY", "category": "PotentialControlException",
+      "imports": [ { "file": "three_way_invoices_planted.csv", "dataset": "PurchaseInvoices" }, { "file": "purchase_orders.csv", "dataset": "PurchaseOrders" }, { "file": "goods_receipts.csv", "dataset": "GoodsReceipts" } ],
+      "parameters": { "quantityTolerance": "0", "priceTolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "PO-02 ITEM-B: invoiced price 550.00 against PO 500.00", "sources": [ "three_way_invoices_planted.csv:3", "purchase_orders.csv:3", "goods_receipts.csv:3" ] },
+        { "why": "PO-03 ITEM-C: invoiced 4 against ordered 3 and received 3", "sources": [ "three_way_invoices_planted.csv:4", "purchase_orders.csv:4", "goods_receipts.csv:4" ] },
+        { "why": "PO-09 ITEM-Z: no purchase order and no goods receipt", "sources": [ "three_way_invoices_planted.csv:5" ] }
+      ]
+    },
+    {
+      "id": "TEST-008", "variant": "clean", "rule": "THREE-WAY", "category": "PotentialControlException",
+      "imports": [ { "file": "purchase_invoices_clean.csv", "dataset": "PurchaseInvoices" }, { "file": "purchase_orders.csv", "dataset": "PurchaseOrders" }, { "file": "goods_receipts.csv", "dataset": "GoodsReceipts" } ],
+      "parameters": { "quantityTolerance": "0", "priceTolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-009", "variant": "planted", "rule": "JE-HOURS", "category": "InvestigationLead",
+      "imports": [ { "file": "journal_planted.csv", "dataset": "JournalLines" } ],
+      "parameters": { "start": "09:30", "end": "18:00", "days": "Mon,Tue,Wed,Thu,Fri,Sat", "holidays": "2026-08-15" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "J003 on Sunday 2026-07-12", "sources": [ "journal_planted.csv:6", "journal_planted.csv:7" ] },
+        { "why": "J004 at 22:15", "sources": [ "journal_planted.csv:8", "journal_planted.csv:9" ] },
+        { "why": "J005 on the listed holiday 2026-08-15", "sources": [ "journal_planted.csv:10", "journal_planted.csv:11" ] }
+      ]
+    },
+    {
+      "id": "TEST-009", "variant": "clean", "rule": "JE-HOURS", "category": "InvestigationLead",
+      "imports": [ { "file": "journal_clean.csv", "dataset": "JournalLines" } ],
+      "parameters": { "start": "09:30", "end": "18:00", "days": "Mon,Tue,Wed,Thu,Fri,Sat", "holidays": "2026-08-15" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-010", "variant": "planted", "rule": "JE-SOD", "category": "PotentialControlException",
+      "imports": [ { "file": "journal_planted.csv", "dataset": "JournalLines" } ],
+      "parameters": { "prohibitSelfApproval": "yes" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "J005 prepared and approved by MEERA", "sources": [ "journal_planted.csv:10", "journal_planted.csv:11" ] }
+      ]
+    },
+    {
+      "id": "TEST-010", "variant": "clean", "rule": "JE-SOD", "category": "PotentialControlException",
+      "imports": [ { "file": "journal_clean.csv", "dataset": "JournalLines" } ],
+      "parameters": { "prohibitSelfApproval": "yes" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-012", "variant": "planted", "rule": "RECON-CONTROL", "category": "ReconciliationException",
+      "imports": [ { "file": "fixed_assets_planted.csv", "dataset": "FixedAssetRegister" }, { "file": "trial_balance.csv", "dataset": "TrialBalance" } ],
+      "parameters": { "dataset": "FixedAssetRegister", "controlAccount": "1500", "balanceSign": "as-is", "tolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "Register net book value 3,35,000.00 against ledger 3,20,000.00", "sources": [ "trial_balance.csv:5" ] }
+      ]
+    },
+    {
+      "id": "TEST-012", "variant": "clean", "rule": "RECON-CONTROL", "category": "ReconciliationException",
+      "imports": [ { "file": "fixed_assets_clean.csv", "dataset": "FixedAssetRegister" }, { "file": "trial_balance.csv", "dataset": "TrialBalance" } ],
+      "parameters": { "dataset": "FixedAssetRegister", "controlAccount": "1500", "balanceSign": "as-is", "tolerance": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "TEST-014", "variant": "planted", "rule": "LOAN-DPD", "category": "DataInconsistency",
+      "imports": [ { "file": "loans_planted.csv", "dataset": "LoanAccounts" }, { "file": "loan_repayments.csv", "dataset": "LoanRepayments" } ],
+      "parameters": { "asOf": "2026-09-30", "toleranceDays": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "L002: reported 0, computed 112 from the EMI due 2026-06-10 (crosses 90 days)", "sources": [ "loans_planted.csv:3", "loan_repayments.csv:8", "loan_repayments.csv:9" ] },
+        { "why": "L003: reported 15, computed 46 from the EMI due 2026-08-15", "sources": [ "loans_planted.csv:4", "loan_repayments.csv:10", "loan_repayments.csv:11" ] }
+      ]
+    },
+    {
+      "id": "TEST-014", "variant": "clean", "rule": "LOAN-DPD", "category": "DataInconsistency",
+      "imports": [ { "file": "loans_clean.csv", "dataset": "LoanAccounts" }, { "file": "loan_repayments.csv", "dataset": "LoanRepayments" } ],
+      "parameters": { "asOf": "2026-09-30", "toleranceDays": "0" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    },
+    {
+      "id": "LIMIT-01", "variant": "planted", "rule": "TXN-THRESHOLD", "category": "InvestigationLead",
+      "imports": [ { "file": "account_txn_a.csv", "dataset": "AccountTransactions" } ],
+      "parameters": { "limit": "200000" },
+      "expectedStatus": "Completed",
+      "exceptions": [
+        { "why": "T003 cash deposit 2,50,000.00", "sources": [ "account_txn_a.csv:4" ] }
+      ]
+    },
+    {
+      "id": "LIMIT-01", "variant": "clean", "rule": "TXN-THRESHOLD", "category": "InvestigationLead",
+      "imports": [ { "file": "account_txn_b_clean.csv", "dataset": "AccountTransactions" } ],
+      "parameters": { "limit": "200000" },
+      "expectedStatus": "Completed",
+      "exceptions": []
+    }
+  ]
+}

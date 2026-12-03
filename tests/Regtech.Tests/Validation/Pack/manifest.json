@@ -1,0 +1,80 @@
+{
+  "watermark": "SYNTHETIC TEST DATA — NOT FOR OFFICIAL USE",
+  "note": "Phase 11 ground truth, written by hand from the plant list in SyntheticPack.cs and never from rule output. Every value is fictional. Row numbers are 1-based file rows: row 1 is the watermark, row 2 the header.",
+  "engagement": { "entityCategory": "CommercialBank", "periodStart": "2026-07-01", "periodEnd": "2026-09-30", "asOf": "2026-09-30" },
+  "parameters": {
+    "source": "Synthetic Test Bank Ltd (FICTIONAL) policy SYN-POL-11 (test values, not RBI values)",
+    "LOAN-SANCTION-AUTHORITY.limits": "BM=1000000; RM=5000000; ZM=20000000",
+    "KYC-FIELDS.requiredFields": "name,dateOfBirth,address,idDocumentType,idDocumentRef,riskCategory",
+    "LOAN-DPD.asOf": "2026-09-30",
+    "TXN-DUPLICATE.policy": "id",
+    "RECON-BANK-CASH.windowDays": "3",
+    "JE-BALANCE.tolerance": "0",
+    "cashVerificationTolerance": "1.00"
+  },
+  "imports": [
+    { "file": "customer_kyc.csv", "dataset": "CustomerKyc", "headerRow": 2, "rows": 20 },
+    { "file": "loan_sanctions.csv", "dataset": "LoanSanctions", "headerRow": 2, "rows": 12, "totalField": "sanctionedAmount", "total": "30100000.00" },
+    { "file": "loan_accounts.csv", "dataset": "LoanAccounts", "headerRow": 2, "rows": 12 },
+    { "file": "loan_repayments.csv", "dataset": "LoanRepayments", "headerRow": 2, "rows": 34, "totalField": "amount", "total": "2220000.00" },
+    { "file": "account_transactions_1.csv", "dataset": "AccountTransactions", "headerRow": 2, "rows": 20, "totalField": "amount", "total": "48875.00" },
+    { "file": "account_transactions_2.csv", "dataset": "AccountTransactions", "headerRow": 2, "rows": 16, "totalField": "amount", "total": "80262.50" },
+    { "file": "bank_statement.csv", "dataset": "BankStatement", "headerRow": 2, "rows": 10, "totalField": "amount", "total": "91850.00" },
+    { "file": "cash_book.csv", "dataset": "CashBook", "headerRow": 2, "rows": 11, "totalField": "amount", "total": "110100.00" },
+    { "file": "journal_lines.csv", "dataset": "JournalLines", "headerRow": 2, "rows": 17, "totalField": "debit", "total": "155000.00" },
+    { "file": "purchase_invoices.csv", "dataset": "PurchaseInvoices", "headerRow": 2, "rows": 10, "totalField": "amount", "total": "220600.00" }
+  ],
+  "rules": [ "LOAN-SANCTION-EVIDENCE", "LOAN-SANCTION-AUTHORITY", "LOAN-DPD", "TXN-DUPLICATE", "RECON-BANK-CASH", "KYC-FIELDS", "INV-DUPLICATE", "JE-BALANCE" ],
+  "planted": [
+    { "id": "P1a", "type": "Missing loan sanction evidence", "rule": "LOAN-SANCTION-EVIDENCE", "identity": "SYNLN0004", "locations": [ "loan_sanctions.csv:6" ], "expected": "exception" },
+    { "id": "P1b", "type": "Missing loan sanction evidence", "rule": "LOAN-SANCTION-EVIDENCE", "identity": "SYNLN0010", "locations": [ "loan_sanctions.csv:12" ], "expected": "exception" },
+    { "id": "P2", "type": "Sanction authority mismatch", "rule": "LOAN-SANCTION-AUTHORITY", "identity": "SYNLN0006", "locations": [ "loan_sanctions.csv:8" ], "expected": "exception: 1,500,000.00 by BM, limit 1,000,000.00, excess 500,000.00" },
+    { "id": "P3", "type": "Overdue / repayment inconsistency", "rule": "LOAN-DPD", "identity": "SYNLN0005", "locations": [ "loan_accounts.csv:7", "loan_repayments.csv:15", "loan_repayments.csv:16" ], "expected": "exception: reported DPD 0, computed 25" },
+    { "id": "P4", "type": "Duplicate transaction", "rule": "TXN-DUPLICATE", "identity": "TXN000014", "locations": [ "account_transactions_1.csv:16", "account_transactions_2.csv:18" ], "expected": "exception: appears 2 times" },
+    { "id": "P5", "type": "Unreconciled GL (cash book) entry", "rule": "RECON-BANK-CASH", "identity": "CB0007", "locations": [ "cash_book.csv:9" ], "expected": "exception: cash book entry not on the bank statement" },
+    { "id": "P6a", "type": "Missing KYC field", "rule": "KYC-FIELDS", "identity": "SYNC0007", "locations": [ "customer_kyc.csv:9" ], "expected": "exception: idDocumentRef" },
+    { "id": "P6b", "type": "Missing KYC field", "rule": "KYC-FIELDS", "identity": "SYNC0015", "locations": [ "customer_kyc.csv:17" ], "expected": "exception: address" },
+    { "id": "P7", "type": "Cash difference", "rule": "WORKPAPER-CASH", "identity": "SYN-BR03", "locations": [ "branch_cash_verification.csv:5" ], "expected": "exception: book 1,250,000.00, counted 1,248,500.00, difference 1,500.00" },
+    { "id": "P8", "type": "Duplicate invoice", "rule": "INV-DUPLICATE", "identity": "INV/2026/0042", "locations": [ "purchase_invoices.csv:4", "purchase_invoices.csv:10" ], "expected": "exception: vendor SYNV003, dates differ, amounts match" },
+    { "id": "P9", "type": "Unbalanced journal", "rule": "JE-BALANCE", "identity": "JV0005", "locations": [ "journal_lines.csv:11", "journal_lines.csv:12" ], "expected": "exception: debits 25,000.00, credits 24,500.00, difference 500.00" },
+    { "id": "P10", "type": "Stale / superseded regulatory clause", "rule": "CITATION", "identity": "SANCTION-RECORDS-2024", "locations": [ "synthetic_direction_v1.txt:paragraph 2" ], "expected": "refused: version 2024 in force 2024-04-01..2025-12-31, superseded before the engagement period" }
+  ],
+  "clean": [
+    { "id": "C1", "rule": "LOAN-SANCTION-AUTHORITY", "identity": "SYNLN0003", "location": "loan_sanctions.csv:5", "why": "exactly at the BM limit" },
+    { "id": "C2", "rule": "LOAN-SANCTION-AUTHORITY", "identity": "SYNLN0011", "location": "loan_sanctions.csv:13", "why": "exactly at the RM limit" },
+    { "id": "C3", "rule": "LOAN-DPD", "identity": "SYNLN0009", "location": "loan_accounts.csv:11", "why": "September EMI unpaid and correctly reported as 25 days past due" },
+    { "id": "C4", "rule": "LOAN-SANCTION-EVIDENCE", "identity": "SYNLN0012", "location": "loan_sanctions.csv:14", "why": "letter named 'Sanction Letter synln-0012.pdf' (case and hyphen differ)" },
+    { "id": "C5", "rule": "KYC-FIELDS", "identity": "SYNC0011", "location": "customer_kyc.csv:13", "why": "KYC date empty, but it is not a required field" },
+    { "id": "C6", "rule": "TXN-DUPLICATE", "identity": "TXN000030", "location": "account_transactions_2.csv:12", "why": "same values as TXN000029 except the id; the recorded policy matches by id" },
+    { "id": "C7", "rule": "RECON-BANK-CASH", "identity": "BS0004", "location": "bank_statement.csv:6", "why": "value date two days after its cash book entry, inside the 3-day window" },
+    { "id": "C8", "rule": "JE-BALANCE", "identity": "JV0007", "location": "journal_lines.csv:15", "why": "three lines that balance" },
+    { "id": "C9", "rule": "INV-DUPLICATE", "identity": "INV/2026/0050", "location": "purchase_invoices.csv:6", "why": "same reference from two different vendors" },
+    { "id": "C10", "rule": "WORKPAPER-CASH", "identity": "SYN-BR02", "location": "branch_cash_verification.csv:4", "why": "0.50 short, within the 1.00 tolerance" },
+    { "id": "C11", "rule": "APPLICABILITY", "identity": "SANCTION-RECORDS-UCB", "location": "synthetic_direction_ucb.txt:paragraph 2", "why": "scope is urban co-operative banks only; never applied to a commercial bank" }
+  ],
+  "evidence": {
+    "sanctionLetters": 10,
+    "missingSanctionLetters": [ "SYNLN0004", "SYNLN0010" ],
+    "letterFields": [ "Loan account", "Customer", "Sanctioned amount", "Sanctioning authority", "Sanctioned on", "Branch" ]
+  },
+  "regulation": {
+    "applicable": [ "SANCTION-RECORDS-2026" ],
+    "notApplicable": [ "SANCTION-RECORDS-2024", "SANCTION-RECORDS-UCB" ]
+  },
+  "files": {
+    "account_transactions_1.csv": "25d517a306593eb564049ec576a385cb59da0231caa0acc9f9ca598f563a3560",
+    "account_transactions_2.csv": "021d0bf6ad0885dc3be85e5328ec39dbf6f8d2e5f96adee557a176bc085b7615",
+    "bank_statement.csv": "d0f5650eba3615f15cc4736f08c4eecbec07deeae3500e77c58edabc02ceb867",
+    "branch_cash_verification.csv": "9a1390226054be0fcefb00d0579c4ef7036887d675b6911e3ca0f1dfe933e457",
+    "cash_book.csv": "c817689f06387e667eb028dcf77e9a14dd28d21f9fdc3449f9891ad76bc34d61",
+    "customer_kyc.csv": "2d223cd42b92e57420039339a3e90c4759abcc75e71190af05ab26c2d6570055",
+    "journal_lines.csv": "05a31664467e139aee1c4494a1c759b035ce54adf56d73c6d0d7efc68329ff11",
+    "loan_accounts.csv": "e63407cf8b31565f124ef41ab8511dbd8a581b4e871cededf867448d3db7ede5",
+    "loan_repayments.csv": "41a2e299c6914f8f5d4c4fa9c852be2217fdbb2814b4a6a0199d9631b61595b8",
+    "loan_sanctions.csv": "8bfd0287cc2d280f9e2355cc341124ca736ea671f3962b655f6220f378591f6c",
+    "purchase_invoices.csv": "e969faa2cc2f424741a3af41341656a09e78dd820e35a9e807b12ebeb6a698c4",
+    "synthetic_direction_ucb.txt": "f7403587715c95df20d0ae9f98cb025eab66e6d9ec7c2b37756e8f554dbde3f7",
+    "synthetic_direction_v1.txt": "54e8146baa402f66ab087f7b23e139cd5e6f1874c9d949a01c7299f60dd1dd24",
+    "synthetic_direction_v2.txt": "64721b7d9a68bb90c9e34152a7a446e001d3239454ef90afa12b85f86b8b0c4d"
+  }
+}

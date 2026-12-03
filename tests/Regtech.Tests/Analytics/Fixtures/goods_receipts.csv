@@ -1,0 +1,4 @@
+grnNumber,poNumber,itemCode,quantity,receivedDate
+GRN-01,PO-01,ITEM-A,10,2026-06-28
+GRN-02,PO-02,ITEM-B,5,2026-06-29
+GRN-03,PO-03,ITEM-C,3,2026-06-30

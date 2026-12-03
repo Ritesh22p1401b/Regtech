@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases, authorisation and validation. The only API the web tier calls. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Regtech.Application</RootNamespace>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Regtech.Domain\Regtech.Domain.csproj" />
+    <ProjectReference Include="..\Regtech.Infrastructure\Regtech.Infrastructure.csproj" />
+    <ProjectReference Include="..\Regtech.AI\Regtech.AI.csproj" />
+  </ItemGroup>
+
+</Project>

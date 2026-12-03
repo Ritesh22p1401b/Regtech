@@ -1,0 +1,4 @@
+poNumber,itemCode,quantity,unitPrice,vendorId,poDate
+PO-01,ITEM-A,10,100.00,V001,2026-06-20
+PO-02,ITEM-B,5,500.00,V002,2026-06-21
+PO-03,ITEM-C,3,250.00,V003,2026-06-22

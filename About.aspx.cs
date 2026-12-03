@@ -7,7 +7,7 @@ using System.Web.UI.WebControls;
 
 namespace Regtech
 {
-    public partial class About : Page
+    public partial class About : Regtech.Code.ReguAuditPage
     {
         protected void Page_Load(object sender, EventArgs e)
         {

@@ -1,0 +1,8 @@
+invoiceRef,invoiceDate,customer,amount,currency
+SI-0001,2026-07-01,Synthetic Customer 1,1000.00,INR
+SI-0002,2026-07-02,Synthetic Customer 2,2000.00,INR
+SI-0003,2026-07-03,Synthetic Customer 1,1500.00,INR
+SI-0005,2026-07-05,Synthetic Customer 3,500.00,INR
+SI-0006,2026-07-06,Synthetic Customer 2,2500.00,INR
+SI-0009,2026-07-09,Synthetic Customer 1,3000.00,INR
+SI-0010,2026-07-10,Synthetic Customer 3,1000.00,INR

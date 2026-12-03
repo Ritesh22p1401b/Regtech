@@ -185,6 +185,8 @@ publish/
 # Note: Comment the next line if you want to checkin your web deploy settings,
 # but database connection strings (with potential passwords) will be unencrypted
 *.pubxml
+# Phase 12: the Release folder profile holds no secrets.
+!Properties/PublishProfiles/FolderProfile.pubxml
 *.publishproj
 
 # Microsoft Azure Web App publish settings. Comment the next line if you want to
@@ -361,3 +363,10 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# ReguAudit: local-only configuration and secrets (never commit)
+connectionStrings.config
+secrets.config
+
+# Application logs (Serilog)
+App_Data/logs/
+App_Data/library/

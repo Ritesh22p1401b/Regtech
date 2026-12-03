@@ -1,0 +1,4 @@
+SYNTHETIC TEST DATA — NOT FOR OFFICIAL USE
+SYNTHETIC TEST DIRECTION (not a real regulatory text), urban co-operative banks only
+1. Short title. Synthetic directions for automated validation.
+2. A synthetic urban co-operative bank shall keep a sanction register (SANCTION-RECORDS-UCB).
