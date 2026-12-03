@@ -57,7 +57,7 @@
             <asp:BoundField DataField="TaskExcerpt" HeaderText="Task" />
             <asp:TemplateField HeaderText="Status">
                 <ItemTemplate>
-                    <span class='<%#: Regtech.Code.Display.AgentCss(Eval("Status")) %>'><%#: Regtech.Code.Display.Name(Eval("Status")) %></span>
+                    <span class='<%#: Regtech.Code.Display.AgentCss(Eval("Status")) %>'><%# Regtech.Code.Display.Badge(Eval("Status")) %></span>
                     <%# (bool)Eval("InjectionSuspected") ? "<span class=\"badge text-bg-danger ms-1\">Injection suspected</span>" : "" %>
                 </ItemTemplate>
             </asp:TemplateField>

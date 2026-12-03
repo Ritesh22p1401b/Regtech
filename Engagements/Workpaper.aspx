@@ -189,7 +189,7 @@
         <asp:Repeater runat="server" ID="NotesRepeater" OnItemCommand="Notes_ItemCommand">
             <ItemTemplate>
                 <div class="border rounded p-2 mb-2">
-                    <div><span class="badge text-bg-secondary"><%#: Regtech.Code.Display.Name(Eval("Status")) %></span> <%#: Eval("Text") %></div>
+                    <div><%# Regtech.Code.Display.Badge(Eval("Status")) %> <%#: Eval("Text") %></div>
                     <div class="small text-muted"><%#: "Raised by " + Eval("RaisedBy") + " " + Regtech.Code.Display.DateTimeUtc(Eval("RaisedUtc")) %><%#: Eval("ClearedBy") == null ? "" : " · cleared by " + Eval("ClearedBy") %></div>
                     <div class="small"><%#: Eval("Response") == null ? "" : "Response (" + Eval("RespondedBy") + "): " + Eval("Response") %></div>
                     <asp:Panel runat="server" CssClass="row g-1 mt-1" Visible='<%# CanEdit && (Regtech.Domain.Workpapers.ReviewNoteStatus)Eval("Status") != Regtech.Domain.Workpapers.ReviewNoteStatus.Cleared %>'>

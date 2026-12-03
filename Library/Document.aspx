@@ -21,7 +21,7 @@
         ItemType="Regtech.Application.Library.VersionSummary" EmptyDataText="No versions yet.">
         <Columns>
             <asp:TemplateField HeaderText="Version"><ItemTemplate><a href="/Library/Version?id=<%#: Item.Id %>"><%#: Item.VersionLabel %></a></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Record"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.Status) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Record"><ItemTemplate><%# Regtech.Code.Display.Badge(Item.Status) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Effective"><ItemTemplate><%#: Regtech.Code.Display.Date(Item.EffectiveFrom) %> &ndash; <%#: Item.EffectiveTo.HasValue ? Regtech.Code.Display.Date(Item.EffectiveTo) : "open" %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Status today"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.StatusToday) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Stated scope"><ItemTemplate><%#: Regtech.Code.Display.List(Item.Categories, "Not recorded") %></ItemTemplate></asp:TemplateField>

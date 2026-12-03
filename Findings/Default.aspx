@@ -21,7 +21,7 @@
                     <div class="small text-muted"><%#: Eval("Unit") ?? "" %><%#: Eval("Area") == null ? "" : " · " + Eval("Area") %></div>
                 </ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Rating"><ItemTemplate><%#: Eval("Rating") %></ItemTemplate></asp:TemplateField>
-                <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %><div class="small text-muted"><%#: Eval("LabelText") %></div></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %><div class="small text-muted"><%#: Eval("LabelText") %></div></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Response"><ItemTemplate>
                     <%#: Eval("Response") == null ? "–" : Regtech.Code.Display.Name(Eval("Response")) %>
                     <%# (bool)Eval("ResponseOverdue") ? "<span class=\"badge text-bg-danger ms-1\">Overdue</span>" : "" %>
@@ -62,7 +62,7 @@
             <Columns>
                 <asp:TemplateField HeaderText="Version"><ItemTemplate><a href='<%#: "/Findings/Report?id=" + Eval("Id") %>'><%#: "v" + Eval("Version") %></a></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Template"><ItemTemplate><%#: Regtech.Domain.Findings.ReportTemplates.Name((Regtech.Domain.Findings.ReportTemplate)Eval("Template")) %></ItemTemplate></asp:TemplateField>
-                <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Generated"><ItemTemplate><%#: Regtech.Code.Display.DateTimeUtc(Eval("GeneratedUtc")) %></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Signed"><ItemTemplate><%#: Eval("SignedBy") == null ? "–" : Eval("SignedBy") + " " + Regtech.Code.Display.DateTimeUtc(Eval("SignedUtc")) %></ItemTemplate></asp:TemplateField>
             </Columns>

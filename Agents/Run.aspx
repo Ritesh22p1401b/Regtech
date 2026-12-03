@@ -47,7 +47,7 @@
         <ItemTemplate>
             <div class="card card-body mb-2">
                 <div>
-                    <span class='<%#: Regtech.Code.Display.AgentCss(Eval("Status")) %>'><%#: Regtech.Code.Display.Name(Eval("Status")) %></span>
+                    <span class='<%#: Regtech.Code.Display.AgentCss(Eval("Status")) %>'><%# Regtech.Code.Display.Badge(Eval("Status")) %></span>
                     <strong class="ms-2"><%#: Regtech.Code.Display.Name(Eval("Kind")) %>:</strong> <%#: Eval("Summary") %>
                     <%# (bool)Eval("InjectionSuspected") ? "<span class=\"badge text-bg-danger ms-1\">Injection suspected in this run</span>" : "" %>
                 </div>
@@ -72,7 +72,7 @@
             <Columns>
                 <asp:TemplateField HeaderText="Agent"><ItemTemplate><a href='<%#: "/Agents/Run?id=" + Eval("Id") %>'><%#: Eval("AgentName") %></a></ItemTemplate></asp:TemplateField>
                 <asp:BoundField DataField="TaskExcerpt" HeaderText="Task" />
-                <asp:TemplateField HeaderText="Status"><ItemTemplate><span class='<%#: Regtech.Code.Display.AgentCss(Eval("Status")) %>'><%#: Regtech.Code.Display.Name(Eval("Status")) %></span></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Status"><ItemTemplate><span class='<%#: Regtech.Code.Display.AgentCss(Eval("Status")) %>'><%# Regtech.Code.Display.Badge(Eval("Status")) %></span></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Steps"><ItemTemplate><%#: Eval("StepCount") + " / " + Eval("StepBudget") %></ItemTemplate></asp:TemplateField>
             </Columns>
         </asp:GridView>

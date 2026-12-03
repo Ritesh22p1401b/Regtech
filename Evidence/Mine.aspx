@@ -11,7 +11,7 @@
             <asp:TemplateField HeaderText="What"><ItemTemplate><%#: Item.Title %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Branch"><ItemTemplate><%#: Item.BranchName %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Due"><ItemTemplate><%#: Regtech.Code.Display.Date(Item.DueDate) %></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><span class="badge <%#: Regtech.Code.Display.EvidenceCss(Item.DisplayStatus) %>"><%#: Regtech.Code.Display.Name(Item.DisplayStatus) %></span></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Item.DisplayStatus) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Files"><ItemTemplate><%#: Item.FileCount %></ItemTemplate></asp:TemplateField>
         </Columns>
     </asp:GridView>

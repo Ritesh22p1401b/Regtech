@@ -28,7 +28,7 @@
                 <asp:TemplateField HeaderText="Code"><ItemTemplate><a href='<%#: "/Audit/Procedure?id=" + Eval("Id") %>'><%#: Eval("Code") + " v" + Eval("Version") %></a></ItemTemplate></asp:TemplateField>
                 <asp:BoundField DataField="Area" HeaderText="Area" />
                 <asp:BoundField DataField="Title" HeaderText="Title" />
-                <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %><%#: (bool)Eval("FromStarter") ? " · starter" : "" %></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %><%#: (bool)Eval("FromStarter") ? " · starter" : "" %></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Applies to"><ItemTemplate><span class="small"><%#: Eval("AuditTypes") %><br /><%#: Eval("EntityCategories") %></span></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Physical verification"><ItemTemplate><%#: (bool)Eval("RequiresPhysicalVerification") ? "Required" : "" %></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Complete"><ItemTemplate><%#: (bool)Eval("Complete") ? "Yes" : "Fields missing" %></ItemTemplate></asp:TemplateField>

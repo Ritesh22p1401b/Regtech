@@ -49,7 +49,7 @@
         <Columns>
             <asp:TemplateField HeaderText="Version"><ItemTemplate><a href='<%#: "/Audit/Procedure?id=" + Eval("Id") %>'><%#: "v" + Eval("Version") %></a></ItemTemplate></asp:TemplateField>
             <asp:BoundField DataField="Title" HeaderText="Title" />
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
         </Columns>
     </asp:GridView>
 </asp:Content>

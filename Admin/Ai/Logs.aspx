@@ -15,7 +15,7 @@
             <asp:TemplateField HeaderText="Connection / profile"><ItemTemplate><%#: Item.ConnectionName %><br /><%#: Item.ProfileName %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Model"><ItemTemplate><code><%#: Item.ModelId %></code></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Data"><ItemTemplate><%#: Item.Classification == Regtech.Domain.Ai.AiDataClassifications.None ? "" : Regtech.Code.Display.Name(Item.Classification) %></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Outcome"><ItemTemplate><span class="<%#: Regtech.Code.Display.AiCss(Item.Status) %>"><%#: Regtech.Code.Display.Name(Item.Status) %></span></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Outcome"><ItemTemplate><span class="<%#: Regtech.Code.Display.AiCss(Item.Status) %>"><%# Regtech.Code.Display.Badge(Item.Status) %></span></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Tokens (est. / in / out)"><ItemTemplate><%#: Item.EstimatedInputTokens %> / <%#: Item.InputTokens %> / <%#: Item.OutputTokens %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="ms"><ItemTemplate><%#: Item.DurationMs %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="User"><ItemTemplate><%#: Item.UserName %></ItemTemplate></asp:TemplateField>

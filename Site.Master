@@ -1,4 +1,5 @@
 ﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="Regtech.SiteMaster" %>
+<%@ Register Src="~/Controls/AppSidebar.ascx" TagPrefix="ra" TagName="AppSidebar" %>
 
 <!DOCTYPE html>
 
@@ -18,11 +19,11 @@
 </head>
 <body>
     <form runat="server">
-        <asp:ScriptManager runat="server">
+        <%-- No page uses ASP.NET AJAX (UpdatePanel, PageMethods, Sys.*). Disabled so MicrosoftAjax.js, which registers a deprecated unload handler, is not loaded. --%>
+        <asp:ScriptManager runat="server" AjaxFrameworkMode="Disabled">
             <Scripts>
                 <%--To learn more about bundling scripts in ScriptManager see https://go.microsoft.com/fwlink/?LinkID=301884 --%>
                 <%--Framework Scripts--%>
-                <asp:ScriptReference Name="MsAjaxBundle" />
                 <asp:ScriptReference Name="jquery" />
                 <asp:ScriptReference Name="WebForms.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebForms.js" />
                 <asp:ScriptReference Name="WebUIValidation.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebUIValidation.js" />
@@ -37,58 +38,39 @@
             </Scripts>
         </asp:ScriptManager>
 
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
-            <div class="container">
-                <a class="navbar-brand" runat="server" href="~/">ReguAudit AI</a>
-                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <% if (Nav.SignedIn) { %>
-                        <li class="nav-item"><a class="nav-link" href="/">My organisations</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Library/">Regulatory library</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Risk/">Risk and audit plan</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Audit/Procedures">Audit procedures</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Evidence/Mine">My evidence requests</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Findings/Mine">My audit findings</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Findings/Tracker">Remediation tracker</a></li>
-                        <% if (Nav.PlatformAdministrator) { %>
-                        <li class="nav-item"><a class="nav-link" href="/Admin/Organisations">Platform administration</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Admin/LibraryRoles">Library roles</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Admin/Ai/">AI providers</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Admin/Users">Users</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Admin/Security">Security</a></li>
-                        <% } %>
-                        <% } %>
-                        <li class="nav-item"><a class="nav-link" runat="server" href="~/About">About</a></li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        <% if (Nav.SignedIn) { %>
-                        <li class="nav-item"><span class="navbar-text me-3"><%: Nav.DisplayName %></span></li>
-                        <li class="nav-item"><a class="nav-link" href="/Account/Mfa">Authenticator</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Account/ChangePassword">Change password</a></li>
-                        <li class="nav-item"><a class="nav-link" href="/Account/Logout">Sign out</a></li>
-                        <% } else { %>
-                        <li class="nav-item"><a class="nav-link" href="/Account/Login">Sign in</a></li>
-                        <% } %>
-                    </ul>
-                </div>
+        <% if (Nav.SignedIn) { %>
+        <div class="app-shell">
+            <ra:AppSidebar runat="server" />
+            <div class="app-main">
+                <header class="app-topbar">
+                    <button type="button" class="app-menu-button" aria-label="Open navigation" onclick="document.body.classList.toggle('nav-open')"><svg class="app-icon"><use href="#i-menu"/></svg></button>
+                    <h1 class="app-topbar-title"><%: Page.Title %></h1>
+                    <div class="ms-auto"><span class="app-topbar-crumb d-none d-md-inline"><%: Nav.DisplayName %></span><span class="app-avatar" style="background:#1f4fd1"><%: Nav.Initials %></span></div>
+                </header>
+                <main class="app-content">
+        <% } else { %>
+        <div class="auth-shell">
+            <div>
+            <div class="<%: AuthCardClass %>">
+                <a class="auth-brand" href="/"><span class="app-brand-mark"><svg class="app-icon" viewBox="0 0 24 24" style="stroke:#fff"><path d="M12 3l7 3v5.5c0 4.6-3 7.6-7 8.5-4-.9-7-3.9-7-8.5V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg></span>ReguAudit AI</a>
+        <% } %>
+                    <% if (Regtech.Code.NavigationModel.Status(Page) != null) { %>
+                    <div class="alert alert-success" role="status"><%: Regtech.Code.NavigationModel.Status(Page) %></div>
+                    <% } %>
+                    <asp:ValidationSummary runat="server" CssClass="alert alert-danger" DisplayMode="BulletList" EnableClientScript="false" />
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                    </asp:ContentPlaceHolder>
+        <% if (Nav.SignedIn) { %>
+                </main>
+                <footer class="app-footer">&copy; <%: DateTime.Now.Year %> ReguAudit AI · AI output is a draft for human review.</footer>
             </div>
-        </nav>
-        <div class="container body-content">
-            <% if (Regtech.Code.NavigationModel.Status(Page) != null) { %>
-            <div class="alert alert-success mt-3" role="status"><%: Regtech.Code.NavigationModel.Status(Page) %></div>
-            <% } %>
-            <asp:ValidationSummary runat="server" CssClass="alert alert-danger mt-3" DisplayMode="BulletList" EnableClientScript="false" />
-            <asp:ContentPlaceHolder ID="MainContent" runat="server">
-            </asp:ContentPlaceHolder>
-            <hr />
-            <footer>
-                <p>&copy; <%: DateTime.Now.Year %> - ReguAudit AI</p>
-            </footer>
         </div>
+        <% } else { %>
+            </div>
+            <div class="auth-foot">&copy; <%: DateTime.Now.Year %> ReguAudit AI · Bank audit platform</div>
+            </div>
+        </div>
+        <% } %>
     </form>
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/Scripts/bootstrap.js") %>

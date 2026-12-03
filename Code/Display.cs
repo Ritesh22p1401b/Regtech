@@ -91,6 +91,35 @@ namespace Regtech.Code
             }
         }
 
+        /// <summary>
+        /// A status as a coloured pill: HTML with the label encoded. Colour reflects the kind of state only (done, waiting, problem),
+        /// never a judgement the platform does not make.
+        /// </summary>
+        public static string Badge(object value)
+        {
+            if (value == null) return string.Empty;
+            var key = value.ToString();
+            string tone;
+            switch (key)
+            {
+                case "Approved": case "Published": case "Signed": case "Completed": case "Closed": case "Accepted": case "Verified": case "Clean":
+                case "Final": case "Issued": case "Active": case "Matched": case "Extracted": case "Received": case "Implemented": case "Healthy": case "Pass":
+                    tone = "s-success"; break;
+                case "Submitted": case "InReview": case "UnderReview": case "Sent": case "AwaitingApproval": case "Running": case "Ready": case "Pending":
+                case "Requested": case "Validated": case "InProgress": case "Fieldwork": case "Planning": case "Reporting": case "Open": case "Generated":
+                    tone = "s-info"; break;
+                case "Overdue": case "Rejected": case "Failed": case "Quarantined": case "Infected": case "ScanFailed": case "Unreadable": case "Exception":
+                case "Unhealthy": case "Mismatch": case "High": case "Critical":
+                    tone = "s-danger"; break;
+                case "ReturnedForChanges": case "Returned": case "PartiallyReceived": case "Medium": case "Degraded": case "BlockedMissingData": case "NotRun":
+                case "Escalated": case "Superseded": case "RiskAccepted":
+                    tone = "s-warning"; break;
+                default:
+                    tone = "s-neutral"; break;
+            }
+            return "<span class=\"status-badge " + tone + "\">" + System.Web.HttpUtility.HtmlEncode(Name(value)) + "</span>";
+        }
+
         public static string Roles(object value)
         {
             if (!(value is OrganisationRole)) return string.Empty;

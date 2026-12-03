@@ -1,45 +1,82 @@
 <%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Mobile.master.cs" Inherits="Regtech.Site_Mobile" %>
 <%@ Register Src="~/ViewSwitcher.ascx" TagPrefix="friendlyUrls" TagName="ViewSwitcher" %>
+<%@ Register Src="~/Controls/AppSidebar.ascx" TagPrefix="ra" TagName="AppSidebar" %>
 
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
+
+<html lang="en">
 <head runat="server">
-    <meta name="viewport" content="width=device-width" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%: Page.Title %> - ReguAudit AI</title>
+
+    <asp:PlaceHolder runat="server">
+        <%: Scripts.Render("~/bundles/modernizr") %>
+    </asp:PlaceHolder>
+
+    <webopt:bundlereference runat="server" path="~/Content/css" />
+    <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
     <asp:ContentPlaceHolder runat="server" ID="HeadContent" />
+
 </head>
 <body>
     <form id="form1" runat="server">
-    <div>
-        <h1>ReguAudit AI</h1>
-        <nav>
-            | <a href="/Account/Mfa">Authenticator</a>
-            <% if (Nav.SignedIn) { %>
-            <a href="/">My organisations</a>
-            | <a href="/Library/">Regulatory library</a>
-            | <a href="/Risk/">Risk and audit plan</a>
-            | <a href="/Audit/Procedures">Audit procedures</a>
-            | <a href="/Evidence/Mine">My evidence requests</a>
-            | <a href="/Findings/Mine">My audit findings</a>
-            | <a href="/Findings/Tracker">Remediation tracker</a>
-            <% if (Nav.PlatformAdministrator) { %> | <a href="/Admin/Organisations">Platform administration</a> | <a href="/Admin/LibraryRoles">Library roles</a> | <a href="/Admin/Ai/">AI providers</a> | <a href="/Admin/Users">Users</a> | <a href="/Admin/Security">Security</a><% } %>
-            | <a href="/Account/Mfa">Authenticator</a>
-            | <a href="/Account/ChangePassword">Change password</a>
-            | <a href="/Account/Logout">Sign out</a> (<%: Nav.DisplayName %>)
-            <% } else { %>
-            <a href="/Account/Login">Sign in</a>
-            <% } %>
-        </nav>
-        <% if (Regtech.Code.NavigationModel.Status(Page) != null) { %>
-        <p role="status"><strong><%: Regtech.Code.NavigationModel.Status(Page) %></strong></p>
+        <%-- No page uses ASP.NET AJAX (UpdatePanel, PageMethods, Sys.*). Disabled so MicrosoftAjax.js, which registers a deprecated unload handler, is not loaded. --%>
+        <asp:ScriptManager runat="server" AjaxFrameworkMode="Disabled">
+            <Scripts>
+                <%--To learn more about bundling scripts in ScriptManager see https://go.microsoft.com/fwlink/?LinkID=301884 --%>
+                <%--Framework Scripts--%>
+                <asp:ScriptReference Name="jquery" />
+                <asp:ScriptReference Name="WebForms.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebForms.js" />
+                <asp:ScriptReference Name="WebUIValidation.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebUIValidation.js" />
+                <asp:ScriptReference Name="MenuStandards.js" Assembly="System.Web" Path="~/Scripts/WebForms/MenuStandards.js" />
+                <asp:ScriptReference Name="GridView.js" Assembly="System.Web" Path="~/Scripts/WebForms/GridView.js" />
+                <asp:ScriptReference Name="DetailsView.js" Assembly="System.Web" Path="~/Scripts/WebForms/DetailsView.js" />
+                <asp:ScriptReference Name="TreeView.js" Assembly="System.Web" Path="~/Scripts/WebForms/TreeView.js" />
+                <asp:ScriptReference Name="WebParts.js" Assembly="System.Web" Path="~/Scripts/WebForms/WebParts.js" />
+                <asp:ScriptReference Name="Focus.js" Assembly="System.Web" Path="~/Scripts/WebForms/Focus.js" />
+                <asp:ScriptReference Name="WebFormsBundle" />
+                <%--Site Scripts--%>
+            </Scripts>
+        </asp:ScriptManager>
+
+        <% if (Nav.SignedIn) { %>
+        <div class="app-shell">
+            <ra:AppSidebar runat="server" />
+            <div class="app-main">
+                <header class="app-topbar">
+                    <button type="button" class="app-menu-button" aria-label="Open navigation" onclick="document.body.classList.toggle('nav-open')"><svg class="app-icon"><use href="#i-menu"/></svg></button>
+                    <h1 class="app-topbar-title"><%: Page.Title %></h1>
+                    <div class="ms-auto"><span class="app-topbar-crumb d-none d-md-inline"><%: Nav.DisplayName %></span><span class="app-avatar" style="background:#1f4fd1"><%: Nav.Initials %></span></div>
+                </header>
+                <main class="app-content">
+        <% } else { %>
+        <div class="auth-shell">
+            <div>
+            <div class="<%: AuthCardClass %>">
+                <a class="auth-brand" href="/"><span class="app-brand-mark"><svg class="app-icon" viewBox="0 0 24 24" style="stroke:#fff"><path d="M12 3l7 3v5.5c0 4.6-3 7.6-7 8.5-4-.9-7-3.9-7-8.5V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg></span>ReguAudit AI</a>
         <% } %>
-        <asp:ValidationSummary runat="server" DisplayMode="BulletList" EnableClientScript="false" />
-        <asp:ContentPlaceHolder runat="server" ID="FeaturedContent" />
-        <section class="content-wrapper main-content clear-fix">
-            <asp:ContentPlaceHolder runat="server" ID="MainContent" />
-        </section>
-        <friendlyUrls:ViewSwitcher runat="server" />
-    </div>
+                    <% if (Regtech.Code.NavigationModel.Status(Page) != null) { %>
+                    <div class="alert alert-success" role="status"><%: Regtech.Code.NavigationModel.Status(Page) %></div>
+                    <% } %>
+                    <asp:ValidationSummary runat="server" CssClass="alert alert-danger" DisplayMode="BulletList" EnableClientScript="false" />
+                    <asp:ContentPlaceHolder runat="server" ID="FeaturedContent" />
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                    </asp:ContentPlaceHolder>
+        <% if (Nav.SignedIn) { %>
+                </main>
+                <footer class="app-footer">&copy; <%: DateTime.Now.Year %> ReguAudit AI · AI output is a draft for human review. <friendlyUrls:ViewSwitcher runat="server" /></footer>
+            </div>
+        </div>
+        <% } else { %>
+            </div>
+            <div class="auth-foot">&copy; <%: DateTime.Now.Year %> ReguAudit AI · Bank audit platform</div>
+            </div>
+        </div>
+        <% } %>
     </form>
+    <asp:PlaceHolder runat="server">
+        <%: Scripts.Render("~/Scripts/bootstrap.js") %>
+    </asp:PlaceHolder>
 </body>
 </html>

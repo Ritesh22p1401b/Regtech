@@ -11,7 +11,7 @@
     <asp:GridView runat="server" ID="AssessmentsGrid" AutoGenerateColumns="false" CssClass="table table-sm" GridLines="None" EmptyDataText="Not yet assessed.">
         <Columns>
             <asp:TemplateField HeaderText="As of"><ItemTemplate><a href='<%#: "/Risk/Assessment?id=" + Eval("Id") %>'><%#: Regtech.Code.Display.Date(Eval("AsOfDate")) %></a></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Methodology"><ItemTemplate><%#: "v" + Eval("MethodologyVersion") %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Calculated"><ItemTemplate><%#: Eval("CalculatedRating") == null ? "Incomplete" : Regtech.Code.Display.Name(Eval("CalculatedRating")) + " (" + Eval("CellLabel") + ")" %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Effective"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("EffectiveRating")) %> <%#: (Regtech.Domain.Risk.OverrideStatus)Eval("OverrideStatus") == Regtech.Domain.Risk.OverrideStatus.None ? "" : "· override " + Regtech.Code.Display.Name(Eval("OverrideStatus")) %></ItemTemplate></asp:TemplateField>
@@ -63,7 +63,7 @@
             <asp:BoundField DataField="Title" HeaderText="Finding" />
             <asp:TemplateField HeaderText="Rating"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Rating")) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Reported"><ItemTemplate><%#: Regtech.Code.Display.Date(Eval("ReportedOn")) %></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %> <%#: Regtech.Code.Display.Date(Eval("ClosedOn")) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %> <%#: Regtech.Code.Display.Date(Eval("ClosedOn")) %></ItemTemplate></asp:TemplateField>
             <asp:BoundField DataField="Source" HeaderText="Source" />
         </Columns>
     </asp:GridView>

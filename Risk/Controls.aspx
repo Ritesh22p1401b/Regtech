@@ -16,7 +16,7 @@
                 <td class="small"><%#: Eval("Owner") %> <%#: Eval("Frequency") %></td>
                 <td class="small"><%#: Eval("SourceReference") %></td>
                 <td><%#: Eval("LinkedRisks") %></td>
-                <td class="small"><%#: Regtech.Code.Display.Name(Eval("Status")) %><div class="text-muted"><%#: "by " + Eval("CreatedBy") %><%#: Eval("ApprovedBy") == null ? "" : ", approved by " + Eval("ApprovedBy") %></div></td>
+                <td class="small"><%# Regtech.Code.Display.Badge(Eval("Status")) %><div class="text-muted"><%#: "by " + Eval("CreatedBy") %><%#: Eval("ApprovedBy") == null ? "" : ", approved by " + Eval("ApprovedBy") %></div></td>
                 <td class="text-nowrap">
                     <asp:HiddenField runat="server" ID="ControlRowVersion" Value='<%# Convert.ToBase64String((byte[])Eval("RowVersion")) %>' />
                     <asp:Button runat="server" CommandName="Approve" CommandArgument='<%# Eval("Id") %>' Text="Approve" CssClass="btn btn-sm btn-success me-1" Visible='<%# (bool)Eval("CanApprove") %>' />

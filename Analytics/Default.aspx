@@ -16,9 +16,9 @@
                 <asp:TemplateField HeaderText="#"><ItemTemplate><a href='<%#: "/Analytics/Import?id=" + Eval("Id") %>'><%#: "IMP-" + Eval("Number") %></a></ItemTemplate></asp:TemplateField>
                 <asp:BoundField DataField="DatasetName" HeaderText="Dataset" />
                 <asp:BoundField DataField="FileName" HeaderText="File" />
-                <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Rows (accepted / rejected)"><ItemTemplate><%#: Eval("RowsRead") + " (" + Eval("RowsAccepted") + " / " + Eval("RowsRejected") + ")" %></ItemTemplate></asp:TemplateField>
-                <asp:TemplateField HeaderText="Control totals"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("ControlStatus")) %></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Control totals"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("ControlStatus")) %></ItemTemplate></asp:TemplateField>
                 <asp:BoundField DataField="CreatedBy" HeaderText="By" />
             </Columns>
         </asp:GridView>
@@ -86,7 +86,7 @@
                     <Columns>
                         <asp:TemplateField HeaderText="#"><ItemTemplate><a href='<%#: "/Analytics/Run?id=" + Eval("Id") %>'><%#: "RUN-" + Eval("Number") %></a></ItemTemplate></asp:TemplateField>
                         <asp:BoundField DataField="RuleCode" HeaderText="Rule" />
-                        <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+                        <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
                         <asp:TemplateField HeaderText="Exceptions (open)"><ItemTemplate><%#: Eval("ExceptionCount") + " (" + Eval("OpenCount") + ")" %></ItemTemplate></asp:TemplateField>
                         <asp:TemplateField HeaderText="Completed"><ItemTemplate><%#: Regtech.Code.Display.DateTimeUtc(Eval("CompletedUtc")) %></ItemTemplate></asp:TemplateField>
                         <asp:BoundField DataField="RunBy" HeaderText="By" />

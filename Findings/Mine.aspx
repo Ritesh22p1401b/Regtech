@@ -8,7 +8,7 @@
             <asp:BoundField DataField="EngagementReference" HeaderText="Engagement" />
             <asp:TemplateField HeaderText="Finding"><ItemTemplate><a href='<%#: "/Findings/Finding?id=" + Eval("Id") %>'><%#: "OBS-" + Eval("Number") + " " + Eval("Title") %></a></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Rating"><ItemTemplate><%#: Eval("Rating") %></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Response due"><ItemTemplate>
                 <%#: Regtech.Code.Display.Date(Eval("ResponseDueDate")) %><%#: (bool)Eval("HasResponse") ? " (responded)" : "" %>
                 <%# (bool)Eval("ResponseOverdue") ? "<span class=\"badge text-bg-danger ms-1\">Overdue</span>" : "" %>

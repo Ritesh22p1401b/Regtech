@@ -40,15 +40,15 @@
             <asp:TemplateField HeaderText="Uploaded"><ItemTemplate><%#: Item.UploadedByName %><div class="small"><%#: Regtech.Code.Display.DateTimeUtc(Item.UploadedUtc) %></div></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Processing">
                 <ItemTemplate>
-                    <span class="badge <%#: Regtech.Code.Display.FileCss(Item.ProcessingStatus) %>"><%#: Regtech.Code.Display.Name(Item.ProcessingStatus) %></span>
-                    <div class="small">Malware scan: <%#: Regtech.Code.Display.Name(Item.ScanStatus) %></div>
+                    <%# Regtech.Code.Display.Badge(Item.ProcessingStatus) %>
+                    <div class="small">Malware scan: <%# Regtech.Code.Display.Badge(Item.ScanStatus) %></div>
                     <div class="small"><%#: Item.PageCount.HasValue ? Item.PageCount + " page(s)" : "" %><%#: Item.SheetCount.HasValue ? Item.SheetCount + " sheet(s), " + Item.RowCount + " row(s)" : "" %><%#: !Item.SheetCount.HasValue && Item.RowCount.HasValue ? Item.RowCount + " row(s)" : "" %></div>
                     <div class="small text-muted"><%#: Item.ProcessingMessage %></div>
                 </ItemTemplate>
             </asp:TemplateField>
             <asp:TemplateField HeaderText="Review">
                 <ItemTemplate>
-                    <%#: Regtech.Code.Display.Name(Item.ReviewStatus) %>
+                    <%# Regtech.Code.Display.Badge(Item.ReviewStatus) %>
                     <div class="small"><%#: Item.ReviewedByName %></div>
                     <div class="small text-muted"><%#: Item.ReviewComment %></div>
                 </ItemTemplate>

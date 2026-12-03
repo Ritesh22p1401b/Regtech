@@ -13,7 +13,7 @@
             <asp:BoundField DataField="Title" HeaderText="Title" />
             <asp:BoundField DataField="Procedure" HeaderText="Procedure" />
             <asp:BoundField DataField="Unit" HeaderText="Branch / unit" />
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Outcome"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Outcome")) %></ItemTemplate></asp:TemplateField>
             <asp:BoundField DataField="Items" HeaderText="Items" />
             <asp:TemplateField HeaderText="Exceptions (open)"><ItemTemplate><%#: Eval("Exceptions") + " (" + Eval("OpenExceptions") + ")" %></ItemTemplate></asp:TemplateField>

@@ -13,7 +13,7 @@
             <div class="card card-body mb-3">
                 <div>
                     <strong><%#: Eval("Title") %></strong>
-                    <span class="badge text-bg-secondary ms-1"><%#: Regtech.Code.Display.Name(Eval("Status")) %></span>
+                    <%# Regtech.Code.Display.Badge(Eval("Status")) %>
                     <%# (bool)Eval("FromAgent") ? "<span class=\"badge text-bg-info ms-1\">From an approved agent proposal</span>" : "" %>
                 </div>
                 <div class="small"><%#: Eval("Objectives") %></div>

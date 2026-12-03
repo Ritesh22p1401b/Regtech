@@ -43,7 +43,7 @@
             <asp:TemplateField HeaderText="Para"><ItemTemplate><a href="/Library/Clause?id=<%#: Item.Id %>"><%#: Item.Reference %></a></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Page"><ItemTemplate><%#: Item.PageNumber %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Text (excerpt)"><ItemTemplate><div class="small text-muted"><%#: Item.Heading %></div><%#: Item.Excerpt %></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.Status) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Item.Status) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Text source"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.TextSource) %></ItemTemplate></asp:TemplateField>
         </Columns>
     </asp:GridView>
@@ -55,7 +55,7 @@
             <asp:TemplateField HeaderText="Statement"><ItemTemplate><a href="/Library/Obligation?id=<%#: Item.Id %>"><%#: Item.Statement %></a></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Cites"><ItemTemplate><%#: string.Join(", ", Item.Citations.Select(c => "para " + c.Reference)) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Provenance"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.Provenance) %></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.Status) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Item.Status) %></ItemTemplate></asp:TemplateField>
         </Columns>
     </asp:GridView>
 

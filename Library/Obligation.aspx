@@ -25,7 +25,7 @@
         <ItemTemplate>
             <div class="mb-3">
                 <a href="/Library/Clause?id=<%#: Item.ClauseId %>"><%#: Item.Citation %></a>
-                <span class="small text-muted">(<%#: Regtech.Code.Display.Name(Item.Status) %>)</span>
+                <span class="small text-muted">(<%# Regtech.Code.Display.Badge(Item.Status) %>)</span>
                 <pre class="border rounded p-2 bg-light small" style="white-space: pre-wrap;"><%#: Item.VerbatimText %></pre>
             </div>
         </ItemTemplate>

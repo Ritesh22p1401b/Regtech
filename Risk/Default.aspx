@@ -60,7 +60,7 @@
             <Columns>
                 <asp:TemplateField HeaderText="Version"><ItemTemplate><a href='<%#: "/Risk/Methodology?id=" + Eval("Id") %>'><%#: "v" + Eval("VersionNumber") + " · " + Eval("Name") %></a></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Basis"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Basis")) %></ItemTemplate></asp:TemplateField>
-                <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
                 <asp:BoundField DataField="BoardApprovalReference" HeaderText="Board / ACB approval" />
             </Columns>
         </asp:GridView>
@@ -75,7 +75,7 @@
             <Columns>
                 <asp:TemplateField HeaderText="Plan"><ItemTemplate><a href='<%#: "/Risk/Plan?id=" + Eval("Id") %>'><%#: Eval("Title") %></a></ItemTemplate></asp:TemplateField>
                 <asp:TemplateField HeaderText="Period"><ItemTemplate><%#: Regtech.Code.Display.Period((DateTime?)Eval("PeriodStart"), (DateTime?)Eval("PeriodEnd")) %></ItemTemplate></asp:TemplateField>
-                <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+                <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
                 <asp:BoundField DataField="IncludedItems" HeaderText="Audits planned" />
             </Columns>
         </asp:GridView>

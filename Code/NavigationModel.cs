@@ -10,6 +10,17 @@ namespace Regtech.Code
         public bool PlatformAdministrator { get; private set; }
         public string DisplayName { get; private set; }
 
+        /// <summary>Up to two initials for the avatar.</summary>
+        public string Initials
+        {
+            get
+            {
+                var parts = (DisplayName ?? "").Split(new[] { ' ', '.', '@' }, System.StringSplitOptions.RemoveEmptyEntries);
+                var s = new string(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Take(parts, 2), p => char.ToUpperInvariant(p[0]))));
+                return s.Length == 0 ? "?" : s;
+            }
+        }
+
         public static NavigationModel For(Page page)
         {
             var model = new NavigationModel();

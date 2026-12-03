@@ -13,5 +13,16 @@ namespace Regtech
         {
             get { return _nav ?? (_nav = NavigationModel.For(Page)); }
         }
+
+        /// <summary>Anonymous pages sit in a card: narrow for sign-in steps, wide for setup and information pages.</summary>
+        protected string AuthCardClass
+        {
+            get
+            {
+                var path = Request.Path ?? "";
+                return path.IndexOf("/Account/Login", StringComparison.OrdinalIgnoreCase) >= 0 || path.IndexOf("/Account/Verify", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? "auth-card" : "auth-card wide";
+            }
+        }
     }
 }

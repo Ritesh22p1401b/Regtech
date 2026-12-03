@@ -30,7 +30,7 @@
         <Columns>
             <asp:TemplateField HeaderText="Statement"><ItemTemplate><a href="/Library/Obligation?id=<%#: Item.Id %>"><%#: Item.Statement %></a></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Provenance"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.Provenance) %> <span class="small text-muted"><%#: Item.SuggestedBy %></span></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.Status) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Item.Status) %></ItemTemplate></asp:TemplateField>
         </Columns>
     </asp:GridView>
 

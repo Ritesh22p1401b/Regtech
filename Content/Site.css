@@ -1,21 +1,207 @@
-﻿/* Wrapping element */
-/* Set some basic padding to keep content from hitting the edges */
-.body-content {
-    margin-top: 15px;
-    padding-left: 15px;
-    padding-right: 15px;
+﻿/* ReguAudit AI theme on Bootstrap 5.2.3 (vendored). Only CSS custom properties and component classes; no external fonts or
+   assets (the CSP allows the site's own origin only). Colours were chosen for WCAG AA contrast on their backgrounds. */
+
+:root {
+    --ra-navy-950: #0b1526;
+    --ra-navy-900: #0f1d33;
+    --ra-navy-800: #172a46;
+    --ra-navy-700: #22385a;
+    --ra-blue-600: #1f4fd1;
+    --ra-blue-700: #1a42b0;
+    --ra-blue-50: #eef3ff;
+    --ra-slate-50: #f6f8fb;
+    --ra-slate-100: #eef1f6;
+    --ra-slate-200: #e2e7ef;
+    --ra-slate-300: #cfd6e2;
+    --ra-slate-500: #66728a;
+    --ra-slate-600: #4f5b72;
+    --ra-slate-800: #1e2738;
+    --ra-sidebar-width: 256px;
+    --ra-radius: .625rem;
+    --ra-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+
+    --bs-primary: var(--ra-blue-600);
+    --bs-primary-rgb: 31, 79, 209;
+    --bs-link-color: var(--ra-blue-600);
+    --bs-link-hover-color: var(--ra-blue-700);
+    --bs-body-bg: var(--ra-slate-50);
+    --bs-body-color: var(--ra-slate-800);
+    --bs-border-color: var(--ra-slate-200);
+    --bs-body-font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --bs-body-font-size: .9375rem;
+    --bs-border-radius: .5rem;
 }
 
-/* Set widths on the form inputs since otherwise they're 100% wide */
-input,
-select,
-textarea {
-    max-width: 280px;
+body { -webkit-font-smoothing: antialiased; }
+
+/* The template capped every input at 280px; forms now size by their grid column. Bare inputs stay readable. */
+input:not([type=checkbox]):not([type=radio]):not(.form-control):not(.form-select):not([type=submit]):not([type=button]),
+select:not(.form-select), textarea:not(.form-control) { max-width: 32rem; }
+
+/* ------------------------------------------------------------------ app shell */
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.app-sidebar {
+    width: var(--ra-sidebar-width); flex: 0 0 var(--ra-sidebar-width);
+    background: linear-gradient(180deg, var(--ra-navy-900), var(--ra-navy-950));
+    color: #c8d3e6; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    display: flex; flex-direction: column; z-index: 1040;
+}
+.app-brand { display: flex; align-items: center; gap: .65rem; padding: 1.1rem 1.25rem; color: #fff; text-decoration: none; font-weight: 650; font-size: 1.05rem; letter-spacing: .01em; }
+.app-brand:hover { color: #fff; }
+.app-brand-mark { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, #3b6cf0, #1a42b0); box-shadow: 0 2px 6px rgba(31, 79, 209, .45); }
+.app-brand small { display: block; font-weight: 400; font-size: .7rem; color: #8ea0bd; letter-spacing: .04em; text-transform: uppercase; }
+
+.app-nav { padding: .25rem .75rem 1rem; flex: 1 1 auto; }
+.app-nav-section { margin: 1.1rem .5rem .35rem; font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #7186a7; }
+.app-nav a {
+    display: flex; align-items: center; gap: .7rem; padding: .5rem .75rem; margin: 1px 0; border-radius: .45rem;
+    color: #c8d3e6; text-decoration: none; font-size: .9rem; line-height: 1.25;
+}
+.app-nav a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.app-nav a.active { background: rgba(59, 108, 240, .22); color: #fff; box-shadow: inset 3px 0 0 #5b86ff; }
+.app-nav svg, .app-icon { width: 18px; height: 18px; flex: 0 0 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.app-user { border-top: 1px solid rgba(255, 255, 255, .08); padding: .9rem 1.25rem 1.1rem; font-size: .85rem; }
+.app-user-name { display: flex; align-items: center; gap: .6rem; color: #fff; font-weight: 600; margin-bottom: .5rem; }
+.app-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #2d4a7a; color: #fff; font-size: .8rem; font-weight: 700; flex: 0 0 30px; }
+.app-user a { color: #9fb1cf; text-decoration: none; display: inline-block; margin-right: .85rem; }
+.app-user a:hover { color: #fff; }
+
+.app-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.app-topbar {
+    height: 60px; display: flex; align-items: center; gap: 1rem; padding: 0 2rem; background: rgba(255, 255, 255, .92);
+    backdrop-filter: saturate(180%) blur(6px); border-bottom: 1px solid var(--ra-slate-200); position: sticky; top: 0; z-index: 1030;
+}
+.app-topbar-title { font-weight: 600; font-size: 1rem; color: var(--ra-slate-800); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-topbar-crumb { color: var(--ra-slate-500); font-size: .8rem; }
+.app-topbar .ms-auto { display: flex; align-items: center; gap: .75rem; }
+.app-menu-button { display: none; border: 0; background: transparent; padding: .35rem; border-radius: .4rem; color: var(--ra-slate-800); }
+.app-menu-button:hover { background: var(--ra-slate-100); }
+
+.app-content { padding: 1.75rem 2rem 2.5rem; max-width: 1440px; width: 100%; }
+.app-footer { margin-top: auto; padding: 1rem 2rem 1.5rem; color: var(--ra-slate-500); font-size: .8rem; }
+
+.app-backdrop { display: none; }
+
+@media (max-width: 991.98px) {
+    .app-sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .2s ease; box-shadow: 0 0 40px rgba(0, 0, 0, .35); }
+    body.nav-open .app-sidebar { transform: none; }
+    body.nav-open .app-backdrop { display: block; position: fixed; inset: 0; background: rgba(11, 21, 38, .45); z-index: 1035; }
+    .app-menu-button { display: inline-flex; }
+    .app-topbar { padding: 0 1rem; }
+    .app-content { padding: 1.25rem 1rem 2rem; }
 }
 
-/* Responsive: Portrait tablets and up */
-@media screen and (min-width: 768px) {
-    .body-content {
-        padding: 0;
-    }
+/* Anonymous pages (sign-in, setup, errors): centred card on a quiet background. */
+.auth-shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; background: radial-gradient(1200px 600px at 10% -10%, #dfe8ff 0%, transparent 60%), var(--ra-slate-50); }
+.auth-card { width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--ra-slate-200); border-radius: 1rem; box-shadow: 0 10px 30px rgba(16, 24, 40, .08); padding: 2rem 2rem 1.75rem; }
+.auth-card.wide { max-width: 760px; }
+.auth-brand { display: flex; align-items: center; gap: .65rem; margin-bottom: 1.5rem; font-weight: 650; font-size: 1.1rem; color: var(--ra-navy-900); text-decoration: none; }
+.auth-foot { text-align: center; color: var(--ra-slate-500); font-size: .8rem; margin-top: 1.25rem; }
+
+/* ------------------------------------------------------------------ typography and page headings */
+
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 { color: var(--ra-slate-800); font-weight: 650; letter-spacing: -.01em; }
+.app-content > h2:first-of-type, .app-content > main > h2:first-of-type, .page-title {
+    font-size: 1.5rem; margin: 0 0 1.25rem; padding-bottom: .9rem; border-bottom: 1px solid var(--ra-slate-200);
 }
+.app-content h2 small, .page-title small { font-size: .6em; font-weight: 500; color: var(--ra-slate-500) !important; margin-left: .35rem; }
+.app-content h3, .app-content .h5 { font-size: 1.05rem; margin-top: 1.75rem; margin-bottom: .75rem; }
+.text-muted { color: var(--ra-slate-500) !important; }
+
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-head h2 { margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 1.6rem; }
+.page-head p { margin: .35rem 0 0; color: var(--ra-slate-500); }
+
+/* ------------------------------------------------------------------ surfaces */
+
+.card { border: 1px solid var(--ra-slate-200); border-radius: var(--ra-radius); box-shadow: var(--ra-shadow); }
+.card-header { background: #fff; border-bottom: 1px solid var(--ra-slate-200); font-weight: 600; }
+.card.card-body .fs-4 { font-weight: 650; color: var(--ra-navy-900); }
+
+.stat-card { background: #fff; border: 1px solid var(--ra-slate-200); border-radius: var(--ra-radius); box-shadow: var(--ra-shadow); padding: 1.1rem 1.25rem; height: 100%; display: flex; gap: 1rem; align-items: flex-start; }
+.stat-card .stat-icon { width: 40px; height: 40px; border-radius: .6rem; display: grid; place-items: center; background: var(--ra-blue-50); color: var(--ra-blue-600); flex: 0 0 40px; }
+.stat-card .stat-icon svg { width: 20px; height: 20px; }
+.stat-card .stat-label { font-size: .78rem; color: var(--ra-slate-500); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.stat-card .stat-value { font-size: 1.6rem; font-weight: 700; color: var(--ra-navy-900); line-height: 1.2; }
+.stat-card .stat-note { font-size: .8rem; color: var(--ra-slate-500); }
+
+.tile-link { display: flex; gap: .9rem; align-items: flex-start; padding: 1rem 1.1rem; background: #fff; border: 1px solid var(--ra-slate-200); border-radius: var(--ra-radius); text-decoration: none; color: var(--ra-slate-800); height: 100%; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.tile-link:hover { border-color: #b8c8f5; box-shadow: 0 6px 18px rgba(31, 79, 209, .10); color: var(--ra-slate-800); transform: translateY(-1px); }
+.tile-link strong { display: block; font-weight: 600; margin-bottom: .15rem; }
+.tile-link span.desc { font-size: .83rem; color: var(--ra-slate-500); }
+.tile-link .stat-icon { width: 36px; height: 36px; border-radius: .55rem; display: grid; place-items: center; background: var(--ra-blue-50); color: var(--ra-blue-600); flex: 0 0 36px; }
+
+/* ------------------------------------------------------------------ tables (GridView and Repeater output) */
+
+.app-content .table {
+    --bs-table-bg: #fff; --bs-table-hover-bg: #f4f7fd; --bs-table-striped-bg: #fafbfd;
+    background: #fff; border: 1px solid var(--ra-slate-200); border-radius: var(--ra-radius); border-collapse: separate; border-spacing: 0;
+    overflow: hidden; box-shadow: var(--ra-shadow); margin-bottom: 1.5rem;
+}
+.app-content .table > :not(caption) > * > * { padding: .65rem .9rem; border-bottom-color: var(--ra-slate-100); vertical-align: middle; }
+.app-content .table-sm > :not(caption) > * > * { padding: .5rem .8rem; }
+.app-content .table th, .app-content .table thead td {
+    background: var(--ra-slate-50); color: var(--ra-slate-600); font-size: .74rem; font-weight: 650; text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 1px solid var(--ra-slate-200) !important; white-space: nowrap;
+}
+.app-content .table tbody tr:last-child > * { border-bottom: 0; }
+.app-content .table tbody tr:hover > * { background: #f7f9fe; }
+.app-content .table a { font-weight: 550; text-decoration: none; }
+.app-content .table a:hover { text-decoration: underline; }
+/* GridView EmptyDataText renders a single cell: show it as an empty state. */
+.app-content .table td[colspan] { text-align: center; color: var(--ra-slate-500); padding: 1.75rem 1rem !important; background: #fff; font-style: normal; }
+
+/* ------------------------------------------------------------------ forms, buttons, alerts, badges */
+
+.form-label, label { font-weight: 550; font-size: .85rem; color: var(--ra-slate-600); }
+.form-control, .form-select { border-color: var(--ra-slate-300); border-radius: .5rem; padding: .5rem .75rem; font-size: .92rem; }
+.form-control:focus, .form-select:focus { border-color: #7d9cf0; box-shadow: 0 0 0 .2rem rgba(31, 79, 209, .15); }
+.form-check-input:checked { background-color: var(--ra-blue-600); border-color: var(--ra-blue-600); }
+
+.btn { border-radius: .5rem; font-weight: 550; padding: .45rem .95rem; font-size: .9rem; }
+.btn-sm { padding: .3rem .7rem; font-size: .82rem; }
+.btn-primary { --bs-btn-bg: var(--ra-blue-600); --bs-btn-border-color: var(--ra-blue-600); --bs-btn-hover-bg: var(--ra-blue-700); --bs-btn-hover-border-color: var(--ra-blue-700); --bs-btn-active-bg: #163a99; --bs-btn-active-border-color: #163a99; --bs-btn-disabled-bg: #8fa6e6; --bs-btn-disabled-border-color: #8fa6e6; box-shadow: 0 1px 2px rgba(31, 79, 209, .25); }
+.btn-outline-primary { --bs-btn-color: var(--ra-blue-600); --bs-btn-border-color: #b8c8f5; --bs-btn-hover-bg: var(--ra-blue-50); --bs-btn-hover-color: var(--ra-blue-700); --bs-btn-hover-border-color: #9db4f2; --bs-btn-active-bg: #dde7ff; --bs-btn-active-color: var(--ra-blue-700); background: #fff; }
+.btn-outline-secondary { --bs-btn-color: var(--ra-slate-600); --bs-btn-border-color: var(--ra-slate-300); --bs-btn-hover-bg: var(--ra-slate-100); --bs-btn-hover-color: var(--ra-slate-800); --bs-btn-hover-border-color: var(--ra-slate-300); background: #fff; }
+.btn-link { text-decoration: none; font-weight: 550; }
+
+.alert { border-radius: var(--ra-radius); border-width: 1px; font-size: .9rem; padding: .8rem 1rem; }
+.alert-success { background: #ecfdf3; border-color: #b7ebc9; color: #14532d; }
+.alert-danger { background: #fef2f2; border-color: #fbcaca; color: #7f1d1d; }
+.alert-warning { background: #fffaeb; border-color: #fde2a7; color: #713f12; }
+.alert-info { background: #eff6ff; border-color: #c7dcfd; color: #1e3a8a; }
+.alert-secondary { background: #f4f6fa; border-color: var(--ra-slate-200); color: var(--ra-slate-600); }
+.alert ul { margin-bottom: 0; padding-left: 1.1rem; }
+
+.status-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .18rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.4; white-space: nowrap; border: 1px solid transparent; }
+.status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .85; }
+.status-badge.s-neutral { background: #f1f3f7; color: #475467; border-color: #e1e5ec; }
+.status-badge.s-info { background: #eef4ff; color: #2846a8; border-color: #d3e0fd; }
+.status-badge.s-warning { background: #fff7e6; color: #8a4b05; border-color: #fbe0ad; }
+.status-badge.s-success { background: #ecfdf3; color: #146c3a; border-color: #bfe9cf; }
+.status-badge.s-danger { background: #fef1f1; color: #a12020; border-color: #f8cdcd; }
+
+.empty-state { text-align: center; padding: 2.5rem 1.5rem; background: #fff; border: 1px dashed var(--ra-slate-300); border-radius: var(--ra-radius); color: var(--ra-slate-600); }
+.empty-state .stat-icon { margin: 0 auto .75rem; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ra-blue-50); color: var(--ra-blue-600); }
+.empty-state h3 { margin: 0 0 .35rem !important; font-size: 1.05rem; }
+.empty-state p { max-width: 520px; margin: 0 auto; font-size: .9rem; }
+
+hr { color: var(--ra-slate-300); }
+code { color: #9b2c62; }
+
+/* Risk matrix produced by the risk dashboard */
+.app-content table.heat, .app-content .heat table { border-radius: var(--ra-radius); overflow: hidden; }
+
+/* Anonymous page content was written for the old full-width layout: let it fill the card. */
+.auth-card [class*="col-md-"], .auth-card [class*="col-lg-"] { width: 100%; max-width: 100%; flex: 0 0 auto; padding-left: 0; padding-right: 0; }
+.auth-card > h2:first-of-type, .auth-card h2.mt-3 { margin-top: 0 !important; font-size: 1.35rem; }
+.app-content > h2.mt-3:first-of-type, .app-content > main > h2.mt-3:first-of-type { margin-top: 0 !important; }
+
+/* CheckBoxList / RadioButtonList render a table of input + label pairs: give them spacing. */
+.app-content table:not(.table) input[type=checkbox] + label, .app-content table:not(.table) input[type=radio] + label,
+.app-content span > input[type=checkbox] + label { margin: 0 1.25rem 0 .4rem; font-weight: 500; color: var(--ra-slate-800); }
+.app-content table:not(.table) td { padding: .2rem 0; }
+.app-content input[type=checkbox], .app-content input[type=radio] { accent-color: var(--ra-blue-600); width: 1rem; height: 1rem; vertical-align: -2px; }

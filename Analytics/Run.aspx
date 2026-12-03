@@ -25,7 +25,7 @@
             <asp:BoundField DataField="DatasetName" HeaderText="Dataset" />
             <asp:BoundField DataField="FileName" HeaderText="File" />
             <asp:BoundField DataField="RowsAccepted" HeaderText="Rows" />
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Eval("Status")) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Eval("Status")) %></ItemTemplate></asp:TemplateField>
             <asp:BoundField DataField="RowsSha256" HeaderText="Rows SHA-256" />
         </Columns>
     </asp:GridView>

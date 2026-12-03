@@ -97,7 +97,7 @@
         <asp:Repeater runat="server" ID="NotesRepeater" OnItemCommand="Notes_ItemCommand">
             <ItemTemplate>
                 <div class="border rounded p-2 mb-2">
-                    <div><span class="badge text-bg-secondary"><%#: Regtech.Code.Display.Name(Eval("Status")) %></span> <%#: Eval("Text") %></div>
+                    <div><%# Regtech.Code.Display.Badge(Eval("Status")) %> <%#: Eval("Text") %></div>
                     <div class="small text-muted"><%#: "Raised by " + Eval("RaisedBy") + " " + Regtech.Code.Display.DateTimeUtc(Eval("RaisedUtc")) %><%#: Eval("ClearedBy") == null ? "" : " · cleared by " + Eval("ClearedBy") %></div>
                     <div class="small"><%#: Eval("Response") == null ? "" : "Response (" + Eval("RespondedBy") + "): " + Eval("Response") %></div>
                     <asp:Panel runat="server" CssClass="row g-1 mt-1" Visible='<%# (bool)Eval("CanRespond") %>'>
@@ -176,7 +176,7 @@
                     <asp:HiddenField runat="server" ID="ActionRowVersion" Value='<%# RowVersionToString((byte[])Eval("RowVersion")) %>' />
                     <div>
                         <strong><%#: Eval("Sequence") %>.</strong> <%#: Eval("Description") %>
-                        <span class="badge text-bg-secondary ms-1"><%#: Regtech.Code.Display.Name(Eval("Status")) %></span>
+                        <%# Regtech.Code.Display.Badge(Eval("Status")) %>
                         <%# (bool)Eval("Overdue") ? "<span class=\"badge text-bg-danger ms-1\">Overdue</span>" : "" %>
                         <%# (bool)Eval("FromAi") ? "<span class=\"badge text-bg-info ms-1\">Drafted by an AI agent</span>" : "" %>
                     </div>

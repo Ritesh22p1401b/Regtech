@@ -15,7 +15,7 @@
             <asp:BoundField DataField="EntityName" HeaderText="Entity" />
             <asp:TemplateField HeaderText="Audit type"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.AuditType) %></ItemTemplate></asp:TemplateField>
             <asp:TemplateField HeaderText="Period"><ItemTemplate><%#: Regtech.Code.Display.Date(Item.PeriodStart) %> to <%#: Regtech.Code.Display.Date(Item.PeriodEnd) %></ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Status"><ItemTemplate><%#: Regtech.Code.Display.Name(Item.Status) %></ItemTemplate></asp:TemplateField>
+            <asp:TemplateField HeaderText="Status"><ItemTemplate><%# Regtech.Code.Display.Badge(Item.Status) %></ItemTemplate></asp:TemplateField>
         </Columns>
     </asp:GridView>
 </asp:Content>
