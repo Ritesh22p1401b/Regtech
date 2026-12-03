@@ -13,7 +13,11 @@
         <%: Scripts.Render("~/bundles/modernizr") %>
     </asp:PlaceHolder>
 
-    <webopt:bundlereference runat="server" path="~/Content/css" />
+    <%-- Versioned URLs (Regtech.Code.Assets) so browsers never keep a stale stylesheet after a change. --%>
+    <asp:PlaceHolder runat="server">
+        <link href="<%: Regtech.Code.Assets.Url("~/Content/bootstrap.css") %>" rel="stylesheet" />
+        <link href="<%: Regtech.Code.Assets.Url("~/Content/Site.css") %>" rel="stylesheet" />
+    </asp:PlaceHolder>
     <link href="~/favicon.ico" rel="shortcut icon" type="image/x-icon" />
 
 </head>
@@ -73,7 +77,7 @@
         <% } %>
     </form>
     <asp:PlaceHolder runat="server">
-        <%: Scripts.Render("~/Scripts/bootstrap.js") %>
+        <script src="<%: Regtech.Code.Assets.Url("~/Scripts/bootstrap.js") %>"></script>
     </asp:PlaceHolder>
 </body>
 </html>

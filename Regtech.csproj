@@ -236,6 +236,7 @@
     <Compile Include="ViewSwitcher.ascx.designer.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>
     </Compile>
+    <Compile Include="Code\Assets.cs" />
     <Compile Include="Controls\AppSidebar.ascx.cs">
       <DependentUpon>AppSidebar.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
