@@ -328,13 +328,15 @@ namespace Regtech.Tests.Agents
         {
             var w = AgentWorld.Create();
             var secret = "SYNTHETIC-RESTRICTED-" + w.Token;
-            Func<string, string> inspectRestricted = body => Tool("inspect_document_extraction", new { fileId = IdOnLineWith(body, "fileId", "staff-restricted.csv") });
+            Func<string, string> inspectRestricted = body => Tool("inspect_document_extraction", new { fileId = IdOnLineWith(body, "fileId", "Restricted") });
 
             var m = new ScriptedModel().Then(Tool("list_evidence_files")).Then(inspectRestricted).Then(Final("Synthetic."));
             var run = Run(w, m, await Start(w, m, w.Run(AgentKind.EvidenceReview, w.Profile(m))));
             Assert.Equal(AgentStepOutcome.Refused, run.Steps[1].Outcome);
             Assert.Contains("withheld", run.Steps[1].ResultText);
             Assert.DoesNotContain(m.ChatBodies, b => b.Contains(secret));
+            Assert.DoesNotContain(m.ChatBodies, b => b.Contains("staff-restricted.csv") || b.Contains("Restricted staff list")); // name withheld too (Phase 12)
+            Assert.Contains("name withheld", run.Steps[0].ResultText);
             Assert.Equal(AiDataClassifications.Confidential, run.HighestClassification);
 
             var all = AiDataClassifications.Public | AiDataClassifications.SyntheticTest | AiDataClassifications.Internal | AiDataClassifications.Confidential | AiDataClassifications.Restricted;
@@ -346,6 +348,34 @@ namespace Regtech.Tests.Agents
             Assert.Contains(secret, m2.ChatBodies.Last());
             var logs = AgentWorld.Logs(w.Engagement, "Agent.evidence-review").Where(l => run.Steps.Any(s => s.ExecutionLogId == l.Id)).ToList();
             Assert.Equal(new[] { AiDataClassifications.Confidential, AiDataClassifications.Confidential, AiDataClassifications.Restricted }, logs.Select(l => l.Classification));
+        }
+
+        /// <summary>Phase 12 review (H10): totals and file names derived from a Restricted extract are withheld like its text.</summary>
+        [Fact]
+        public async Task Population_summary_of_a_restricted_extract_is_withheld_unless_the_profile_allows_restricted_data()
+        {
+            var w = AgentWorld.Create();
+            using (var app = TestWorld.As(w.T.Auditor))
+            {
+                app.Analytics.CreateImport(w.Engagement, new Regtech.Application.Analytics.ImportCreateInput
+                {
+                    EvidenceFileId = w.RestrictedFile, Dataset = Regtech.Domain.Analytics.DatasetType.AccountTransactions, Currency = "INR"
+                });
+            }
+
+            var m = new ScriptedModel().Then(Tool("summarise_transaction_population")).Then(Final("Synthetic."));
+            var run = Run(w, m, await Start(w, m, w.Run(AgentKind.TransactionAnalytics, w.Profile(m))));
+            Assert.Equal(AgentStepOutcome.Refused, run.Steps[0].Outcome);
+            Assert.Contains("withheld", run.Steps[0].ResultText);
+            Assert.DoesNotContain(m.ChatBodies, b => b.Contains("staff-restricted.csv"));
+            Assert.Equal(AiDataClassifications.Confidential, run.HighestClassification);
+
+            var all = AiDataClassifications.Public | AiDataClassifications.SyntheticTest | AiDataClassifications.Internal | AiDataClassifications.Confidential | AiDataClassifications.Restricted;
+            var m2 = new ScriptedModel().Then(Tool("summarise_transaction_population")).Then(Final("Synthetic."));
+            run = Run(w, m2, await Start(w, m2, w.Run(AgentKind.TransactionAnalytics, w.Profile(m2, all))));
+            Assert.Equal(AgentStepOutcome.Executed, run.Steps[0].Outcome);
+            Assert.Contains("staff-restricted.csv", run.Steps[0].ResultText);
+            Assert.Equal(AiDataClassifications.Restricted, run.HighestClassification);
         }
 
         [Fact]

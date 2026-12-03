@@ -56,7 +56,8 @@ namespace Regtech.Application
         /// </summary>
         internal ReguAuditApplication(string connectionString, IUserContext user, Microsoft.AspNet.Identity.IPasswordHasher passwordHasher,
             string libraryStorePath, EvidenceSettings evidence = null, IMalwareScanner scanner = null,
-            AiSettings ai = null, ISecretStore secrets = null, System.Net.Http.HttpMessageHandler aiHandler = null)
+            AiSettings ai = null, ISecretStore secrets = null, System.Net.Http.HttpMessageHandler aiHandler = null,
+            IAuthenticatorKeyProtector authenticatorKeys = null)
         {
             if (string.IsNullOrWhiteSpace(connectionString)) throw new ArgumentException("A connection string is required.", nameof(connectionString));
 
@@ -67,7 +68,7 @@ namespace Regtech.Application
             Platform = new PlatformService(_db, access, _users);
             Organisations = new OrganisationService(_db, access, _users);
             Engagements = new EngagementService(_db, access);
-            Account = new AccountService(_db, _users, user, connectionString);
+            Account = new AccountService(_db, _users, user, connectionString, authenticatorKeys);
             Setup = new SetupService(_db, _users);
             Library = new RegulatoryLibraryService(_db, access, _users, new FileSystemDocumentStore(libraryStorePath ?? DefaultLibraryStorePath));
 

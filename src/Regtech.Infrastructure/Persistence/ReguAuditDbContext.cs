@@ -116,6 +116,8 @@ namespace Regtech.Infrastructure.Persistence
         public DbSet<FindingResponse> FindingResponses { get; set; }
         public DbSet<RemediationAction> RemediationActions { get; set; }
         public DbSet<AuditReport> AuditReports { get; set; }
+        public DbSet<UserAuthenticator> UserAuthenticators { get; set; }
+        public DbSet<UserRecoveryCode> UserRecoveryCodes { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -139,6 +141,21 @@ namespace Regtech.Infrastructure.Persistence
             MapWorkpapers(modelBuilder);
             MapAnalytics(modelBuilder);
             MapFindings(modelBuilder);
+            MapSecurity(modelBuilder);
+        }
+
+        private static void MapSecurity(DbModelBuilder mb)
+        {
+            // Phase 12: TOTP authenticators and recovery codes (foreign keys to AspNetUsers are added in the migration).
+            var auth = mb.Entity<UserAuthenticator>().ToTable("UserAuthenticators", "sec");
+            auth.HasKey(a => a.UserId);
+            auth.Property(a => a.UserId).HasMaxLength(128);
+            auth.Property(a => a.ProtectedKey).HasMaxLength(UserAuthenticator.ProtectedKeyMaxLength).IsRequired();
+
+            var code = mb.Entity<UserRecoveryCode>().ToTable("UserRecoveryCodes", "sec");
+            code.Property(c => c.UserId).HasMaxLength(128).IsRequired();
+            code.Property(c => c.CodeHash).HasMaxLength(UserRecoveryCode.CodeHashMaxLength).IsRequired();
+            code.HasIndex(c => c.UserId);
         }
 
         private static void MapOrganisations(DbModelBuilder mb)

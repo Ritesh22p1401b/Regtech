@@ -14,7 +14,7 @@ namespace Regtech.Application.Platform
     /// Tenant provisioning. Platform administrators can create organisations and their first
     /// administrator, but have no access to tenant engagement data.
     /// </summary>
-    public sealed class PlatformService : ServiceBase
+    public sealed partial class PlatformService : ServiceBase
     {
         private readonly ReguAuditUserManager _users;
 

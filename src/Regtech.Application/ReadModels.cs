@@ -153,6 +153,8 @@ namespace Regtech.Application
     {
         public bool Succeeded { get; set; }
         public bool LockedOut { get; set; }
+        /// <summary>The password was right and the account has MFA: no identity yet; the second step must follow.</summary>
+        public bool MfaRequired { get; set; }
         public string UserId { get; set; }
         public System.Security.Claims.ClaimsIdentity Identity { get; set; }
     }

@@ -11,6 +11,9 @@ sealed class Browser
     public static readonly string Base = (Environment.GetEnvironmentVariable("REGUAUDIT_E2E_BASE") ?? "http://localhost:8095").TrimEnd('/');
     readonly HttpClient _http;
     public string Url = "", Body = "", Location;
+    public System.Net.Http.Headers.HttpResponseHeaders Headers;
+    public System.Net.Http.Headers.HttpContentHeaders ContentHeaders;
+    public List<string> SetCookies = new List<string>();
     public int Status;
     public string Name;
 
@@ -33,6 +36,9 @@ sealed class Browser
             Status = (int)resp.StatusCode;
             Body = resp.Content.ReadAsStringAsync().Result;
             Location = resp.Headers.Location?.ToString();
+            Headers = resp.Headers;
+            ContentHeaders = resp.Content.Headers;
+            SetCookies.AddRange(resp.Headers.TryGetValues("Set-Cookie", out var cookies) ? cookies : Array.Empty<string>());
             Url = url;
             if (!follow || Status < 300 || Status > 303 || Location == null) return this;
             url = new Uri(new Uri(url), Location).ToString();
@@ -42,6 +48,11 @@ sealed class Browser
     }
 
     public Browser Get(string url, bool follow = true) => Send(url, (HttpContent)null, follow);
+
+    /// <summary>A response header (response or content headers), or null.</summary>
+    public string Header(string name) =>
+        Headers != null && Headers.TryGetValues(name, out var v) ? string.Join(", ", v)
+        : ContentHeaders != null && ContentHeaders.TryGetValues(name, out var c) ? string.Join(", ", c) : null;
 
     sealed class Field { public string Name, Kind, Value, Id; public bool Checked, Disabled; public List<(string Value, string Text, bool Selected)> Options; }
 

@@ -40,3 +40,20 @@ Status: Phase 0 draft, awaiting approval. Date: 2026-11-28. Nothing in the appli
 4. IIS app ↔ **external LLM provider** (TLS; classification gate; redaction; the highest-risk boundary)
 5. IIS app ↔ Ollama / custom LLM (private network or authenticated TLS gateway only)
 6. Uploaded document content → LLM prompt (**untrusted input boundary**; prompt-injection controls)
+
+## Phase 12 status (2026-12-03)
+
+The Phase 0 plan above is now implemented as follows; details and evidence are in `PHASE12_SECURITY_REVIEW.md`.
+
+| Planned control | Status |
+|---|---|
+| TOTP MFA (decision D3, local accounts) | Done: RFC 6238, replay protection, recovery codes, required in Release |
+| Cookies `HttpOnly`, `Secure`, `SameSite=Lax`, short expiry | Done: sliding idle plus absolute maximum; `Secure` in Release |
+| `customErrors`, no stack traces in Release | Done: generic `Error.aspx` (500) |
+| HSTS, nosniff, CSP, `frame-ancestors 'none'` | Done; CSP keeps `'unsafe-inline'` for Web Forms scripts (`KNOWN_LIMITATIONS.md`) |
+| No UPDATE/DELETE on `AuditEvents` for the app login | Done as `tools/sql/Grant-ReguAuditApp.sql`, tested; must be applied at deployment |
+| Secrets outside the site, masked | Done (Phase 5); posture check refuses a store inside the site |
+| Evidence outside the webroot, AV scan | Done (Phase 4); posture check requires the scanner in Release |
+| Classification gate for AI egress | Done (Phase 5); Phase 12 closed three leaks in agent tool output |
+| SQL Server RLS as defence in depth | **Not done** (application-layer isolation, tested) |
+| Entra ID / OIDC | **Not done** (local accounts only) |

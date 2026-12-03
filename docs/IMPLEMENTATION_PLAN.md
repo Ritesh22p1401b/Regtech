@@ -35,7 +35,7 @@ Status: Phase 0 draft, awaiting approval. Date: 2026-11-28. Nothing in the appli
 | D7 | Ollama: install locally (needs a suitable GPU/RAM) or skip? | Optional; the Fake adapter covers tests |
 | D8 | Custom LLM: endpoint shape, auth scheme, timeline | Contract only until you supply details |
 | D9 | Target bank category for the MVP | Commercial banks (matches the 2026 Directions); SFB/PB/LAB/UCB as later packs |
-| D10 | Hosting target for production (on-prem IIS vs Azure App Service) | Decide by Phase 12 |
+| D10 | Hosting target for production (on-prem IIS vs Azure App Service) | **Decided 2026-12-03: on-premises IIS.** Azure documented as a future option only (`DEPLOYMENT_GUIDE.md` §9) |
 | D11 | Commit the master spec into `docs/`? | Yes |
 
 ## 10. External configuration requirements

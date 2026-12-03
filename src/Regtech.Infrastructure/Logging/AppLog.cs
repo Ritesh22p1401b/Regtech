@@ -14,7 +14,7 @@ namespace Regtech.Infrastructure.Logging
         private static readonly object Sync = new object();
         private static ILogger _logger = Serilog.Core.Logger.None;
 
-        public static void Initialize(string logDirectory)
+        public static void Initialize(string logDirectory, int retainedDays = 30)
         {
             if (string.IsNullOrWhiteSpace(logDirectory)) throw new ArgumentException("A log directory is required.", nameof(logDirectory));
 
@@ -27,7 +27,7 @@ namespace Regtech.Infrastructure.Logging
                     .WriteTo.File(
                         System.IO.Path.Combine(logDirectory, "reguaudit-.log"),
                         rollingInterval: RollingInterval.Day,
-                        retainedFileCountLimit: 30,
+                        retainedFileCountLimit: retainedDays < 1 ? 1 : retainedDays,
                         outputTemplate: "{Timestamp:yyyy-MM-ddTHH:mm:ss.fffZ} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
                     .CreateLogger();
 

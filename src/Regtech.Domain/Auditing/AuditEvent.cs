@@ -197,5 +197,14 @@ namespace Regtech.Domain.Auditing
         public const string ReportDraftChanged = "ReportDraftChanged";
         public const string ReportGenerated = "ReportGenerated";
         public const string ReportSigned = "ReportSigned";
+
+        // Phase 12: multi-factor authentication and security operations
+        public const string MfaEnrolmentStarted = "MfaEnrolmentStarted";
+        public const string MfaEnabled = "MfaEnabled";
+        public const string MfaDisabled = "MfaDisabled";
+        public const string MfaReset = "MfaReset";
+        public const string MfaFailed = "MfaFailed";
+        public const string RecoveryCodeUsed = "RecoveryCodeUsed";
+        public const string AuditChainVerified = "AuditChainVerified";
     }
 }

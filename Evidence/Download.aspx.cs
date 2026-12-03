@@ -41,8 +41,7 @@ namespace Regtech.Evidence
                 Response.ContentType = file.ContentType;
                 Response.AddHeader("Content-Disposition", "attachment; filename=\"" + ascii + "\"; filename*=UTF-8''" + Uri.EscapeDataString(file.FileName));
                 Response.AddHeader("Content-Length", file.SizeBytes.ToString());
-                Response.AddHeader("X-Content-Type-Options", "nosniff");
-                Response.AddHeader("Cache-Control", "no-store");
+                // Cache-Control: no-store comes from ReguAuditPage; nosniff from Web.config.
                 file.Content.CopyTo(Response.OutputStream);
                 Response.Flush();
             }

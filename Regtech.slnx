@@ -10,4 +10,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Regtech.Tests/Regtech.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ops/ReguAuditOps/ReguAuditOps.csproj" />
+  </Folder>
 </Solution>

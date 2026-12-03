@@ -6,4 +6,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <NoWarn>CS8632</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Phase 12: TOTP codes for the MFA checks come from the same pure implementation the site uses. -->
+    <ProjectReference Include="..\..\src\Regtech.Domain\Regtech.Domain.csproj" />
+  </ItemGroup>
 </Project>

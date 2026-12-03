@@ -13,6 +13,7 @@
     <div>
         <h1>ReguAudit AI</h1>
         <nav>
+            | <a href="/Account/Mfa">Authenticator</a>
             <% if (Nav.SignedIn) { %>
             <a href="/">My organisations</a>
             | <a href="/Library/">Regulatory library</a>
@@ -21,7 +22,8 @@
             | <a href="/Evidence/Mine">My evidence requests</a>
             | <a href="/Findings/Mine">My audit findings</a>
             | <a href="/Findings/Tracker">Remediation tracker</a>
-            <% if (Nav.PlatformAdministrator) { %> | <a href="/Admin/Organisations">Platform administration</a> | <a href="/Admin/LibraryRoles">Library roles</a> | <a href="/Admin/Ai/">AI providers</a><% } %>
+            <% if (Nav.PlatformAdministrator) { %> | <a href="/Admin/Organisations">Platform administration</a> | <a href="/Admin/LibraryRoles">Library roles</a> | <a href="/Admin/Ai/">AI providers</a> | <a href="/Admin/Users">Users</a> | <a href="/Admin/Security">Security</a><% } %>
+            | <a href="/Account/Mfa">Authenticator</a>
             | <a href="/Account/ChangePassword">Change password</a>
             | <a href="/Account/Logout">Sign out</a> (<%: Nav.DisplayName %>)
             <% } else { %>

@@ -17,12 +17,15 @@ namespace Regtech.Code
     /// </summary>
     public abstract class ReguAuditPage : Page
     {
-        private const string AntiXsrfTokenKey = "__ReguAuditAntiXsrf";
+        private const string AntiXsrfTokenKey = ReguAuditWeb.AntiXsrfCookieName;
         private const string AntiXsrfUserKey = "__ReguAuditAntiXsrfUser";
         private ReguAuditApplication _app;
 
         /// <summary>Pages that anonymous users may open (sign-in, first-run setup).</summary>
         protected virtual bool AllowAnonymous { get { return false; } }
+
+        /// <summary>Pages a signed-in user without MFA may open when ReguAudit.RequireMfa is on (enrolment, sign-out).</summary>
+        protected virtual bool AllowWithoutMfa { get { return false; } }
 
         public ReguAuditApplication App
         {
@@ -45,6 +48,9 @@ namespace Regtech.Code
                     case "signedout": return "You have signed out.";
                     case "password": return "Password changed. Sign in again with your new password.";
                     case "setup": return "Platform administrator created. Sign in to continue.";
+                    case "mfa": return "Multi-factor authentication is on.";
+                    case "mfaoff": return "Multi-factor authentication is off.";
+                    case "mfareset": return "Multi-factor authentication was reset. The user enrols again at the next sign-in.";
                     default: return null;
                 }
             }
@@ -52,9 +58,17 @@ namespace Regtech.Code
 
         protected override void OnPreInit(EventArgs e)
         {
+            // Bank data must not stay in the browser cache or come back with the back button after sign-out.
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.Cache.SetNoStore();
+
             if (!AllowAnonymous && CurrentUserId == null)
             {
                 Response.Redirect("~/Account/Login?ReturnUrl=" + HttpUtility.UrlEncode(Request.RawUrl), true);
+            }
+            if (CurrentUserId != null && !AllowWithoutMfa && ReguAuditWeb.RequireMfa && !App.Account.HasMfa())
+            {
+                Response.Redirect("~/Account/Mfa", true);
             }
             base.OnPreInit(e);
         }
@@ -75,6 +89,7 @@ namespace Regtech.Code
                 Response.Cookies.Set(new HttpCookie(AntiXsrfTokenKey, token)
                 {
                     HttpOnly = true,
+                    SameSite = SameSiteMode.Lax,
                     Secure = ReguAuditWeb.RequireSecureCookies || Request.IsSecureConnection
                 });
             }

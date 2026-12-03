@@ -35,12 +35,21 @@ namespace Regtech
                 : checks.Any(c => c.Status == HealthStatus.Degraded) ? HealthStatus.Degraded
                 : HealthStatus.Healthy;
 
-            var body = new
-            {
-                status = overall,
-                timestampUtc = DateTime.UtcNow,
-                checks = checks.Select(c => new { name = c.Name, status = c.Status, detail = c.Detail, durationMs = c.DurationMs })
-            };
+            // Phase 12 (H7): remote callers (load balancers, monitors elsewhere) get statuses only; details and timings go to
+            // requests from the server itself and to /Admin/Security.
+            object body = context.Request.IsLocal
+                ? (object)new
+                {
+                    status = overall,
+                    timestampUtc = DateTime.UtcNow,
+                    checks = checks.Select(c => new { name = c.Name, status = c.Status, detail = c.Detail, durationMs = c.DurationMs })
+                }
+                : new
+                {
+                    status = overall,
+                    timestampUtc = DateTime.UtcNow,
+                    checks = checks.Select(c => new { name = c.Name, status = c.Status })
+                };
 
             var response = context.Response;
             response.StatusCode = overall == HealthStatus.Healthy ? 200 : 503;

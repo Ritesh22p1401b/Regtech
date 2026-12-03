@@ -228,6 +228,7 @@ namespace Regtech.Application.Evidence
                     FileName = f.OriginalFileName,
                     ProcessingStatus = f.ProcessingStatus,
                     ScanStatus = f.ScanStatus,
+                    Confidentiality = f.Confidentiality,
                     Message = f.ProcessingMessage
                 }).ToList();
         }

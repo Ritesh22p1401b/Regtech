@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.AspNet.Identity;
 using Regtech.Application.Common;
 using Regtech.Domain.Auditing;
@@ -9,15 +10,18 @@ using Regtech.Infrastructure.Persistence;
 namespace Regtech.Application.Account
 {
     /// <summary>Credential checks, lockout and password changes. Sign-in cookies are issued by the web host.</summary>
-    public sealed class AccountService
+    public sealed partial class AccountService
     {
         private readonly ReguAuditDbContext _db;
         private readonly ReguAuditUserManager _users;
         private readonly IUserContext _user;
         private readonly string _connectionString;
+        private readonly IAuthenticatorKeyProtector _keys;
 
-        internal AccountService(ReguAuditDbContext db, ReguAuditUserManager users, IUserContext user, string connectionString)
+        internal AccountService(ReguAuditDbContext db, ReguAuditUserManager users, IUserContext user, string connectionString,
+            IAuthenticatorKeyProtector keys = null)
         {
+            _keys = keys ?? new DpapiAuthenticatorKeyProtector();
             _db = db;
             _users = users;
             _user = user;
@@ -51,6 +55,14 @@ namespace Regtech.Application.Account
                 AuditTrail.AppendStandalone(_connectionString, AuditActions.SignInFailed, null, user.Id, "User", user.Id,
                     lockedNow ? "Wrong password; account now locked" : "Wrong password");
                 return new SignInResult { LockedOut = lockedNow };
+            }
+
+            // With MFA on, the password alone proves nothing yet: no identity, no reset of the failure count (so wrong codes
+            // after a right password still lead to lockout), and the sign-in is recorded only after the second step.
+            var userId = user.Id;
+            if (_db.UserAuthenticators.Any(a => a.UserId == userId && a.ConfirmedUtc != null))
+            {
+                return new SignInResult { MfaRequired = true, UserId = user.Id };
             }
 
             _users.ResetAccessFailedCount(user.Id);

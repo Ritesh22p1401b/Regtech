@@ -58,6 +58,8 @@
                         <li class="nav-item"><a class="nav-link" href="/Admin/Organisations">Platform administration</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Admin/LibraryRoles">Library roles</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Admin/Ai/">AI providers</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Admin/Users">Users</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/Admin/Security">Security</a></li>
                         <% } %>
                         <% } %>
                         <li class="nav-item"><a class="nav-link" runat="server" href="~/About">About</a></li>
@@ -65,6 +67,7 @@
                     <ul class="navbar-nav">
                         <% if (Nav.SignedIn) { %>
                         <li class="nav-item"><span class="navbar-text me-3"><%: Nav.DisplayName %></span></li>
+                        <li class="nav-item"><a class="nav-link" href="/Account/Mfa">Authenticator</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Account/ChangePassword">Change password</a></li>
                         <li class="nav-item"><a class="nav-link" href="/Account/Logout">Sign out</a></li>
                         <% } else { %>

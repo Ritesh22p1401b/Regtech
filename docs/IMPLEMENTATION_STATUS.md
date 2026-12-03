@@ -14,6 +14,25 @@
 | 9: Transaction imports, audit analytics and sampling | **Approved** | 2026-12-02 |
 | 10: Audit findings, remediation and report generation | **Approved** | 2026-12-02 |
 | 11: Synthetic test data and validation | **Approved** | 2026-12-02 |
+| 12: Security, deployment and optional Azure integration | **Approved** | 2026-12-03 |
+
+## Phase 12: Security, deployment and optional Azure integration
+
+Details, schema changes and verified results are in `PHASE12_REPORT.md`. The design and decisions H1–H14 are in `PHASE12_DESIGN.md`; the hardening and agent leakage review is `PHASE12_SECURITY_REVIEW.md`. Hosting decision D10: on-premises IIS. Nothing was provisioned or deployed.
+
+**Done (verified 2026-12-03):**
+- TOTP MFA with recovery codes and replay protection, absolute session limit, response headers, generic error page, security posture with enforcement (`/Admin/Security`), user MFA administration (`/Admin/Users`), on-demand audit-chain verification.
+- Least-privilege SQL roles (`tools/sql/Grant-ReguAuditApp.sql`), backup/restore scripts and `ReguAuditOps verify`, Release publish profile.
+- Three agent data leaks fixed (Restricted totals and file names withheld above the profile).
+- Deployment, rollback, operations, backup/DR, costs and known-limitations documents.
+- MSBuild: 0 errors, 0 warnings. `aspnet_compiler` precompiles every page.
+- `dotnet test`: **656 passed, 0 failed** (63 more than Phase 11). Mutation checks: 4/4 caught.
+- Migration `Phase12_Security` applied to `ReguAudit`.
+- IIS Express end to end: **231/231** (Debug); published Release site over HTTPS: **17/17**. Backup → restore → verify on `ReguAudit_E2E`: OK (chain 215 events, 14/14 evidence files).
+
+**For approval:** see section 4 of `PHASE12_REPORT.md`: not deployed to a real IIS server, CSP `unsafe-inline`, no QR code, no retention disposal, DPAPI keys tied to one server.
+
+Phase 12 was approved on 2026-12-03.
 
 ## Phase 11: Synthetic test data and validation
 

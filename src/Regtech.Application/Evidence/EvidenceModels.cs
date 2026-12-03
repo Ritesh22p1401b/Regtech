@@ -138,6 +138,7 @@ namespace Regtech.Application.Evidence
         public string FileName { get; set; }
         public FileProcessingStatus ProcessingStatus { get; set; }
         public MalwareScanStatus ScanStatus { get; set; }
+        public ConfidentialityClass Confidentiality { get; set; }
         public string Message { get; set; }
     }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Web;
 using Regtech.Code;
 using Regtech.WebHost;
 
@@ -11,6 +12,14 @@ namespace Regtech.Account
         protected void SignIn_Click(object sender, EventArgs e)
         {
             var result = App.Account.ValidateCredentials(Email.Text, Password.Text, ReguAuditWeb.AuthenticationType);
+            if (result.MfaRequired)
+            {
+                // Password right, second factor still to come: no auth cookie yet.
+                ReguAuditWeb.BeginMfaSignIn(Context, result.UserId);
+                Response.Redirect("/Account/Verify?ReturnUrl=" + HttpUtility.UrlEncode(SafeReturnUrl(Request.QueryString["ReturnUrl"])), false);
+                Context.ApplicationInstance.CompleteRequest();
+                return;
+            }
             if (!result.Succeeded)
             {
                 // One message for unknown account, wrong password and lockout, so it reveals nothing.

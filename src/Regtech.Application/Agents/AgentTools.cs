@@ -171,9 +171,22 @@ namespace Regtech.Application.Agents
             };
         }
 
+        /// <summary>
+        /// Phase 12 review (H10): the name and request title of a file whose class the run's profile may not receive are withheld
+        /// too, not only its content: names such as "investigation memo" can say as much as the text.
+        /// </summary>
+        private Func<ConfidentialityClass, bool> NameVisibility(AgentRun run)
+        {
+            var allowed = Db.AiModelProfiles.AsNoTracking().Where(p => p.Id == run.ProfileId).Select(p => p.AllowedClassifications).Single();
+            return c => allowed.HasFlag((AiDataClassifications)ClassOf(c));
+        }
+
+        private const string NameWithheld = "[name withheld: classified above this model profile]";
+
         private ToolOutcome MissingEvidence(AgentRun run)
         {
             var w = _evidence.GetWorkspace(run.EngagementId);
+            var visible = NameVisibility(run);
             var sb = new StringBuilder();
             sb.AppendLine("Missing or overdue requests (" + w.Missing.Count + "):");
             foreach (var r in w.Missing.Take(MaxListedItems))
@@ -182,23 +195,32 @@ namespace Regtech.Application.Agents
                     r.IsOverdue ? "OVERDUE" : null, r.BranchName));
             }
             sb.AppendLine("Unreadable, quarantined or held files (" + w.ProblemFiles.Count + "):");
-            foreach (var f in w.ProblemFiles.Take(MaxListedItems)) sb.AppendLine("- " + Line("fileId=" + f.FileId, f.RequestReference, f.FileName, f.ProcessingStatus, f.ScanStatus, f.Message));
+            foreach (var f in w.ProblemFiles.Take(MaxListedItems))
+            {
+                var show = visible(f.Confidentiality);
+                sb.AppendLine("- " + Line("fileId=" + f.FileId, f.RequestReference, show ? f.FileName : NameWithheld, f.Confidentiality,
+                    f.ProcessingStatus, f.ScanStatus, show ? f.Message : null));
+            }
             return new ToolOutcome
             {
                 Body = sb.ToString(),
                 Surfaced = w.ProblemFiles.Select(f => SurfacedSet.Key(SurfacedSet.File, f.FileId)).ToList(),
-                InjectionSuspected = w.Missing.Any(r => UntrustedContent.LooksLikeInjection(r.Title)) || w.ProblemFiles.Any(f => UntrustedContent.LooksLikeInjection(f.FileName))
+                InjectionSuspected = w.Missing.Any(r => UntrustedContent.LooksLikeInjection(r.Title)) ||
+                                     w.ProblemFiles.Any(f => visible(f.Confidentiality) && UntrustedContent.LooksLikeInjection(f.FileName))
             };
         }
 
         private ToolOutcome EvidenceFiles(AgentRun run)
         {
             var files = _evidence.ListFilesForAgent(run.EngagementId);
+            var visible = NameVisibility(run);
             var sb = new StringBuilder();
             sb.AppendLine("Received files, current versions (" + files.Count + (files.Count > MaxListedFiles ? ", first " + MaxListedFiles + " shown" : "") + "):");
             foreach (var f in files.Take(MaxListedFiles))
             {
-                sb.AppendLine("- " + Line("fileId=" + f.FileId, f.RequestReference + " " + f.RequestTitle, f.FileName, f.Type, "v" + f.Version,
+                var show = visible(f.Confidentiality);
+                sb.AppendLine("- " + Line("fileId=" + f.FileId, show ? f.RequestReference + " " + f.RequestTitle : f.RequestReference,
+                    show ? f.FileName : NameWithheld, f.Type, "v" + f.Version,
                     f.ProcessingStatus, "review " + f.ReviewStatus, f.Confidentiality, f.PageCount.HasValue ? f.PageCount + " pages" : null));
             }
             var shown = files.Take(MaxListedFiles).ToList();
@@ -206,7 +228,8 @@ namespace Regtech.Application.Agents
             {
                 Body = sb.ToString(),
                 Surfaced = shown.Select(f => SurfacedSet.Key(SurfacedSet.File, f.FileId)).ToList(),
-                InjectionSuspected = shown.Any(f => UntrustedContent.LooksLikeInjection(f.FileName) || UntrustedContent.LooksLikeInjection(f.RequestTitle))
+                InjectionSuspected = shown.Any(f => visible(f.Confidentiality) &&
+                                                    (UntrustedContent.LooksLikeInjection(f.FileName) || UntrustedContent.LooksLikeInjection(f.RequestTitle)))
             };
         }
 
@@ -233,12 +256,27 @@ namespace Regtech.Application.Agents
             };
         }
 
+        // Phase 12 review (H10): totals and counts derived from an evidence file carry that file's classification, so a profile that
+        // may not receive Restricted data does not get the totals of a Restricted extract either (same rule as inspect_document_extraction).
         private ToolOutcome TransactionPopulation(AgentRun run)
         {
             var lines = _analytics.PopulationForAgent(run.EngagementId, MaxListedItems);
+            var engagementId = run.EngagementId;
+            var classes = (from i in Db.AnalyticsImports.AsNoTracking()
+                           join f in Db.EvidenceFiles.AsNoTracking() on i.EvidenceFileId equals f.Id
+                           where i.EngagementId == engagementId
+                           select f.Confidentiality).Distinct().ToList();
+            var cls = classes.Count == 0 ? (int)AiDataClassifications.Confidential : classes.Select(ClassOf).Max();
+            var allowed = Db.AiModelProfiles.AsNoTracking().Where(p => p.Id == run.ProfileId).Select(p => p.AllowedClassifications).Single();
+            if (!allowed.HasFlag((AiDataClassifications)cls))
+            {
+                return ToolOutcome.Refused("the transaction populations come from files classified " + (AiDataClassifications)cls +
+                                           " and this run's model profile may not receive " + ((AiDataClassifications)cls).ToString().ToLowerInvariant() +
+                                           " data. The summary was withheld.");
+            }
             var body = "Transaction populations and deterministic analytics:\n" + string.Join("\n", lines) +
                        "\nImports, rule runs, sampling and exception dispositions are performed only by auditors. Exceptions are for an auditor to evaluate; they are not conclusions.";
-            return new ToolOutcome { Body = body, InjectionSuspected = UntrustedContent.LooksLikeInjection(body) };
+            return new ToolOutcome { Body = body, Classification = cls, InjectionSuspected = UntrustedContent.LooksLikeInjection(body) };
         }
 
         public const int MaxNarrativeCharacters = 6000;
